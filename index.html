@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <meta name="description" content="">
+  <meta property="og:title" content="">
+  <meta property="og:description" content="">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="">
+  <meta name="twitter:description" content="">
+  <link rel="icon" id="favicon" href="">
+  <link rel="canonical" id="canonical" href="">
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-wrap: break-word;
+    }
+    body.is-ready { opacity: 1; }
+    body:not(.is-ready) { opacity: 0; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: var(--transparent); }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    img, svg { display: block; max-width: 100%; }
+    h1, h2, h3, h4, p, blockquote { margin-top: 0; }
+    h1, h2, h3, h4 { text-wrap: balance; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+    ::selection { background: var(--gold-soft); color: var(--ink); }
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--gold);
+      color: var(--navy);
+      transform: translateY(-160%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .container { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+    .section { padding: 96px 0; }
+    .section-dark { background: var(--navy); color: var(--white); }
+    .section-cream-deep { background: var(--cream-deep); }
+    .eyebrow {
+      margin-bottom: 14px;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+    .section-heading { max-width: 760px; margin-bottom: 42px; }
+    .section-title {
+      margin-bottom: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 4vw, 3.75rem);
+      font-weight: 400;
+      letter-spacing: -.035em;
+      line-height: 1.05;
+    }
+    .section-title em { color: var(--gold); font-weight: 400; }
+    .section-description { max-width: 680px; margin-bottom: 0; color: var(--muted); font-size: 17px; }
+    .section-dark .section-description { color: var(--cream-deep); }
+    .placeholder-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: .02em;
+    }
+    .placeholder-note::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      content: "";
+      flex: 0 0 auto;
+    }
+    .section-dark .placeholder-note { color: var(--cream-deep); }
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border: 1px solid var(--transparent);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 750;
+      line-height: 1.2;
+      text-align: center;
+      transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-gold { background: var(--gold); color: var(--navy); }
+    .button-gold:hover { background: var(--gold-soft); }
+    .button-outline { border-color: var(--cream-deep); color: var(--white); background: var(--transparent); }
+    .button-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .button-dark { background: var(--navy); color: var(--white); }
+    .button-dark:hover { background: var(--navy-soft); }
+    .button-light { border-color: var(--line); background: var(--white); color: var(--navy); }
+    .button-light:hover { border-color: var(--gold); }
+    .button-small { min-height: 38px; padding: 8px 13px; font-size: 12px; }
+    .icon { width: 20px; height: 20px; flex: 0 0 auto; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+    }
+    .header-inner { position: relative; display: flex; min-height: 78px; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+    .wordmark {
+      display: inline-grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: var(--radius-sm);
+      background: var(--navy);
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-size: 18px;
+      letter-spacing: -.04em;
+    }
+    .brand-copy { display: flex; min-width: 0; flex-direction: column; line-height: 1.2; }
+    .brand-name { overflow: hidden; color: var(--navy); font-size: 14px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .brand-tagline { margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .02em; }
+    .header-actions { display: flex; align-items: center; gap: 22px; }
+    .primary-nav { display: flex; align-items: center; gap: 22px; }
+    .primary-nav a { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .primary-nav a:hover { color: var(--navy); }
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--navy);
+    }
+    .admin-mode .header-actions .button, .admin-mode .primary-nav { display: none; }
+    .hero { position: relative; overflow: hidden; padding: 92px 0 100px; }
+    .hero::before {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(var(--navy-soft) 1px, var(--transparent) 1px), linear-gradient(90deg, var(--navy-soft) 1px, var(--transparent) 1px);
+      background-size: 72px 72px;
+      content: "";
+      opacity: .28;
+      pointer-events: none;
+    }
+    .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); align-items: center; gap: 56px; }
+    .hero-copy { position: relative; z-index: 1; }
+    .hero-title { max-width: 720px; margin-bottom: 24px; color: var(--white); font-family: var(--font-display); font-size: clamp(3.4rem, 6.4vw, 6rem); font-weight: 400; letter-spacing: -.055em; line-height: .98; }
+    .hero-title em { color: var(--gold); font-weight: 400; }
+    .hero-subtitle { max-width: 610px; margin-bottom: 30px; color: var(--cream-deep); font-size: 18px; line-height: 1.65; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .credibility-chip { display: inline-flex; align-items: center; gap: 9px; margin-top: 30px; padding: 9px 13px; border: 1px solid var(--navy-soft); border-radius: 999px; color: var(--cream-deep); font-size: 12px; }
+    .credibility-chip::before { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); content: ""; }
+    .hero-art { position: relative; min-height: 440px; }
+    .hero-image { width: 100%; height: 440px; border-radius: var(--radius-lg); object-fit: cover; }
+    .skyline-art { position: absolute; inset: 0; overflow: hidden; border: 1px solid var(--navy-soft); border-radius: var(--radius-lg); background: var(--navy-soft); }
+    .skyline-art::after { position: absolute; inset: 0; background: linear-gradient(var(--transparent), var(--navy)); content: ""; }
+    .skyline-sun { position: absolute; top: 54px; right: 58px; width: 90px; height: 90px; border-radius: 50%; background: var(--gold); opacity: .85; }
+    .skyline-building { position: absolute; bottom: 54px; display: block; border: 1px solid var(--gold); border-bottom: 0; background-color: var(--navy); background-image: repeating-linear-gradient(var(--gold-soft) 0 3px, var(--transparent) 3px 20px), repeating-linear-gradient(90deg, var(--gold-soft) 0 3px, var(--transparent) 3px 24px); background-size: 18px 22px, 25px 22px; opacity: .82; }
+    .skyline-building-1 { left: 8%; width: 15%; height: 42%; }
+    .skyline-building-2 { left: 25%; width: 19%; height: 68%; }
+    .skyline-building-3 { left: 47%; width: 13%; height: 49%; }
+    .skyline-building-4 { left: 63%; width: 22%; height: 82%; }
+    .skyline-building-5 { right: 3%; width: 12%; height: 37%; }
+    .skyline-ground { position: absolute; right: 0; bottom: 42px; left: 0; height: 12px; border-top: 1px solid var(--gold); background: var(--navy); }
+    .skyline-caption { position: absolute; right: 20px; bottom: 17px; z-index: 2; color: var(--cream-deep); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .stats-band { padding: 42px 0; border-top: 1px solid var(--navy-soft); border-bottom: 1px solid var(--navy-soft); background: var(--navy); color: var(--white); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stat { min-width: 0; padding: 4px 26px; border-left: 1px solid var(--navy-soft); }
+    .stat:first-child { padding-left: 0; border-left: 0; }
+    .stat-value { margin-bottom: 8px; color: var(--gold); font-family: var(--font-display); font-size: clamp(2rem, 3.5vw, 3.25rem); letter-spacing: -.04em; line-height: 1; }
+    .stat-label { margin-bottom: 8px; color: var(--white); font-size: 13px; font-weight: 650; }
+    .stat-meta { color: var(--cream-deep); font-size: 11px; line-height: 1.5; }
+    .values-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .value-card { position: relative; min-height: 280px; padding: 30px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); transition: transform .18s ease, border-color .18s ease; }
+    .value-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .value-number { margin-bottom: 54px; color: var(--gold); font-family: var(--font-display); font-size: 18px; }
+    .value-card h3 { margin-bottom: 12px; color: var(--navy); font-family: var(--font-display); font-size: 27px; font-weight: 400; line-height: 1.1; }
+    .value-card p { margin-bottom: 0; color: var(--muted); font-size: 15px; }
+    .value-card::after { position: absolute; right: -28px; bottom: -42px; width: 120px; height: 120px; border: 1px solid var(--gold-soft); border-radius: 50%; content: ""; }
+    .offering-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .plan-card { position: relative; display: flex; min-width: 0; flex-direction: column; padding: 28px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .plan-card::before { position: absolute; top: 0; right: 0; left: 0; height: 4px; background: var(--gold); content: ""; }
+    .plan-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+    .plan-name { margin-bottom: 0; color: var(--navy); font-family: var(--font-display); font-size: 27px; font-weight: 400; line-height: 1.1; }
+    .plan-tag { flex: 0 0 auto; padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .plan-irr-label { margin-bottom: 2px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .plan-irr { margin-bottom: 24px; color: var(--navy); font-family: var(--font-display); font-size: clamp(2.8rem, 5vw, 4.2rem); letter-spacing: -.06em; line-height: 1; }
+    .plan-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .plan-term-label { display: block; margin-bottom: 3px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .plan-term-value { display: block; color: var(--ink); font-size: 13px; font-weight: 650; line-height: 1.4; }
+    .plan-capital { margin-bottom: 10px; color: var(--ink); font-size: 13px; font-weight: 650; }
+    .plan-extra, .plan-structure { margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+    .plan-placeholder { margin-bottom: 20px; color: var(--muted); font-size: 10px; }
+    .plan-card .button { width: 100%; margin-top: auto; }
+    .grid-disclaimer { margin: 22px 0 0; color: var(--muted); font-size: 12px; }
+    .calculator-shell { padding: 32px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--white); }
+    .calculator-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; }
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px; }
+    .field label, .field-label { color: var(--navy); font-size: 12px; font-weight: 750; }
+    .field input, .field select, .field textarea, .admin-field input, .admin-field select, .admin-field textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--ink);
+    }
+    .field textarea, .admin-field textarea { min-height: 110px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus, .admin-field input:focus, .admin-field select:focus, .admin-field textarea:focus { border-color: var(--gold); outline: 2px solid var(--gold-soft); }
+    .range-field { margin: 4px 0 22px; }
+    .range-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .range-value { color: var(--navy); font-size: 13px; font-weight: 800; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .range-limits { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .calc-result { display: flex; min-height: 250px; flex-direction: column; justify-content: center; padding: 28px; border-radius: var(--radius); background: var(--navy); color: var(--white); }
+    .calc-result-label { margin-bottom: 8px; color: var(--gold); font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .calc-result-value { margin-bottom: 12px; color: var(--white); font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.04em; line-height: 1.1; }
+    .calc-result-meta { margin-bottom: 0; color: var(--cream-deep); font-size: 12px; }
+    .calc-stamp { margin: 22px 0 0; padding: 12px 14px; border: 1px solid var(--gold); border-radius: var(--radius-sm); color: var(--navy); font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 1.5; }
+    .calc-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
+    .calc-table-heading { margin: 34px 0 12px; color: var(--navy); font-family: var(--font-display); font-size: 24px; font-weight: 400; }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    th { background: var(--cream-deep); color: var(--navy); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+    td { color: var(--ink); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .property-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .property-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .property-image { width: 100%; height: 210px; object-fit: cover; }
+    .css-art { position: relative; height: 210px; overflow: hidden; background: var(--gold-soft); }
+    .css-art::after { position: absolute; right: 0; bottom: 0; left: 0; height: 34px; background: var(--cream-deep); content: ""; }
+    .art-sun { position: absolute; top: 28px; right: 34px; width: 52px; height: 52px; border-radius: 50%; background: var(--gold); }
+    .art-building { position: absolute; bottom: 34px; display: block; border: 1px solid var(--navy); background-color: var(--navy-soft); background-image: repeating-linear-gradient(var(--gold-soft) 0 4px, var(--transparent) 4px 20px), repeating-linear-gradient(90deg, var(--gold-soft) 0 4px, var(--transparent) 4px 22px); background-size: 20px 20px, 24px 20px; }
+    .art-building-a { left: 12%; width: 35%; height: 58%; }
+    .art-building-b { left: 51%; width: 24%; height: 78%; background-color: var(--navy); }
+    .art-building-c { right: 5%; width: 18%; height: 43%; background-color: var(--gold); }
+    .art-tree { position: absolute; bottom: 31px; left: 7%; width: 28px; height: 28px; border-radius: 50%; background: var(--navy-soft); }
+    .art-tree::after { position: absolute; top: 23px; left: 12px; width: 4px; height: 28px; background: var(--navy); content: ""; }
+    .css-art-retail .art-building-a { height: 35%; }
+    .css-art-retail .art-building-b { height: 52%; }
+    .css-art-townhomes .art-building-a, .css-art-townhomes .art-building-b, .css-art-townhomes .art-building-c { height: 43%; }
+    .css-art-lofts .art-building-b { height: 88%; }
+    .css-art-homes .art-building-a, .css-art-homes .art-building-b, .css-art-homes .art-building-c { height: 32%; }
+    .css-art-row .art-building-a { height: 70%; }
+    .css-art-row .art-building-b { height: 48%; }
+    .property-body { padding: 20px; }
+    .property-name { margin-bottom: 7px; color: var(--navy); font-family: var(--font-display); font-size: 23px; font-weight: 400; line-height: 1.15; }
+    .property-location { margin-bottom: 15px; color: var(--muted); font-size: 12px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag { display: inline-flex; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .tag-gold { border-color: var(--gold); color: var(--navy); background: var(--gold-soft); }
+    .property-placeholder { margin: 16px 0 0; color: var(--muted); font-size: 10px; }
+    .features-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .feature-card { min-height: 210px; padding: 23px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .feature-icon { display: grid; width: 38px; height: 38px; margin-bottom: 28px; place-items: center; border-radius: 50%; background: var(--gold-soft); color: var(--navy); }
+    .feature-card h3 { margin-bottom: 9px; color: var(--navy); font-size: 15px; font-weight: 800; line-height: 1.3; }
+    .feature-card p { margin-bottom: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .testimonial-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .testimonial-card { display: flex; min-height: 290px; flex-direction: column; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .quote-mark { height: 38px; color: var(--gold); font-family: var(--font-display); font-size: 58px; line-height: 1; }
+    .testimonial-quote { flex: 1; margin-bottom: 24px; color: var(--ink); font-family: var(--font-display); font-size: 20px; line-height: 1.45; }
+    .testimonial-name { margin-bottom: 3px; color: var(--navy); font-size: 13px; font-weight: 800; }
+    .testimonial-role { margin-bottom: 12px; color: var(--muted); font-size: 11px; }
+    .testimonial-placeholder { margin: 0; color: var(--muted); font-size: 10px; }
+    .publishing-caveat { margin: 22px 0 0; color: var(--muted); font-size: 12px; }
+    .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .team-card { padding: 23px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .avatar { display: grid; width: 62px; height: 62px; margin-bottom: 24px; place-items: center; border: 1px solid var(--gold); border-radius: 50%; background: var(--gold-soft); color: var(--navy); font-family: var(--font-display); font-size: 21px; }
+    .team-name { margin-bottom: 5px; color: var(--navy); font-size: 14px; font-weight: 800; }
+    .team-role { margin-bottom: 14px; color: var(--muted); font-size: 12px; }
+    .team-placeholder { margin: 0; color: var(--muted); font-size: 10px; }
+    .faq-layout { display: grid; grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr); align-items: start; gap: 54px; }
+    .faq-illustration { position: relative; min-height: 390px; padding: 28px; overflow: hidden; border-radius: var(--radius-lg); background: var(--navy); color: var(--gold); }
+    .faq-illustration::after { position: absolute; right: -50px; bottom: -60px; width: 210px; height: 210px; border: 1px solid var(--navy-soft); border-radius: 50%; content: ""; }
+    .faq-illustration svg { position: relative; z-index: 1; width: 100%; height: 250px; }
+    .faq-illustration-caption { position: relative; z-index: 1; margin: 20px 0 0; color: var(--cream-deep); font-size: 12px; }
+    .faq-list { border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-question { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 21px 0; border: 0; background: var(--transparent); color: var(--navy); font-size: 16px; font-weight: 750; text-align: left; }
+    .faq-question .icon { transition: transform .18s ease; }
+    .faq-question[aria-expanded="true"] .icon { transform: rotate(45deg); }
+    .faq-answer { padding: 0 38px 22px 0; color: var(--muted); font-size: 14px; }
+    .faq-answer p { margin-bottom: 0; }
+    .partner-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    .partner-logo { display: grid; min-height: 112px; place-items: center; padding: 14px; border: 1px dashed var(--muted); border-radius: var(--radius-sm); color: var(--muted); text-align: center; }
+    .partner-logo strong { display: block; color: var(--navy); font-family: var(--font-display); font-size: 17px; font-weight: 400; }
+    .partner-logo span { display: block; margin-top: 6px; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .contact-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: 64px; }
+    .contact-details { padding-top: 12px; }
+    .contact-lede { max-width: 420px; margin-bottom: 32px; color: var(--cream-deep); font-size: 17px; }
+    .contact-method { margin-bottom: 22px; }
+    .contact-method-label { display: block; margin-bottom: 3px; color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .contact-method a, .contact-method span { color: var(--white); font-size: 15px; }
+    .contact-method a:hover { color: var(--gold); }
+    .contact-offices { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--navy-soft); color: var(--cream-deep); font-size: 13px; }
+    .contact-form { padding: 30px; border-radius: var(--radius-lg); background: var(--white); color: var(--ink); }
+    .contact-form h3 { margin-bottom: 6px; color: var(--navy); font-family: var(--font-display); font-size: 28px; font-weight: 400; }
+    .form-intro { margin-bottom: 24px; color: var(--muted); font-size: 12px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .checkbox-field { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 20px; color: var(--muted); font-size: 12px; }
+    .checkbox-field input { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 2px; accent-color: var(--gold); }
+    .form-note { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
+    .form-confirmation { margin-top: 18px; padding: 13px; border: 1px solid var(--gold); border-radius: var(--radius-sm); background: var(--gold-soft); color: var(--navy); font-size: 12px; font-weight: 650; }
+    .disclosure-grid { display: grid; grid-template-columns: minmax(220px, .65fr) minmax(0, 1.35fr); gap: 60px; }
+    .disclosure-title { margin-bottom: 14px; color: var(--navy); font-family: var(--font-display); font-size: 36px; font-weight: 400; line-height: 1.1; }
+    .disclosure-paragraphs p { margin-bottom: 18px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .disclosure-paragraphs p:last-child { margin-bottom: 0; }
+    .disclosure-footer-line { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--navy); font-size: 12px; font-weight: 800; }
+    .site-footer { padding: 42px 0 26px; background: var(--navy); color: var(--cream-deep); }
+    .footer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 30px; padding-bottom: 30px; border-bottom: 1px solid var(--navy-soft); }
+    .footer-brand .brand-name { color: var(--white); }
+    .footer-brand .brand-tagline { color: var(--cream-deep); }
+    .footer-brand .wordmark { background: var(--gold); color: var(--navy); }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 18px; font-size: 12px; }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 22px; font-size: 11px; }
+    .footer-bottom p { margin-bottom: 0; }
+    .footer-disclaimer { color: var(--gold); font-weight: 700; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 120; max-width: min(390px, calc(100% - 32px)); padding: 13px 17px; border: 1px solid var(--gold); border-radius: var(--radius-sm); background: var(--navy); color: var(--white); box-shadow: 0 12px 35px var(--shadow); font-size: 13px; opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .18s ease, transform .18s ease; }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+    .admin-root { min-height: calc(100vh - 78px); padding: 42px 0 70px; }
+    .admin-gate { display: grid; max-width: 480px; margin: 70px auto; padding: 34px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--white); }
+    .admin-gate h1 { margin-bottom: 10px; color: var(--navy); font-family: var(--font-display); font-size: 36px; font-weight: 400; }
+    .admin-gate p { color: var(--muted); font-size: 14px; }
+    .admin-gate .button { width: 100%; margin-top: 8px; }
+    .admin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .admin-header h1 { margin-bottom: 8px; color: var(--navy); font-family: var(--font-display); font-size: clamp(2.2rem, 4vw, 3.5rem); font-weight: 400; line-height: 1.05; }
+    .admin-header p { max-width: 700px; margin-bottom: 0; color: var(--muted); font-size: 13px; }
+    .admin-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 24px; }
+    .admin-nav { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .admin-nav button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; border: 0; border-radius: var(--radius-sm); background: var(--transparent); color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; }
+    .admin-nav button:hover, .admin-nav button.is-active { background: var(--gold-soft); color: var(--navy); }
+    .admin-content { min-width: 0; }
+    .admin-panel { padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .admin-panel h2 { margin-bottom: 8px; color: var(--navy); font-family: var(--font-display); font-size: 30px; font-weight: 400; }
+    .admin-panel h3 { color: var(--navy); font-size: 16px; }
+    .admin-panel p { color: var(--muted); font-size: 13px; }
+    .admin-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .admin-panel-header p { margin-bottom: 0; }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .admin-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+    .admin-field-full { grid-column: 1 / -1; }
+    .admin-field label { color: var(--navy); font-size: 11px; font-weight: 750; }
+    .admin-field small { color: var(--muted); font-size: 10px; }
+    .admin-preview { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--cream); }
+    .admin-preview .wordmark { background: var(--navy); }
+    .admin-preview-name { color: var(--navy); font-size: 14px; font-weight: 800; }
+    .admin-preview-tagline { color: var(--muted); font-size: 11px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .swatch { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }
+    .swatch::before { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 5px; background: var(--swatch); content: ""; }
+    .section-editor-list, .collection-list { display: flex; flex-direction: column; gap: 10px; }
+    .section-editor-row { display: grid; grid-template-columns: minmax(150px, 1fr) auto auto auto; align-items: center; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+    .section-editor-name { color: var(--navy); font-size: 13px; font-weight: 750; }
+    .section-editor-checks { display: flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .section-editor-checks label { display: inline-flex; align-items: center; gap: 5px; }
+    .section-editor-checks input { accent-color: var(--gold); }
+    .icon-button { display: inline-grid; min-width: 34px; height: 34px; place-items: center; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--white); color: var(--navy); font-size: 12px; font-weight: 800; }
+    .icon-button:hover { border-color: var(--gold); background: var(--gold-soft); }
+    .icon-button-danger:hover { border-color: var(--navy); background: var(--cream-deep); }
+    .collection-item { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--cream); }
+    .collection-item summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; cursor: pointer; color: var(--navy); font-size: 13px; font-weight: 800; list-style: none; }
+    .collection-item summary::-webkit-details-marker { display: none; }
+    .collection-item summary::after { color: var(--gold); content: "+"; font-size: 20px; font-weight: 400; }
+    .collection-item[open] summary::after { content: "−"; }
+    .collection-item-body { padding: 0 14px 16px; }
+    .collection-item-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .collection-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .collection-fields .admin-field-full { grid-column: 1 / -1; }
+    .paragraph-editor { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--cream); }
+    .paragraph-editor + .paragraph-editor { margin-top: 12px; }
+    .paragraph-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; color: var(--navy); font-size: 12px; font-weight: 800; }
+    .leads-table { min-width: 650px; }
+    .leads-table th, .leads-table td { padding: 10px; font-size: 11px; vertical-align: top; }
+    .empty-state { padding: 28px; border: 1px dashed var(--line); border-radius: var(--radius-sm); color: var(--muted); text-align: center; }
+    .admin-json { min-height: 220px; font-family: var(--font-body); font-size: 12px; }
+    .admin-help { padding: 13px; border-left: 3px solid var(--gold); background: var(--gold-soft); color: var(--navy); font-size: 12px; }
+    @media (max-width: 1050px) {
+      .header-actions { gap: 12px; }
+      .primary-nav { gap: 14px; }
+      .primary-nav a { font-size: 12px; }
+      .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr); gap: 30px; }
+      .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .partner-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 850px) {
+      .section { padding: 72px 0; }
+      .header-inner { min-height: 70px; }
+      .menu-toggle { display: inline-flex; }
+      .header-actions { gap: 10px; }
+      .header-actions > .button { display: none; }
+      .primary-nav { position: absolute; top: calc(100% + 1px); right: 0; left: 0; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 12px 20px 18px; border-bottom: 1px solid var(--line); background: var(--white); box-shadow: 0 16px 25px var(--shadow); }
+      .primary-nav.is-open { display: flex; }
+      .primary-nav a { padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+      .primary-nav a:last-child { border-bottom: 0; }
+      .hero { padding: 70px 0; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-title { max-width: 680px; }
+      .hero-art { min-height: 330px; }
+      .hero-image { height: 330px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 0; }
+      .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+      .values-grid, .testimonial-grid { grid-template-columns: 1fr; }
+      .value-card { min-height: 0; }
+      .value-number { margin-bottom: 30px; }
+      .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calculator-grid, .contact-grid, .faq-layout, .disclosure-grid { grid-template-columns: 1fr; gap: 30px; }
+      .faq-illustration { min-height: 270px; }
+      .faq-illustration svg { height: 170px; }
+      .contact-details { padding-top: 0; }
+      .admin-layout { grid-template-columns: 1fr; }
+      .admin-nav { flex-direction: row; flex-wrap: wrap; }
+      .admin-nav button { width: auto; flex: 1 0 130px; }
+    }
+    @media (max-width: 600px) {
+      .container { width: min(1180px, calc(100% - 32px)); }
+      .section { padding: 58px 0; }
+      .section-heading { margin-bottom: 30px; }
+      .section-title { font-size: 2.35rem; }
+      .section-description { font-size: 15px; }
+      .brand-tagline { display: none; }
+      .brand-name { max-width: 180px; font-size: 12px; }
+      .wordmark { width: 38px; height: 38px; }
+      .hero { padding: 56px 0 62px; }
+      .hero-title { font-size: clamp(3rem, 14vw, 4.2rem); }
+      .hero-subtitle { font-size: 16px; }
+      .hero-actions { align-items: stretch; flex-direction: column; }
+      .hero-actions .button { width: 100%; }
+      .credibility-chip { align-items: flex-start; border-radius: var(--radius-sm); line-height: 1.5; }
+      .hero-art { min-height: 260px; }
+      .hero-image { height: 260px; }
+      .skyline-sun { top: 32px; right: 30px; width: 64px; height: 64px; }
+      .stats-band { padding: 32px 0; }
+      .stats-grid { gap: 24px 0; }
+      .stat { padding: 0 14px; }
+      .stat-value { font-size: 2rem; }
+      .stat-label { font-size: 12px; }
+      .stat-meta { font-size: 10px; }
+      .offering-grid, .property-grid, .features-grid, .team-grid { grid-template-columns: 1fr; }
+      .plan-card { padding: 23px; }
+      .plan-top { margin-bottom: 22px; }
+      .plan-name { font-size: 24px; }
+      .plan-irr { font-size: 3.3rem; }
+      .calculator-shell { padding: 20px; }
+      .calc-result { min-height: 210px; padding: 22px; }
+      .calc-result-value { font-size: 2.35rem; }
+      th, td { padding: 10px 8px; font-size: 11px; }
+      .th, td { overflow-wrap: anywhere; }
+      .property-image, .css-art { height: 190px; }
+      .feature-card { min-height: 0; }
+      .feature-icon { margin-bottom: 20px; }
+      .testimonial-card { min-height: 0; }
+      .team-grid { gap: 12px; }
+      .partner-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .partner-logo { min-height: 94px; }
+      .form-row, .admin-form-grid, .collection-fields { grid-template-columns: 1fr; }
+      .contact-form { padding: 22px; }
+      .footer-top, .footer-bottom { align-items: flex-start; flex-direction: column; }
+      .footer-links { justify-content: flex-start; }
+      .admin-root { padding-top: 28px; }
+      .admin-header { flex-direction: column; }
+      .admin-panel { padding: 20px; }
+      .admin-panel-header { flex-direction: column; }
+      .section-editor-row { grid-template-columns: 1fr auto; }
+      .section-editor-checks { grid-column: 1 / -1; }
+      .section-editor-row .icon-button { grid-row: 1; }
+      .toast { right: 16px; bottom: 16px; left: 16px; max-width: none; }
+    }
+    @media (max-width: 375px) {
+      .container { width: calc(100% - 24px); }
+      .brand-name { max-width: 148px; }
+      .header-inner { gap: 10px; }
+      .hero-title { font-size: 2.85rem; }
+      .plan-terms { grid-template-columns: 1fr; }
+      .partner-strip { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+      .button:hover, .value-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main-content"></a>
+  <header class="site-header" id="site-header"></header>
+  <div id="site-root"></div>
+  <div class="admin-root" id="admin-root" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script id="jsonld" type="application/ld+json"></script>
+  <script>
+    let CONFIG = {
+      meta: {
+        title: 'Cornerstone Residential Partners | Private Equity Real Estate',
+        description: 'Illustrative investor relations preview for private equity residential real estate investments across Chicago, the Midwest and select U.S. markets.',
+        canonical: 'https://housing-judemi001-arch.vercel.app/',
+        ogImage: '',
+        twitterCard: 'summary',
+        locale: 'en_US',
+        siteName: 'Cornerstone Residential Partners'
+      },
+      brand: {
+        name: 'Cornerstone Residential Partners',
+        wordmark: 'CR',
+        tagline: 'Institutional discipline. Neighborhood scale.',
+        placeholder: 'Placeholder brand — replace with client-approved identity'
+      },
+      theme: {
+        navy: '#0e2b45',
+        gold: '#c19a5b',
+        ink: '#1d2935',
+        cream: '#f7f4ee',
+        white: '#ffffff',
+        line: '#e5e0d5',
+        muted: '#64717d',
+        navySoft: '#173d5a',
+        creamDeep: '#eee8dc',
+        goldSoft: '#f1e7d5',
+        shadow: 'rgba(14, 43, 69, 0.12)',
+        transparent: 'transparent',
+        displayFont: 'Georgia, "Times New Roman", serif',
+        bodyFont: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        radius: '14px',
+        radiusSmall: '10px',
+        radiusLarge: '22px'
+      },
+      ui: {
+        skip: 'Skip to content',
+        menu: 'Menu',
+        closeMenu: 'Close menu',
+        requestDocuments: 'Request offering documents',
+        backToSite: 'Back to site',
+        placeholder: 'Illustrative placeholder'
+      },
+      hero: {
+        kicker: 'Private equity · Residential real estate',
+        title: 'Seeking the next <em>undervalued</em> address?',
+        subtitle: 'Investments in residential real estate across Chicago, the Midwest and select U.S. markets — underwritten discipline with hands-on value creation.',
+        primaryCta: 'Request offering documents',
+        secondaryCta: 'See our offerings',
+        chip: '1,000+ investor relationships (illustrative placeholder)',
+        image: '',
+        artLabel: 'Illustrative skyline artwork'
+      },
+      statsAsOf: 'As of 12/31/2025',
+      stats: [
+        { value: '$240M', label: 'Historical transaction volume', note: 'As of 12/31/2025', foot: 'Placeholder — illustrative' },
+        { value: '14%', label: 'Weighted-avg realized project IRR', note: 'As of 12/31/2025', foot: 'Placeholder — illustrative' },
+        { value: '1.62x', label: 'Weighted-avg equity multiple', note: 'As of 12/31/2025', foot: 'Placeholder — illustrative' },
+        { value: '27', label: 'Assets', note: 'As of 12/31/2025', foot: 'Placeholder — illustrative' }
+      ],
+      valuesIntro: {
+        eyebrow: 'Our approach',
+        title: 'Focused capital. Hands-on ownership.',
+        description: 'A boutique approach to residential real estate, paired with local operating partners and a repeatable underwriting process.',
+        placeholder: 'Illustrative approach and targets — replace with approved content.'
+      },
+      values: [
+        { title: 'Boutique Investments', text: '$5M–$50M targets, with thin competition.', number: '01' },
+        { title: 'Diverse Approach', text: 'Across property types, with local operators.', number: '02' },
+        { title: 'Proven Process', text: 'Repositioning, lease-up and refinance, with quarterly reporting.', number: '03' }
+      ],
+      offeringsIntro: {
+        eyebrow: 'Offerings',
+        title: 'Clarity before capital.',
+        description: 'Securities for eligible investors. Request the offering documents for terms, risks and eligibility.',
+        placeholder: 'Illustrative offering terms — not an offer or solicitation.'
+      },
+      offerings: [
+        {
+          name: 'Core Residential Income', tag: 'Stabilized', irr: '8–10%', irrLow: 8, irrHigh: 10,
+          term: '3–5 yr hold', min: '$25,000 accredited', max: '$2,000,000 per lot',
+          capitalReturn: 'Returned at refinance or disposition — not guaranteed',
+          extra: 'Quarterly distribution target', structure: 'Reg D 506(c)', placeholder: 'Illustrative offering terms'
+        },
+        {
+          name: 'Value-Add Multifamily', tag: 'Value-add', irr: '12–15%', irrLow: 12, irrHigh: 15,
+          term: '5 yr hold', min: '$50,000', max: '$5,000,000',
+          capitalReturn: 'Returned at disposition — not guaranteed',
+          extra: 'Cash-flowing from year 2 (target)', structure: 'Eligible investors only', placeholder: 'Illustrative offering terms'
+        },
+        {
+          name: 'Development Partnerships', tag: 'Development', irr: '15–18%', irrLow: 15, irrHigh: 18,
+          term: '4–6 yr hold', min: '$100,000', max: 'Not specified',
+          capitalReturn: 'Returned at disposition — not guaranteed',
+          extra: 'No distributions during construction', structure: 'Construction risk applies', placeholder: 'Illustrative offering terms'
+        },
+        {
+          name: 'Opportunity Zone Fund', tag: 'Opportunity Zone', irr: '10–14%', irrLow: 10, irrHigh: 14,
+          term: '10 yr hold', min: '$5,000 · Reg CF eligible round', max: 'Not specified',
+          capitalReturn: 'Returned at disposition — not guaranteed',
+          extra: 'Deferred-gain treatment per IRS rules', structure: 'Locked liquidity', placeholder: 'Illustrative structure — tax treatment depends on eligible facts and IRS rules'
+        }
+      ],
+      offeringsDisclaimer: 'Targets are illustrative and not promises. Offering documents govern; eligibility, illiquidity and risk apply.',
+      calculator: {
+        eyebrow: 'Hypothetical calculator',
+        title: 'See the shape of a hold.',
+        description: 'Explore a simplified compounding illustration using the selected target range.',
+        amountLabel: 'Investment amount', amountDefault: 100000,
+        vehicleLabel: 'Offering vehicle', yearsLabel: 'Hold period', yearsDefault: 5,
+        exitLabel: 'Illustrative exit range', tableTitle: 'Year-by-year compounding',
+        tableHeaders: ['Year', 'Lower bound', 'Upper bound'],
+        stamp: 'HYPOTHETICAL ILLUSTRATION ONLY — not a forecast; you can lose money',
+        note: 'Excludes fees, taxes, distributions, transaction costs and timing differences.'
+      },
+      portfolioIntro: {
+        eyebrow: 'Selected properties',
+        title: 'Neighborhood-scale assets.',
+        description: 'A placeholder selection of residential and mixed-use asset types for layout review.',
+        placeholder: 'Illustrative assets — not a representation of an actual offering.'
+      },
+      properties: [
+        { name: 'Halsted Court Apartments', location: 'Chicago', type: 'Multifamily', status: 'Stabilized', image: '', art: 'apartments' },
+        { name: 'Sheridan Retail Corner', location: 'Chicago', type: 'Retail', status: 'Lease-up', image: '', art: 'retail' },
+        { name: 'Jackson Run Townhomes', location: 'Whitestown IN', type: 'Townhomes', status: 'Value-add', image: '', art: 'townhomes' },
+        { name: 'Canalworks Lofts', location: 'Milwaukee', type: 'Mixed-use', status: 'Repositioning', image: '', art: 'lofts' },
+        { name: 'Prairie Yard Homes', location: 'Minneapolis', type: 'Single-family', status: 'Stabilized', image: '', art: 'homes' },
+        { name: 'Ashland Row', location: 'Oak Creek WI', type: 'Multifamily', status: 'Lease-up', image: '', art: 'row' }
+      ],
+      featuresIntro: {
+        eyebrow: 'Operating discipline',
+        title: 'Built around the asset, not the hype.',
+        description: 'Eight operating principles shape the previewer’s investor-relations experience.',
+        placeholder: 'Illustrative capabilities — confirm with the client before publication.'
+      },
+      features: [
+        { title: 'Underwriting first', text: 'Cash flow, basis, exit timing and downside cases before allocation.', icon: 'chart' },
+        { title: 'Local operator model', text: 'Local partnerships bring operating context to each asset.', icon: 'users' },
+        { title: 'Transparent reporting', text: 'Quarterly reporting targets keep owners informed about progress.', icon: 'file' },
+        { title: 'Aligned sponsorship', text: 'Sponsor interests are intended to remain aligned with investors.', icon: 'link' },
+        { title: 'Exit optionality', text: 'Refinance, disposition and hold strategies are evaluated case by case.', icon: 'compass' },
+        { title: 'Compliance discipline', text: 'Eligibility and offering requirements belong in the definitive documents.', icon: 'shield' },
+        { title: 'Custody & controls', text: 'Third-party escrow and administrator controls are described, not implied.', icon: 'lock' },
+        { title: 'Institutional data room', text: 'A structured document-request flow for eligible investor review.', icon: 'database' }
+      ],
+      testimonialsIntro: {
+        eyebrow: 'Investor perspectives',
+        title: 'Words we do not borrow.',
+        description: 'This area is reserved for consented investor perspectives.',
+        placeholder: 'Placeholder — replace with consented quotes'
+      },
+      testimonials: [
+        { quote: 'Placeholder quote — replace with a consented client perspective.', name: 'Investor name placeholder', role: 'Investor role placeholder', placeholder: 'Placeholder — replace with consented quotes' },
+        { quote: 'Placeholder quote — replace with a consented client perspective.', name: 'Investor name placeholder', role: 'Investor role placeholder', placeholder: 'Placeholder — replace with consented quotes' },
+        { quote: 'Placeholder quote — replace with a consented client perspective.', name: 'Investor name placeholder', role: 'Investor role placeholder', placeholder: 'Placeholder — replace with consented quotes' }
+      ],
+      testimonialCaveat: 'Publishing caveat: do not publish a quote, name or role without documented consent and client approval.',
+      teamIntro: {
+        eyebrow: 'Team',
+        title: 'Experience, made explicit.',
+        description: 'Placeholder roles show where approved biographies and headshots belong.',
+        placeholder: 'Placeholder profiles — replace with consented biographies.'
+      },
+      team: [
+        { name: 'Name placeholder', role: 'Managing Principal', initials: 'MP', placeholder: 'Placeholder profile' },
+        { name: 'Name placeholder', role: 'Head of Underwriting', initials: 'HU', placeholder: 'Placeholder profile' },
+        { name: 'Name placeholder', role: 'Director of Operations', initials: 'DO', placeholder: 'Placeholder profile' },
+        { name: 'Name placeholder', role: 'Outside General Counsel', initials: 'GC', placeholder: 'Placeholder profile' }
+      ],
+      faqIntro: {
+        eyebrow: 'Questions',
+        title: 'A few useful answers.',
+        description: 'General information only; the definitive offering documents control.',
+        placeholder: 'Illustrative FAQ — review with counsel before publication.'
+      },
+      faq: [
+        { question: 'Who can invest?', answer: 'Only eligible investors may participate in an actual offering. Eligibility, accreditation and other requirements will be described in the applicable offering documents.' },
+        { question: 'Are the targets promises?', answer: 'No. Target net IRR ranges and other figures are illustrative objectives, not promises or forecasts. Actual results can be lower or negative.' },
+        { question: 'What are the minimums?', answer: 'The preview shows illustrative minimums by vehicle. The applicable offering documents will state the real minimum, eligibility and subscription process.' },
+        { question: 'When does capital return?', answer: 'Capital may be returned at refinance or disposition, depending on the vehicle and definitive documents. Timing is not certain and return of principal is not assured.' },
+        { question: 'How are funds safeguarded?', answer: 'The preview describes third-party escrow, administrator controls and compliance processes as placeholders. Actual custody and controls must be verified in offering documents.' },
+        { question: 'What reporting will I get?', answer: 'The illustrative approach targets quarterly reporting. Actual reporting frequency, content and delivery will be specified in the definitive documents.' }
+      ],
+      partnersIntro: {
+        eyebrow: 'Partners',
+        title: 'Room for the right relationships.',
+        description: 'Dashed logos are intentional placeholders, not endorsements.',
+        placeholder: 'Placeholder logos — replace only with approved partner marks.'
+      },
+      partners: [
+        { name: 'Partner logo 01', placeholder: 'Placeholder logo' },
+        { name: 'Partner logo 02', placeholder: 'Placeholder logo' },
+        { name: 'Partner logo 03', placeholder: 'Placeholder logo' },
+        { name: 'Partner logo 04', placeholder: 'Placeholder logo' },
+        { name: 'Partner logo 05', placeholder: 'Placeholder logo' },
+        { name: 'Partner logo 06', placeholder: 'Placeholder logo' }
+      ],
+      contact: {
+        eyebrow: 'Contact',
+        title: 'Start with the documents.',
+        lede: 'Request offering documents or ask a general investor-relations question. This previewer stores your request only in this browser.',
+        email: 'investors@example.com', phone: '(312) 555-0100',
+        emailLabel: 'Email placeholder', phoneLabel: 'Phone placeholder',
+        offices: 'Chicago · Milwaukee · Minneapolis',
+        formTitle: 'Request offering documents',
+        nameLabel: 'Name', emailLabelField: 'Email', phoneLabelField: 'Phone',
+        investmentLabel: 'Intended investment', messageLabel: 'Message',
+        eligibilityLabel: 'I confirm that I am eligible to receive offering documents and understand that this previewer does not provide investment advice.',
+        requiredNote: 'Required fields are marked with *.',
+        localNote: 'Leads stay in this browser and are saved only to localStorage. This previewer is not a CMS.',
+        submit: 'Save document request',
+        confirmation: 'Request saved in this browser. This previewer does not send a lead to a server or CMS.',
+        investmentOptions: ['Core Residential Income', 'Value-Add Multifamily', 'Development Partnerships', 'Opportunity Zone Fund', 'General inquiry']
+      },
+      disclosure: {
+        eyebrow: 'Important information',
+        title: 'Risk disclosure',
+        paragraphs: [
+          'Informational only — this website is not an offer or solicitation to buy or sell any security. A private placement memorandum (PPM) will be furnished to eligible investors on request. Any actual offering would be subject to definitive documents and applicable law.',
+          'Investments involve material risks, including illiquidity, vacancy, construction, market, financing and loss of principal. Capital may not be returned when expected, and distributions may be reduced, deferred or suspended.',
+          'All targets, ranges, projections and hypothetical calculations are illustrative only. There is no assurance that any target net IRR, equity multiple, distribution or other objective will be met. Past or illustrative performance does not predict future results.',
+          'Cornerstone Residential Partners is a placeholder entity for this preview; no actual fund, offering or investment vehicle is represented. This site is not legal, tax or investment advice. Consult qualified advisers and review definitive offering documents before making any decision.'
+        ],
+        footer: 'Informational only — not an offer or solicitation'
+      },
+      footer: {
+        copyright: '© 2026 Cornerstone Residential Partners. Placeholder brand.',
+        adminLink: 'Previewer',
+        backToTop: 'Back to top'
+      },
+      sections: [
+        { id: 'hero', label: 'Home', visible: true, nav: false },
+        { id: 'stats', label: 'Track record', visible: true, nav: true },
+        { id: 'values', label: 'Approach', visible: true, nav: true },
+        { id: 'offerings', label: 'Offerings', visible: true, nav: true },
+        { id: 'calculator', label: 'Calculator', visible: true, nav: false },
+        { id: 'portfolio', label: 'Properties', visible: true, nav: true },
+        { id: 'features', label: 'Discipline', visible: true, nav: false },
+        { id: 'testimonials', label: 'Testimonials', visible: true, nav: false },
+        { id: 'team', label: 'Team', visible: true, nav: false },
+        { id: 'faq', label: 'FAQ', visible: true, nav: true },
+        { id: 'partners', label: 'Partners', visible: true, nav: false },
+        { id: 'contact', label: 'Contact', visible: true, nav: true },
+        { id: 'disclosure', label: 'Disclosure', visible: true, nav: false }
+      ],
+      admin: {
+        label: 'Previewer',
+        description: 'Per-browser previewer — not a CMS. Edits and leads stay in this browser.',
+        passwordHash: '5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092',
+        passwordHint: 'Default preview password: preview. Replace the hash in CONFIG before launch.',
+        sessionKey: 'housing_admin_unlocked',
+        overrideKey: 'housing_config_override',
+        leadsKey: 'housing_leads',
+        collections: [
+          { key: 'offerings', label: 'Offerings' },
+          { key: 'properties', label: 'Properties' },
+          { key: 'team', label: 'Team' },
+          { key: 'testimonials', label: 'Testimonials' },
+          { key: 'faq', label: 'FAQ' },
+          { key: 'partners', label: 'Partners' },
+          { key: 'stats', label: 'Stats' },
+          { key: 'disclosure', label: 'Disclosure' }
+        ]
+      }
+    };
+
+    const DEFAULT_CONFIG = deepClone(CONFIG);
+    try {
+      const storedOverride = readStored(DEFAULT_CONFIG.admin.overrideKey);
+      if (storedOverride) CONFIG = mergeConfig(DEFAULT_CONFIG, JSON.parse(storedOverride));
+    } catch (error) {
+      CONFIG = deepClone(DEFAULT_CONFIG);
+    }
+
+    let adminDraft = null;
+    let adminTab = 'brand';
+    let toastTimer = null;
+
+    function deepClone(value) {
+      return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+    }
+
+    function mergeConfig(base, override) {
+      if (Array.isArray(base)) return Array.isArray(override) ? deepClone(override) : deepClone(base);
+      if (base && typeof base === 'object') {
+        const result = deepClone(base);
+        if (override && typeof override === 'object' && !Array.isArray(override)) {
+          Object.keys(override).forEach((key) => {
+            result[key] = key in result ? mergeConfig(result[key], override[key]) : deepClone(override[key]);
+          });
+        }
+        return result;
+      }
+      return override === undefined ? base : override;
+    }
+
+    function readStored(key) {
+      try { return window.localStorage.getItem(key); } catch (error) { return null; }
+    }
+
+    function writeStored(key, value) {
+      try { window.localStorage.setItem(key, value); return true; } catch (error) { return false; }
+    }
+
+    function removeStored(key) {
+      try { window.localStorage.removeItem(key); } catch (error) { return false; }
+      return true;
+    }
+
+    function readSession(key) {
+      try { return window.sessionStorage.getItem(key); } catch (error) { return null; }
+    }
+
+    function writeSession(key, value) {
+      try { window.sessionStorage.setItem(key, value); return true; } catch (error) { return false; }
+    }
+
+    function esc(value) {
+      const amp = String.fromCharCode(38);
+      const replacements = { '&': amp + 'amp;', '<': amp + 'lt;', '>': amp + 'gt;', '"': amp + 'quot;', "'": amp + '#39;' };
+      return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, (character) => replacements[character]);
+    }
+
+    function rich(value) {
+      const allowed = [];
+      const source = String(value === undefined || value === null ? '' : value).replace(/<em>([\s\S]*?)<\/em>/gi, (match, inner) => {
+        const token = 'EMPLACEHOLDER' + allowed.length + 'TOKEN';
+        allowed.push('<em>' + esc(inner) + '</em>');
+        return token;
+      });
+      return esc(source).replace(/EMPLACEHOLDER(\d+)TOKEN/g, (match, index) => allowed[Number(index)] || '');
+    }
+
+    function kebab(value) {
+      return value.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+    }
+
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      Object.keys(theme || {}).forEach((key) => {
+        let variable = '--' + kebab(key);
+        if (key === 'displayFont' || key === 'bodyFont') variable = '--font-' + kebab(key.replace(/Font$/, ''));
+        if (key === 'radiusSmall') variable = '--radius-sm';
+        if (key === 'radiusLarge') variable = '--radius-lg';
+        root.style.setProperty(variable, theme[key]);
+      });
+    }
+
+    function icon(name) {
+      const paths = {
+        arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        chart: '<path d="M4 19V5M4 19h16M7 15l4-4 3 3 5-7"/>',
+        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+        link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+        lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+        database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>',
+        menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        close: '<path d="m6 6 12 12M18 6 6 18"/>'
+      };
+      return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || paths.arrow) + '</svg>';
+    }
+
+    function skylineArt() {
+      return '<div class="skyline-art" role="img" aria-label="' + esc(CONFIG.hero.artLabel) + '">' +
+        '<span class="skyline-sun"></span>' +
+        [1, 2, 3, 4, 5].map((number) => '<span class="skyline-building skyline-building-' + number + '"></span>').join('') +
+        '<span class="skyline-ground"></span><span class="skyline-caption">' + esc(CONFIG.ui.placeholder) + '</span></div>';
+    }
+
+    function propertyArt(type) {
+      const safeType = String(type || 'apartments').replace(/[^a-z0-9-]/gi, '');
+      return '<div class="css-art css-art-' + esc(safeType) + '" role="img" aria-label="' + esc(CONFIG.ui.placeholder) + ' artwork">' +
+        '<span class="art-sun"></span><span class="art-tree"></span><span class="art-building art-building-a"></span><span class="art-building art-building-b"></span><span class="art-building art-building-c"></span></div>';
+    }
+
+    function propertyImage(property) {
+      if (property.image) return '<img class="property-image" src="' + esc(property.image) + '" alt="' + esc(property.name) + ' — illustrative placeholder">';
+      return propertyArt(property.art);
+    }
+
+    function sectionHeading(intro) {
+      if (!intro) return '';
+      return '<div class="section-heading"><div class="eyebrow">' + esc(intro.eyebrow) + '</div><h2 class="section-title">' + rich(intro.title) + '</h2>' +
+        (intro.description ? '<p class="section-description">' + esc(intro.description) + '</p>' : '') +
+        (intro.placeholder ? '<div class="placeholder-note">' + esc(intro.placeholder) + '</div>' : '') + '</div>';
+    }
+
+    function renderHero() {
+      const hero = CONFIG.hero;
+      const art = hero.image ? '<img class="hero-image" src="' + esc(hero.image) + '" alt="' + esc(hero.artLabel) + '">' : skylineArt();
+      return '<section class="hero section-dark" id="hero"><div class="container hero-grid"><div class="hero-copy">' +
+        '<div class="eyebrow">' + esc(hero.kicker) + '</div><h1 class="hero-title">' + rich(hero.title) + '</h1>' +
+        '<p class="hero-subtitle">' + esc(hero.subtitle) + '</p><div class="hero-actions">' +
+        '<a class="button button-gold" href="#contact">' + esc(hero.primaryCta) + icon('arrow') + '</a>' +
+        '<a class="button button-outline" href="#offerings">' + esc(hero.secondaryCta) + '</a></div>' +
+        '<div class="credibility-chip">' + esc(hero.chip) + '</div></div><div class="hero-art">' + art + '</div></div></section>';
+    }
+
+    function renderStats() {
+      return '<section class="stats-band" id="stats" aria-label="Illustrative credibility statistics"><div class="container stats-grid">' +
+        CONFIG.stats.map((stat) => '<div class="stat"><div class="stat-value">' + esc(stat.value) + '</div><div class="stat-label">' + esc(stat.label) + '</div>' +
+          '<div class="stat-meta">' + esc(stat.note || CONFIG.statsAsOf) + '<br>' + esc(stat.foot) + '</div></div>').join('') + '</div></section>';
+    }
+
+    function renderValues() {
+      return '<section class="section" id="values"><div class="container">' + sectionHeading(CONFIG.valuesIntro) +
+        '<div class="values-grid">' + CONFIG.values.map((value) => '<article class="value-card"><div class="value-number">' + esc(value.number) + '</div><h3>' + esc(value.title) + '</h3><p>' + esc(value.text) + '</p></article>').join('') + '</div></div></section>';
+    }
+
+    function renderOfferings() {
+      return '<section class="section section-cream-deep" id="offerings"><div class="container">' + sectionHeading(CONFIG.offeringsIntro) +
+        '<div class="offering-grid">' + CONFIG.offerings.map((offering) => '<article class="plan-card" data-offering="' + esc(offering.name) + '">' +
+          '<div class="plan-top"><h3 class="plan-name">' + esc(offering.name) + '</h3><span class="plan-tag">' + esc(offering.tag) + '</span></div>' +
+          '<div class="plan-irr-label">Target net IRR</div><div class="plan-irr">' + esc(offeringIrrLabel(offering)) + '</div>' +
+          '<div class="plan-terms"><div><span class="plan-term-label">Term</span><span class="plan-term-value">' + esc(offering.term) + '</span></div>' +
+          '<div><span class="plan-term-label">Minimum</span><span class="plan-term-value">' + esc(offering.min) + '</span></div>' +
+          '<div><span class="plan-term-label">Maximum</span><span class="plan-term-value">' + esc(offering.max) + '</span></div>' +
+          '<div><span class="plan-term-label">Structure</span><span class="plan-term-value">' + esc(offering.structure) + '</span></div></div>' +
+          '<p class="plan-capital">' + esc(offering.capitalReturn) + '</p><p class="plan-extra">' + esc(offering.extra) + '</p><div class="plan-placeholder">' + esc(offering.placeholder) + '</div>' +
+          '<a class="button button-dark button-small" href="#contact">' + esc(CONFIG.ui.requestDocuments) + icon('arrow') + '</a></article>').join('') + '</div>' +
+          '<p class="grid-disclaimer">' + esc(CONFIG.offeringsDisclaimer) + '</p></div></section>';
+    }
+
+    function renderCalculator() {
+      const calc = CONFIG.calculator;
+      const options = CONFIG.offerings.map((offering, index) => '<option value="' + index + '">' + esc(offering.name) + ' · ' + esc(offeringIrrLabel(offering)) + '</option>').join('');
+      return '<section class="section" id="calculator"><div class="container">' + sectionHeading(calc) +
+        '<div class="calculator-shell"><div class="calculator-grid"><div class="calculator-controls">' +
+        '<div class="field"><label for="calc-amount">' + esc(calc.amountLabel) + '</label><input id="calc-amount" type="number" min="0" step="1000" value="' + esc(calc.amountDefault) + '" inputmode="numeric"></div>' +
+        '<div class="field"><label for="calc-vehicle">' + esc(calc.vehicleLabel) + '</label><select id="calc-vehicle">' + options + '</select></div>' +
+        '<div class="range-field"><div class="range-heading"><label class="field-label" for="calc-years">' + esc(calc.yearsLabel) + '</label><output class="range-value" id="calc-years-value" for="calc-years">' + esc(calc.yearsDefault) + ' years</output></div>' +
+        '<input id="calc-years" type="range" min="1" max="10" step="1" value="' + esc(calc.yearsDefault) + '"><div class="range-limits"><span>1 year</span><span>10 years</span></div></div></div>' +
+        '<div class="calc-result" id="calc-result" aria-live="polite"></div></div><div class="calc-stamp">' + esc(calc.stamp) + '</div><p class="calc-note">' + esc(calc.note) + '</p>' +
+        '<h3 class="calc-table-heading">' + esc(calc.tableTitle) + '</h3><div class="table-wrap"><table id="calc-table"><thead><tr>' + calc.tableHeaders.map((header) => '<th scope="col">' + esc(header) + '</th>').join('') + '</tr></thead><tbody></tbody></table></div></div></div></section>';
+    }
+
+    function renderPortfolio() {
+      return '<section class="section section-cream-deep" id="portfolio"><div class="container">' + sectionHeading(CONFIG.portfolioIntro) +
+        '<div class="property-grid">' + CONFIG.properties.map((property) => '<article class="property-card">' + propertyImage(property) +
+          '<div class="property-body"><h3 class="property-name">' + esc(property.name) + '</h3><p class="property-location">' + esc(property.location) + '</p>' +
+          '<div class="tag-row"><span class="tag tag-gold">' + esc(property.type) + '</span><span class="tag">' + esc(property.status) + '</span></div>' +
+          '<p class="property-placeholder">' + esc(CONFIG.ui.placeholder) + ' asset</p></div></article>').join('') + '</div></div></section>';
+    }
+
+    function renderFeatures() {
+      return '<section class="section" id="features"><div class="container">' + sectionHeading(CONFIG.featuresIntro) +
+        '<div class="features-grid">' + CONFIG.features.map((feature) => '<article class="feature-card"><div class="feature-icon">' + icon(feature.icon) + '</div><h3>' + esc(feature.title) + '</h3><p>' + esc(feature.text) + '</p></article>').join('') + '</div></div></section>';
+    }
+
+    function renderTestimonials() {
+      return '<section class="section section-cream-deep" id="testimonials"><div class="container">' + sectionHeading(CONFIG.testimonialsIntro) +
+        '<div class="testimonial-grid">' + CONFIG.testimonials.map((testimonial) => '<article class="testimonial-card"><div class="quote-mark" aria-hidden="true">“</div>' +
+          '<blockquote class="testimonial-quote">' + esc(testimonial.quote) + '</blockquote><div class="testimonial-name">' + esc(testimonial.name) + '</div>' +
+          '<div class="testimonial-role">' + esc(testimonial.role) + '</div><p class="testimonial-placeholder">' + esc(testimonial.placeholder) + '</p></article>').join('') + '</div>' +
+          '<p class="publishing-caveat">' + esc(CONFIG.testimonialCaveat) + '</p></div></section>';
+    }
+
+    function renderTeam() {
+      return '<section class="section" id="team"><div class="container">' + sectionHeading(CONFIG.teamIntro) +
+        '<div class="team-grid">' + CONFIG.team.map((member) => '<article class="team-card"><div class="avatar" aria-hidden="true">' + esc(member.initials) + '</div>' +
+          '<h3 class="team-name">' + esc(member.name) + '</h3><p class="team-role">' + esc(member.role) + '</p><p class="team-placeholder">' + esc(member.placeholder) + '</p></article>').join('') + '</div></div></section>';
+    }
+
+    function faqArt() {
+      return '<div class="faq-illustration" aria-hidden="true"><svg viewBox="0 0 320 250" fill="none">' +
+        '<rect x="62" y="18" width="196" height="214" rx="12" stroke="currentColor" stroke-width="2"/>' +
+        '<path d="M94 66h132M94 94h92M94 122h132M94 150h70" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="230" cy="178" r="48" fill="var(--gold)"/><path d="M214 163c2-13 30-17 34 0 3 12-17 13-17 25M231 211v1" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/>' +
+        '</svg><p class="faq-illustration-caption">' + esc(CONFIG.ui.placeholder) + ' document illustration</p></div>';
+    }
+
+    function renderFaq() {
+      return '<section class="section section-cream-deep" id="faq"><div class="container">' + sectionHeading(CONFIG.faqIntro) +
+        '<div class="faq-layout">' + faqArt() + '<div class="faq-list">' + CONFIG.faq.map((item, index) => '<div class="faq-item">' +
+          '<button class="faq-question" type="button" data-action="faq-toggle" data-target="faq-answer-' + index + '" aria-expanded="false" aria-controls="faq-answer-' + index + '"><span>' + esc(item.question) + '</span>' + icon('plus') + '</button>' +
+          '<div class="faq-answer" id="faq-answer-' + index + '" hidden><p>' + esc(item.answer) + '</p></div></div>').join('') + '</div></div></div></section>';
+    }
+
+    function renderPartners() {
+      return '<section class="section" id="partners"><div class="container">' + sectionHeading(CONFIG.partnersIntro) +
+        '<div class="partner-strip">' + CONFIG.partners.map((partner) => '<div class="partner-logo"><div><strong>' + esc(partner.name) + '</strong><span>' + esc(partner.placeholder) + '</span></div></div>').join('') + '</div></div></section>';
+    }
+
+    function renderContact() {
+      const contact = CONFIG.contact;
+      const options = contact.investmentOptions.map((option) => '<option value="' + esc(option) + '">' + esc(option) + '</option>').join('');
+      return '<section class="section section-dark" id="contact"><div class="container contact-grid"><div class="contact-details">' +
+        '<div class="eyebrow">' + esc(contact.eyebrow) + '</div><h2 class="section-title">' + esc(contact.title) + '</h2><p class="contact-lede">' + esc(contact.lede) + '</p>' +
+        '<div class="contact-method"><span class="contact-method-label">' + esc(contact.emailLabel) + '</span><a href="mailto:' + esc(contact.email) + '">' + esc(contact.email) + '</a></div>' +
+        '<div class="contact-method"><span class="contact-method-label">' + esc(contact.phoneLabel) + '</span><a href="tel:' + esc(contact.phone.replace(/[^0-9+]/g, '')) + '">' + esc(contact.phone) + '</a></div>' +
+        '<div class="contact-offices">' + esc(contact.offices) + '</div></div><form class="contact-form" id="lead-form">' +
+        '<h3>' + esc(contact.formTitle) + '</h3><p class="form-intro">' + esc(contact.requiredNote) + '</p><div class="form-row">' +
+        '<div class="field"><label for="lead-name">' + esc(contact.nameLabel) + ' *</label><input id="lead-name" name="name" type="text" autocomplete="name" required></div>' +
+        '<div class="field"><label for="lead-email">' + esc(contact.emailLabelField) + ' *</label><input id="lead-email" name="email" type="email" autocomplete="email" required></div></div>' +
+        '<div class="form-row"><div class="field"><label for="lead-phone">' + esc(contact.phoneLabelField) + '</label><input id="lead-phone" name="phone" type="tel" autocomplete="tel"></div>' +
+        '<div class="field"><label for="lead-investment">' + esc(contact.investmentLabel) + '</label><select id="lead-investment" name="investment">' + options + '</select></div></div>' +
+        '<div class="field"><label for="lead-message">' + esc(contact.messageLabel) + '</label><textarea id="lead-message" name="message" rows="4"></textarea></div>' +
+        '<label class="checkbox-field"><input id="lead-eligibility" name="eligibility" type="checkbox" required><span>' + esc(contact.eligibilityLabel) + ' *</span></label>' +
+        '<button class="button button-gold" type="submit">' + esc(contact.submit) + icon('arrow') + '</button><p class="form-note">' + esc(contact.localNote) + '</p><div class="form-confirmation" id="lead-confirmation" role="status" hidden></div></form></div></section>';
+    }
+
+    function renderDisclosure() {
+      const disclosure = CONFIG.disclosure;
+      return '<section class="section section-cream-deep" id="disclosure"><div class="container disclosure-grid"><div><div class="eyebrow">' + esc(disclosure.eyebrow) + '</div><h2 class="disclosure-title">' + esc(disclosure.title) + '</h2></div>' +
+        '<div class="disclosure-paragraphs">' + disclosure.paragraphs.map((paragraph) => '<p>' + esc(paragraph) + '</p>').join('') +
+        '<div class="disclosure-footer-line">' + esc(disclosure.footer) + '</div></div></div></section>';
+    }
+
+    function renderFooter() {
+      const footer = CONFIG.footer;
+      const visibleSections = CONFIG.sections.filter((section) => section.visible && section.nav);
+      return '<footer class="site-footer"><div class="container"><div class="footer-top"><div class="footer-brand"><a class="brand" href="#hero"><span class="wordmark">' + esc(CONFIG.brand.wordmark) + '</span><span class="brand-copy"><span class="brand-name">' + esc(CONFIG.brand.name) + '</span><span class="brand-tagline">' + esc(CONFIG.brand.tagline) + '</span></span></a></div>' +
+        '<nav class="footer-links" aria-label="Footer navigation">' + visibleSections.map((section) => '<a href="#' + esc(section.id) + '">' + esc(section.label) + '</a>').join('') + '<a href="#admin">' + esc(footer.adminLink) + '</a></nav></div>' +
+        '<div class="footer-bottom"><p>' + esc(footer.copyright) + '</p><p class="footer-disclaimer">' + esc(CONFIG.disclosure.footer) + '</p><a href="#hero">' + esc(footer.backToTop) + '</a></div></div></footer>';
+    }
+
+    const sectionRenderers = {
+      hero: renderHero, stats: renderStats, values: renderValues, offerings: renderOfferings,
+      calculator: renderCalculator, portfolio: renderPortfolio, features: renderFeatures,
+      testimonials: renderTestimonials, team: renderTeam, faq: renderFaq, partners: renderPartners,
+      contact: renderContact, disclosure: renderDisclosure
+    };
+
+    function visibleSections() {
+      return CONFIG.sections.filter((section) => section.visible && sectionRenderers[section.id]);
+    }
+
+    function renderHeader() {
+      const header = document.getElementById('site-header');
+      const navSections = visibleSections().filter((section) => section.nav);
+      const firstSection = visibleSections()[0];
+      const homeTarget = firstSection ? firstSection.id : 'hero';
+      header.innerHTML = '<div class="container header-inner"><a class="brand" href="#' + esc(homeTarget) + '"><span class="wordmark">' + esc(CONFIG.brand.wordmark) + '</span><span class="brand-copy"><span class="brand-name">' + esc(CONFIG.brand.name) + '</span><span class="brand-tagline">' + esc(CONFIG.brand.tagline) + '</span></span></a>' +
+        '<div class="header-actions"><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">' + navSections.map((section) => '<a href="#' + esc(section.id) + '">' + esc(section.label) + '</a>').join('') + '</nav>' +
+        '<a class="button button-gold button-small" href="#contact">' + esc(CONFIG.ui.requestDocuments) + '</a><button class="menu-toggle" type="button" data-action="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="' + esc(CONFIG.ui.menu) + '">' + icon('menu') + '</button></div></div>';
+    }
+
+    function renderSite() {
+      applyTheme(CONFIG.theme);
+      renderHeader();
+      const root = document.getElementById('site-root');
+      root.innerHTML = '<main id="main-content">' + visibleSections().map((section) => sectionRenderers[section.id]()).join('') + '</main>' + renderFooter();
+      document.getElementById('skip-link').textContent = CONFIG.ui.skip;
+      updateSeo();
+      updateCalculator();
+      document.body.classList.add('is-ready');
+    }
+
+    function setMeta(selector, attribute, value) {
+      let element = document.head.querySelector(selector);
+      if (!element && value) {
+        element = document.createElement('meta');
+        if (selector.startsWith('meta[property')) element.setAttribute('property', selector.match(/property="([^"]+)"/)[1]);
+        else element.setAttribute('name', selector.match(/name="([^"]+)"/)[1]);
+        document.head.appendChild(element);
+      }
+      if (element) {
+        if (value) element.setAttribute(attribute, value);
+        else element.removeAttribute(attribute);
+      }
+    }
+
+    function faviconDataUri() {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="' + CONFIG.theme.navy + '"/><text x="32" y="42" text-anchor="middle" font-family="Georgia,serif" font-size="25" fill="' + CONFIG.theme.gold + '">' + esc(CONFIG.brand.wordmark) + '</text></svg>';
+      return 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
+
+    function updateSeo() {
+      document.title = CONFIG.meta.title;
+      setMeta('meta[name="description"]', 'content', CONFIG.meta.description);
+      setMeta('meta[property="og:title"]', 'content', CONFIG.meta.title);
+      setMeta('meta[property="og:description"]', 'content', CONFIG.meta.description);
+      setMeta('meta[property="og:type"]', 'content', 'website');
+      setMeta('meta[property="og:site_name"]', 'content', CONFIG.meta.siteName);
+      setMeta('meta[property="og:locale"]', 'content', CONFIG.meta.locale);
+      setMeta('meta[property="og:url"]', 'content', CONFIG.meta.canonical);
+      setMeta('meta[property="og:image"]', 'content', CONFIG.meta.ogImage);
+      setMeta('meta[name="twitter:card"]', 'content', CONFIG.meta.twitterCard);
+      setMeta('meta[name="twitter:title"]', 'content', CONFIG.meta.title);
+      setMeta('meta[name="twitter:description"]', 'content', CONFIG.meta.description);
+      setMeta('meta[name="twitter:image"]', 'content', CONFIG.meta.ogImage);
+      const canonical = document.getElementById('canonical');
+      if (CONFIG.meta.canonical) canonical.setAttribute('href', CONFIG.meta.canonical);
+      else canonical.removeAttribute('href');
+      document.getElementById('favicon').setAttribute('href', faviconDataUri());
+      const organization = { '@context': 'https://schema.org', '@type': 'Organization', name: CONFIG.brand.name, description: CONFIG.meta.description };
+      if (CONFIG.meta.canonical) organization.url = CONFIG.meta.canonical;
+      document.getElementById('jsonld').textContent = JSON.stringify(organization);
+    }
+
+    function formatCurrency(value) {
+      return '$' + Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    }
+
+    function offeringIrrLabel(offering) {
+      const low = Number(offering.irrLow);
+      const high = Number(offering.irrHigh);
+      if (Number.isFinite(low) && Number.isFinite(high)) return low + '–' + high + '%';
+      return offering.irr || '';
+    }
+
+    function offeringBounds(offering) {
+      let low = Number(offering.irrLow);
+      let high = Number(offering.irrHigh);
+      if (!Number.isFinite(low) || !Number.isFinite(high)) {
+        const matches = String(offering.irr || '').match(/\d+(?:\.\d+)?/g) || ['0', '0'];
+        low = Number(matches[0]);
+        high = Number(matches[1] || matches[0]);
+      }
+      return { low: Math.max(0, low) / 100, high: Math.max(low, high) / 100 };
+    }
+
+    function updateCalculator() {
+      const amountInput = document.getElementById('calc-amount');
+      const vehicleInput = document.getElementById('calc-vehicle');
+      const yearsInput = document.getElementById('calc-years');
+      if (!amountInput || !vehicleInput || !yearsInput) return;
+      const amount = Math.max(0, Number(amountInput.value) || 0);
+      const years = Math.min(10, Math.max(1, Number(yearsInput.value) || CONFIG.calculator.yearsDefault));
+      const offering = CONFIG.offerings[Number(vehicleInput.value)] || CONFIG.offerings[0];
+      if (!offering) return;
+      const bounds = offeringBounds(offering);
+      const lowExit = amount * Math.pow(1 + bounds.low, years);
+      const highExit = amount * Math.pow(1 + bounds.high, years);
+      document.getElementById('calc-years-value').textContent = years + (years === 1 ? ' year' : ' years');
+      document.getElementById('calc-result').innerHTML = '<div class="calc-result-label">' + esc(CONFIG.calculator.exitLabel) + '</div><div class="calc-result-value" data-testid="calc-exit">' + formatCurrency(lowExit) + ' – ' + formatCurrency(highExit) + '</div><p class="calc-result-meta">' + esc(offering.name) + ' · ' + years + (years === 1 ? ' year' : ' years') + ' · ' + esc(offeringIrrLabel(offering)) + ' target net IRR</p>';
+      const rows = [];
+      for (let year = 0; year <= years; year += 1) {
+        const low = amount * Math.pow(1 + bounds.low, year);
+        const high = amount * Math.pow(1 + bounds.high, year);
+        rows.push('<tr data-year="' + year + '"><td>' + year + '</td><td data-low="' + low + '">' + formatCurrency(low) + '</td><td data-high="' + high + '">' + formatCurrency(high) + '</td></tr>');
+      }
+      document.querySelector('#calc-table tbody').innerHTML = rows.join('');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 4200);
+    }
+
+    function closeMenu() {
+      const nav = document.getElementById('primary-nav');
+      const button = document.querySelector('.menu-toggle');
+      if (nav) nav.classList.remove('is-open');
+      if (button) {
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-label', CONFIG.ui.menu);
+        button.innerHTML = icon('menu');
+      }
+    }
+
+    function toggleMenu() {
+      const nav = document.getElementById('primary-nav');
+      const button = document.querySelector('.menu-toggle');
+      if (!nav || !button) return;
+      const open = !nav.classList.contains('is-open');
+      nav.classList.toggle('is-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? CONFIG.ui.closeMenu : CONFIG.ui.menu);
+      button.innerHTML = icon(open ? 'close' : 'menu');
+    }
+
+    function toggleFaq(button) {
+      const panel = document.getElementById(button.dataset.target);
+      if (!panel) return;
+      const willOpen = button.getAttribute('aria-expanded') !== 'true';
+      document.querySelectorAll('.faq-question').forEach((other) => {
+        if (other !== button) {
+          other.setAttribute('aria-expanded', 'false');
+          const otherPanel = document.getElementById(other.dataset.target);
+          if (otherPanel) otherPanel.hidden = true;
+        }
+      });
+      button.setAttribute('aria-expanded', String(willOpen));
+      panel.hidden = !willOpen;
+    }
+
+    function handleLeadSubmit(form) {
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const eligibility = data.get('eligibility') === 'on';
+      if (!name || !email || !eligibility || !form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      let leads = [];
+      try { leads = JSON.parse(readStored(CONFIG.admin.leadsKey) || '[]'); } catch (error) { leads = []; }
+      if (!Array.isArray(leads)) leads = [];
+      leads.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        name, email,
+        phone: String(data.get('phone') || '').trim(),
+        investment: String(data.get('investment') || ''),
+        message: String(data.get('message') || '').trim(),
+        eligibility: true,
+        createdAt: new Date().toISOString()
+      });
+      const saved = writeStored(CONFIG.admin.leadsKey, JSON.stringify(leads));
+      const confirmation = document.getElementById('lead-confirmation');
+      if (saved) {
+        confirmation.textContent = CONFIG.contact.confirmation;
+        confirmation.hidden = false;
+        form.reset();
+      } else {
+        confirmation.textContent = 'This browser blocked local storage. The request was not saved.';
+        confirmation.hidden = false;
+      }
+    }
+
+    function rotr(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+
+    function sha256(input) {
+      const bytes = new TextEncoder().encode(String(input));
+      const bitLength = bytes.length * 8;
+      const paddedLength = Math.ceil((bytes.length + 9) / 64) * 64;
+      const data = new Uint8Array(paddedLength);
+      data.set(bytes);
+      data[bytes.length] = 128;
+      const view = new DataView(data.buffer);
+      view.setUint32(paddedLength - 8, Math.floor(bitLength / 4294967296), false);
+      view.setUint32(paddedLength - 4, bitLength >>> 0, false);
+      const constants = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      const hash = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      const words = new Uint32Array(64);
+      for (let offset = 0; offset < data.length; offset += 64) {
+        for (let index = 0; index < 16; index += 1) words[index] = view.getUint32(offset + index * 4, false);
+        for (let index = 16; index < 64; index += 1) {
+          const s0 = rotr(words[index - 15], 7) ^ rotr(words[index - 15], 18) ^ (words[index - 15] >>> 3);
+          const s1 = rotr(words[index - 2], 17) ^ rotr(words[index - 2], 19) ^ (words[index - 2] >>> 10);
+          words[index] = (words[index - 16] + s0 + words[index - 7] + s1) >>> 0;
+        }
+        let a = hash[0], b = hash[1], c = hash[2], d = hash[3], e = hash[4], f = hash[5], g = hash[6], h = hash[7];
+        for (let index = 0; index < 64; index += 1) {
+          const sum1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const choose = (e & f) ^ (~e & g);
+          const temp1 = (h + sum1 + choose + constants[index] + words[index]) >>> 0;
+          const sum0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const majority = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (sum0 + majority) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0; d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        hash[0] = (hash[0] + a) >>> 0; hash[1] = (hash[1] + b) >>> 0; hash[2] = (hash[2] + c) >>> 0; hash[3] = (hash[3] + d) >>> 0;
+        hash[4] = (hash[4] + e) >>> 0; hash[5] = (hash[5] + f) >>> 0; hash[6] = (hash[6] + g) >>> 0; hash[7] = (hash[7] + h) >>> 0;
+      }
+      return hash.map((value) => value.toString(16).padStart(8, '0')).join('');
+    }
+
+    function isAdminUnlocked() {
+      return readSession(CONFIG.admin.sessionKey) === 'true';
+    }
+
+    function ensureAdminDraft() {
+      if (!adminDraft) adminDraft = deepClone(CONFIG);
+      return adminDraft;
+    }
+
+    function adminField(label, key, value, options) {
+      const settings = options || {};
+      const type = settings.type || 'text';
+      const full = settings.full ? ' admin-field-full' : '';
+      const id = 'admin-' + key.replace(/[^a-z0-9]/gi, '-');
+      let control;
+      if (type === 'textarea' || type === 'json') {
+        const content = type === 'json' ? JSON.stringify(value, null, 2) : String(value === undefined || value === null ? '' : value);
+        control = '<textarea id="' + id + '" data-admin-field="' + esc(key) + '" data-admin-type="' + type + '"' + (type === 'json' ? ' class="admin-json"' : '') + '>' + esc(content) + '</textarea>';
+      } else if (type === 'color') {
+        control = '<input id="' + id + '" data-admin-field="' + esc(key) + '" data-admin-type="color" type="color" value="' + esc(value) + '"><small>' + esc(value) + '</small>';
+      } else {
+        control = '<input id="' + id + '" data-admin-field="' + esc(key) + '" data-admin-type="' + type + '" type="' + type + '" value="' + esc(value) + '"' + (type === 'number' ? ' step="any"' : '') + '>';
+      }
+      return '<div class="admin-field' + full + '"><label for="' + id + '">' + esc(label) + '</label>' + control + '</div>';
+    }
+
+    function renderBrandAdmin() {
+      const brandFields = [
+        adminField('Brand name', 'brand.name', adminDraft.brand.name, { full: true }),
+        adminField('Wordmark', 'brand.wordmark', adminDraft.brand.wordmark),
+        adminField('Tagline', 'brand.tagline', adminDraft.brand.tagline, { full: true }),
+        adminField('Brand placeholder note', 'brand.placeholder', adminDraft.brand.placeholder, { full: true, type: 'textarea' }),
+        adminField('SEO title', 'meta.title', adminDraft.meta.title, { full: true }),
+        adminField('SEO description', 'meta.description', adminDraft.meta.description, { full: true, type: 'textarea' }),
+        adminField('Canonical slot', 'meta.canonical', adminDraft.meta.canonical, { full: true }),
+        adminField('OG image URL slot', 'meta.ogImage', adminDraft.meta.ogImage, { full: true })
+      ].join('');
+      const themeFields = Object.keys(adminDraft.theme).map((key) => {
+        const isFont = key.toLowerCase().includes('font');
+        const isRadius = key.toLowerCase().includes('radius');
+        const isColor = !isFont && !isRadius && key !== 'shadow' && key !== 'transparent';
+        return adminField(key.replace(/([a-z])([A-Z])/g, '$1 $2'), 'theme.' + key, adminDraft.theme[key], { type: isColor ? 'color' : 'text', full: isFont });
+      }).join('');
+      return '<section class="admin-panel"><div class="admin-panel-header"><div><h2>Brand & theme</h2><p>Changes appear in the live preview below. Save to apply them to this browser.</p></div></div>' +
+        '<div class="admin-form-grid">' + brandFields + '</div><h3 style="margin-top:28px">Theme tokens</h3><div class="admin-form-grid">' + themeFields + '</div>' +
+        '<div class="admin-preview"><span class="wordmark">' + esc(adminDraft.brand.wordmark) + '</span><div><div class="admin-preview-name">' + esc(adminDraft.brand.name) + '</div><div class="admin-preview-tagline">' + esc(adminDraft.brand.tagline) + '</div></div></div>' +
+        '<div class="swatches">' + ['navy', 'gold', 'ink', 'cream', 'white', 'line'].map((key) => '<span class="swatch" style="--swatch:' + esc(adminDraft.theme[key]) + '">' + esc(key) + '</span>').join('') + '</div>' +
+        '<div class="admin-actions"><button class="button button-dark button-small" type="button" data-action="save-config">' + icon('file') + 'Save changes</button><button class="button button-light button-small" type="button" data-action="preview-site">' + esc(CONFIG.ui.backToSite) + '</button></div></section>';
+    }
+
+    function renderSectionsAdmin() {
+      return '<section class="admin-panel"><div class="admin-panel-header"><div><h2>Sections</h2><p>Reorder the sections array, hide sections, or control navigation. Changes are saved as a CONFIG override.</p></div></div>' +
+        '<div class="section-editor-list">' + adminDraft.sections.map((section, index) => '<div class="section-editor-row"><div class="section-editor-name">' + esc(section.label) + ' <small>(' + esc(section.id) + ')</small></div>' +
+        '<div class="section-editor-checks"><label><input type="checkbox" data-section-field="visible" data-section-index="' + index + '"' + (section.visible ? ' checked' : '') + '> Visible</label><label><input type="checkbox" data-section-field="nav" data-section-index="' + index + '"' + (section.nav ? ' checked' : '') + '> Nav</label></div>' +
+        '<button class="icon-button" type="button" data-action="section-up" data-index="' + index + '" aria-label="Move ' + esc(section.label) + ' up"' + (index === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button class="icon-button" type="button" data-action="section-down" data-index="' + index + '" aria-label="Move ' + esc(section.label) + ' down"' + (index === adminDraft.sections.length - 1 ? ' disabled' : '') + '>↓</button></div>').join('') + '</div>' +
+        '<div class="admin-actions"><button class="button button-dark button-small" type="button" data-action="save-config">Save sections</button></div></section>';
+    }
+
+    function fieldLabel(key) {
+      return key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());
+    }
+
+    function renderCollectionAdmin(key) {
+      const collection = CONFIG.admin.collections.find((item) => item.key === key);
+      if (!collection) return '';
+      if (key === 'disclosure') return renderDisclosureAdmin();
+      const items = Array.isArray(adminDraft[key]) ? adminDraft[key] : [];
+      const template = items[0] || {};
+      return '<section class="admin-panel"><div class="admin-panel-header"><div><h2>' + esc(collection.label) + '</h2><p>Add, edit, delete or reorder items. All changes remain in this browser until saved.</p></div><button class="button button-gold button-small" type="button" data-action="add-collection-item" data-collection="' + key + '">Add item</button></div>' +
+        '<div class="collection-list">' + items.map((item, index) => {
+          const fields = Object.keys(item).map((field) => {
+            const value = item[field];
+            const isObject = value !== null && typeof value === 'object';
+            const isLong = typeof value === 'string' && value.length > 90;
+            return adminField(fieldLabel(field), key + '.' + index + '.' + field, value, { type: isObject ? 'json' : isLong ? 'textarea' : typeof value === 'number' ? 'number' : 'text', full: isObject || isLong });
+          }).join('');
+          return '<details class="collection-item"' + (index === 0 ? ' open' : '') + '><summary>' + esc(item.name || item.label || item.question || item.value || 'Item ' + (index + 1)) + '</summary><div class="collection-item-body">' +
+            '<div class="collection-item-controls"><button class="icon-button" type="button" data-action="collection-up" data-collection="' + key + '" data-index="' + index + '" aria-label="Move item up"' + (index === 0 ? ' disabled' : '') + '>↑</button><button class="icon-button" type="button" data-action="collection-down" data-collection="' + key + '" data-index="' + index + '" aria-label="Move item down"' + (index === items.length - 1 ? ' disabled' : '') + '>↓</button><button class="icon-button icon-button-danger" type="button" data-action="delete-collection-item" data-collection="' + key + '" data-index="' + index + '" aria-label="Delete item">Delete</button></div>' +
+            '<div class="collection-fields">' + fields + '</div></div></details>';
+        }).join('') + '</div><div class="admin-actions"><button class="button button-dark button-small" type="button" data-action="save-config">Save ' + esc(collection.label.toLowerCase()) + '</button></div></section>';
+    }
+
+    function renderDisclosureAdmin() {
+      const disclosure = adminDraft.disclosure;
+      return '<section class="admin-panel"><div class="admin-panel-header"><div><h2>Disclosure</h2><p>Edit the required risk disclosure paragraphs, reorder them, or add another paragraph.</p></div><button class="button button-gold button-small" type="button" data-action="add-disclosure-paragraph">Add paragraph</button></div>' +
+        adminField('Eyebrow', 'disclosure.eyebrow', disclosure.eyebrow) + adminField('Title', 'disclosure.title', disclosure.title) +
+        '<div class="collection-list" style="margin-top:18px">' + disclosure.paragraphs.map((paragraph, index) => '<div class="paragraph-editor"><div class="paragraph-editor-head"><span>Paragraph ' + (index + 1) + '</span><span><button class="icon-button" type="button" data-action="disclosure-up" data-index="' + index + '" aria-label="Move paragraph up"' + (index === 0 ? ' disabled' : '') + '>↑</button> <button class="icon-button" type="button" data-action="disclosure-down" data-index="' + index + '" aria-label="Move paragraph down"' + (index === disclosure.paragraphs.length - 1 ? ' disabled' : '') + '>↓</button> <button class="icon-button icon-button-danger" type="button" data-action="delete-disclosure-paragraph" data-index="' + index + '" aria-label="Delete paragraph">Delete</button></span></div>' +
+        '<div class="admin-field"><label for="disclosure-paragraph-' + index + '">Paragraph ' + (index + 1) + '</label><textarea id="disclosure-paragraph-' + index + '" data-disclosure-paragraph="' + index + '">' + esc(paragraph) + '</textarea></div></div>').join('') + '</div>' +
+        '<div class="admin-form-grid" style="margin-top:18px">' + adminField('Footer line', 'disclosure.footer', disclosure.footer, { full: true }) + '</div><div class="admin-actions"><button class="button button-dark button-small" type="button" data-action="save-config">Save disclosure</button></div></section>';
+    }
+
+    function getLeads() {
+      try {
+        const leads = JSON.parse(readStored(CONFIG.admin.leadsKey) || '[]');
+        return Array.isArray(leads) ? leads : [];
+      } catch (error) { return []; }
+    }
+
+    function renderLeadsAdmin() {
+      const leads = getLeads();
+      return '<section class="admin-panel"><div class="admin-panel-header"><div><h2>Leads</h2><p>Requests saved by this browser only. This previewer is not a CMS and does not transmit leads.</p></div><button class="button button-gold button-small" type="button" data-action="export-leads"' + (leads.length ? '' : ' disabled') + '>Export CSV</button></div>' +
+        (leads.length ? '<div class="table-wrap"><table class="leads-table"><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Investment</th><th>Message</th></tr></thead><tbody>' + leads.map((lead) => '<tr><td>' + esc(lead.createdAt) + '</td><td>' + esc(lead.name) + '</td><td>' + esc(lead.email) + '</td><td>' + esc(lead.phone) + '</td><td>' + esc(lead.investment) + '</td><td>' + esc(lead.message) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty-state">No leads saved in this browser yet.</div>') + '</section>';
+    }
+
+    function renderDataAdmin() {
+      return '<section class="admin-panel"><div class="admin-panel-header"><div><h2>CONFIG data</h2><p>Export the complete configuration, import a JSON override, copy a patched CONFIG, or reset to defaults.</p></div></div>' +
+        '<div class="admin-help">Git is the backend for hardened changes. This previewer stores edits only in this browser; copying a patched CONFIG does not commit anything.</div>' +
+        '<div class="admin-actions"><button class="button button-dark button-small" type="button" data-action="save-config">Save override</button><button class="button button-light button-small" type="button" data-action="export-config">Export JSON</button><button class="button button-light button-small" type="button" data-action="import-config">Import JSON</button><button class="button button-light button-small" type="button" data-action="copy-config">Copy patched CONFIG</button><button class="button button-light button-small" type="button" data-action="reset-config">Reset to defaults</button><input id="config-import" type="file" accept="application/json,.json" hidden></div>' +
+        '<h3 style="margin-top:28px">Current override preview</h3><textarea class="admin-json" id="config-json-preview" readonly aria-label="Current CONFIG JSON">' + esc(JSON.stringify(adminDraft, null, 2)) + '</textarea></section>';
+    }
+
+    function updateAdminLivePreview() {
+      if (!adminDraft) return;
+      const preview = document.querySelector('.admin-preview');
+      if (preview) preview.innerHTML = '<span class="wordmark">' + esc(adminDraft.brand.wordmark) + '</span><div><div class="admin-preview-name">' + esc(adminDraft.brand.name) + '</div><div class="admin-preview-tagline">' + esc(adminDraft.brand.tagline) + '</div></div>';
+      const swatches = document.querySelector('.swatches');
+      if (swatches) swatches.innerHTML = ['navy', 'gold', 'ink', 'cream', 'white', 'line'].map((key) => '<span class="swatch" style="--swatch:' + esc(adminDraft.theme[key]) + '">' + esc(key) + '</span>').join('');
+      const jsonPreview = document.getElementById('config-json-preview');
+      if (jsonPreview) jsonPreview.value = JSON.stringify(adminDraft, null, 2);
+    }
+
+    function renderAdmin() {
+      const root = document.getElementById('admin-root');
+      if (!isAdminUnlocked()) {
+        root.innerHTML = '<div class="container"><div class="admin-gate"><div class="eyebrow">' + esc(CONFIG.admin.label) + '</div><h1>Previewer access</h1><p>' + esc(CONFIG.admin.description) + '</p><form id="admin-login"><div class="field"><label for="admin-password">Password</label><input id="admin-password" type="password" autocomplete="current-password" required></div><button class="button button-dark" type="submit">Unlock previewer</button></form><p>' + esc(CONFIG.admin.passwordHint) + '</p></div></div>';
+        return;
+      }
+      ensureAdminDraft();
+      const tabs = [{ key: 'brand', label: 'Brand & theme' }, { key: 'sections', label: 'Sections' }].concat(CONFIG.admin.collections.map((collection) => ({ key: collection.key, label: collection.label }))).concat([{ key: 'leads', label: 'Leads' }, { key: 'data', label: 'CONFIG data' }]);
+      let content = '';
+      if (adminTab === 'brand') content = renderBrandAdmin();
+      else if (adminTab === 'sections') content = renderSectionsAdmin();
+      else if (adminTab === 'leads') content = renderLeadsAdmin();
+      else if (adminTab === 'data') content = renderDataAdmin();
+      else content = renderCollectionAdmin(adminTab);
+      root.innerHTML = '<div class="container"><div class="admin-header"><div><div class="eyebrow">' + esc(CONFIG.admin.label) + ' · per-browser</div><h1>Make it yours.</h1><p>' + esc(CONFIG.admin.description) + '</p></div><a class="button button-light button-small" href="#hero">' + esc(CONFIG.ui.backToSite) + '</a></div>' +
+        '<div class="admin-layout"><nav class="admin-nav" aria-label="Previewer sections">' + tabs.map((tab) => '<button type="button" data-action="admin-tab" data-tab="' + tab.key + '" class="' + (adminTab === tab.key ? 'is-active' : '') + '">' + esc(tab.label) + '</button>').join('') + '</nav><div class="admin-content">' + content + '</div></div></div>';
+    }
+
+    function saveConfig() {
+      if (!adminDraft) return;
+      const saved = writeStored(CONFIG.admin.overrideKey, JSON.stringify(adminDraft));
+      if (!saved) {
+        showToast('This browser blocked local storage. Changes were not saved.');
+        return;
+      }
+      CONFIG = deepClone(adminDraft);
+      applyTheme(CONFIG.theme);
+      renderSite();
+      showToast('CONFIG override saved in this browser.');
+      renderAdmin();
+    }
+
+    function moveItem(array, from, to) {
+      if (to < 0 || to >= array.length || from === to) return;
+      const item = array.splice(from, 1)[0];
+      array.splice(to, 0, item);
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type: type || 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportLeads() {
+      const leads = getLeads();
+      if (!leads.length) return;
+      const headers = ['Date', 'Name', 'Email', 'Phone', 'Investment', 'Message'];
+      const rows = leads.map((lead) => [lead.createdAt, lead.name, lead.email, lead.phone, lead.investment, lead.message]);
+      const csv = [headers].concat(rows).map((row) => row.map((value) => '"' + String(value || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      downloadFile('housing-leads.csv', csv, 'text/csv;charset=utf-8');
+      showToast('Leads CSV exported.');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast('Patched CONFIG copied.')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+      textarea.remove();
+      showToast(copied ? 'Patched CONFIG copied.' : 'Copy unavailable. Select the CONFIG JSON preview instead.');
+    }
+
+    function route() {
+      const isAdmin = window.location.hash === '#admin';
+      document.body.classList.toggle('admin-mode', isAdmin);
+      const siteRoot = document.getElementById('site-root');
+      const adminRoot = document.getElementById('admin-root');
+      if (isAdmin) {
+        siteRoot.hidden = true;
+        adminRoot.hidden = false;
+        adminDraft = deepClone(CONFIG);
+        renderAdmin();
+        closeMenu();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else {
+        adminRoot.hidden = true;
+        siteRoot.hidden = false;
+        applyTheme(CONFIG.theme);
+        renderHeader();
+        closeMenu();
+        const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+        if (target) window.requestAnimationFrame(() => target.scrollIntoView({ behavior: 'auto', block: 'start' }));
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-action]');
+      if (!trigger) return;
+      const action = trigger.dataset.action;
+      if (action === 'menu-toggle') toggleMenu();
+      else if (action === 'faq-toggle') toggleFaq(trigger);
+      else if (action === 'admin-tab') { adminTab = trigger.dataset.tab; renderAdmin(); }
+      else if (action === 'save-config') saveConfig();
+      else if (action === 'preview-site') window.location.hash = '#hero';
+      else if (action === 'section-up' || action === 'section-down') {
+        const index = Number(trigger.dataset.index);
+        moveItem(adminDraft.sections, index, index + (action === 'section-up' ? -1 : 1));
+        renderAdmin();
+      } else if (action === 'add-collection-item') {
+        const key = trigger.dataset.collection;
+        const template = adminDraft[key][0] || {};
+        const blank = deepClone(template);
+        Object.keys(blank).forEach((field) => {
+          if (typeof blank[field] === 'string') blank[field] = field === 'name' || field === 'label' || field === 'question' ? 'New ' + key + ' item' : '';
+          else if (Array.isArray(blank[field])) blank[field] = [];
+          else if (blank[field] && typeof blank[field] === 'object') blank[field] = {};
+          else if (typeof blank[field] === 'number') blank[field] = 0;
+        });
+        adminDraft[key].push(blank);
+        renderAdmin();
+      } else if (action === 'delete-collection-item') {
+        adminDraft[trigger.dataset.collection].splice(Number(trigger.dataset.index), 1);
+        renderAdmin();
+      } else if (action === 'collection-up' || action === 'collection-down') {
+        const key = trigger.dataset.collection;
+        const index = Number(trigger.dataset.index);
+        moveItem(adminDraft[key], index, index + (action === 'collection-up' ? -1 : 1));
+        renderAdmin();
+      } else if (action === 'add-disclosure-paragraph') {
+        adminDraft.disclosure.paragraphs.push('New disclosure paragraph — review before publication.');
+        renderAdmin();
+      } else if (action === 'delete-disclosure-paragraph') {
+        adminDraft.disclosure.paragraphs.splice(Number(trigger.dataset.index), 1);
+        renderAdmin();
+      } else if (action === 'disclosure-up' || action === 'disclosure-down') {
+        const index = Number(trigger.dataset.index);
+        moveItem(adminDraft.disclosure.paragraphs, index, index + (action === 'disclosure-up' ? -1 : 1));
+        renderAdmin();
+      } else if (action === 'export-leads') exportLeads();
+      else if (action === 'export-config') downloadFile('housing-config.json', JSON.stringify(adminDraft, null, 2), 'application/json');
+      else if (action === 'import-config') document.getElementById('config-import').click();
+      else if (action === 'copy-config') copyText('let CONFIG = ' + JSON.stringify(adminDraft, null, 2) + ';');
+      else if (action === 'reset-config') {
+        if (window.confirm('Reset all previewer edits to the defaults in index.html?')) {
+          removeStored(CONFIG.admin.overrideKey);
+          CONFIG = deepClone(DEFAULT_CONFIG);
+          adminDraft = deepClone(CONFIG);
+          applyTheme(CONFIG.theme);
+          renderSite();
+          renderAdmin();
+          showToast('Previewer reset to defaults.');
+        }
+      }
+    });
+
+    document.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target.id === 'calc-amount' || target.id === 'calc-vehicle' || target.id === 'calc-years') updateCalculator();
+      if (target.dataset.adminField) {
+        const path = target.dataset.adminField.split('.');
+        let object = adminDraft;
+        for (let index = 0; index < path.length - 1; index += 1) object = object[path[index]];
+        const key = path[path.length - 1];
+        if (target.dataset.adminType === 'number') object[key] = Number(target.value);
+        else if (target.dataset.adminType === 'json') {
+          try { object[key] = JSON.parse(target.value); } catch (error) { return; }
+        } else object[key] = target.value;
+        if (path[0] === 'offerings' && path.length === 3) {
+          if (key === 'irrLow' || key === 'irrHigh') {
+            const low = Number(object.irrLow);
+            const high = Number(object.irrHigh);
+            if (Number.isFinite(low) && Number.isFinite(high)) object.irr = low + '–' + high + '%';
+          } else if (key === 'irr') {
+            const matches = target.value.match(/\d+(?:\.\d+)?/g) || [];
+            if (matches.length) {
+              object.irrLow = Number(matches[0]);
+              object.irrHigh = Number(matches[1] || matches[0]);
+            }
+          }
+        }
+        if (path[0] === 'brand' || path[0] === 'theme' || path[0] === 'meta') {
+          applyTheme(adminDraft.theme);
+          updateAdminLivePreview();
+        }
+      }
+      if (target.dataset.sectionField) adminDraft.sections[Number(target.dataset.sectionIndex)][target.dataset.sectionField] = target.checked;
+      if (target.dataset.disclosureParagraph !== undefined) adminDraft.disclosure.paragraphs[Number(target.dataset.disclosureParagraph)] = target.value;
+    });
+
+    document.addEventListener('change', (event) => {
+      if (event.target.id === 'config-import') {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result));
+            if (!imported || typeof imported !== 'object' || Array.isArray(imported) || !imported.brand || !imported.theme || !Array.isArray(imported.sections)) throw new Error('Invalid CONFIG');
+            adminDraft = mergeConfig(DEFAULT_CONFIG, imported);
+            renderAdmin();
+            showToast('CONFIG imported. Review and save to apply.');
+          } catch (error) { showToast('That file is not a valid CONFIG JSON.'); }
+        };
+        reader.onerror = () => showToast('The selected file could not be read.');
+        reader.readAsText(file);
+      }
+    });
+
+    document.addEventListener('submit', (event) => {
+      if (event.target.id === 'lead-form') {
+        event.preventDefault();
+        handleLeadSubmit(event.target);
+      } else if (event.target.id === 'admin-login') {
+        event.preventDefault();
+        const password = document.getElementById('admin-password').value;
+        if (sha256(password) === CONFIG.admin.passwordHash) {
+          writeSession(CONFIG.admin.sessionKey, 'true');
+          adminDraft = deepClone(CONFIG);
+          adminTab = 'brand';
+          renderAdmin();
+          showToast('Previewer unlocked for this session.');
+        } else showToast('Password does not match the CONFIG hash.');
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('.primary-nav a, .footer-links a, .brand')) closeMenu();
+    });
+
+    window.addEventListener('hashchange', route);
+    renderSite();
+    route();
+  </script>
+</body>
+</html>
