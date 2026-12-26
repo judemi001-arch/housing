@@ -6,7 +6,9 @@
 - The single `CONFIG` object at the top of the script drives branding, theme tokens, SEO, section order/visibility, offerings, properties, team, testimonials, FAQ, partners, contact content, and disclosure.
 - The `sections` array controls rendering order and visibility. Each entry has `id`, `label`, `visible`, and `nav`.
 - Empty hero/property image slots render CSS art. Filling a slot renders an `img` element.
-- The site includes the calculator, FAQ accordion, local-browser lead form, runtime SEO, sticky navigation, mobile menu, reduced-motion handling, and the `#admin` previewer.
+- The site includes hash-routed pages for Home, Offerings, Properties, Dashboard, About, Investors, FAQ, Contact, and Disclosure. The primary navigation uses six distinct routes; footer links include the remaining pages.
+- The calculator has editable start/end date-time controls, synchronized hold time, illustrative profit output, and inline SVG charts. The home page and Offerings page also include a hypothetical plan-range chart. No chart library or CDN is used.
+- The site includes the FAQ accordion, local-browser lead form, runtime SEO, sticky navigation, mobile menu, reduced-motion handling, and the `#admin` previewer.
 
 ## Preview and deployment reality
 
@@ -24,22 +26,29 @@ Open `#admin` on the site.
 - Default preview password: `preview`. The SHA-256 hash is in `CONFIG.admin.passwordHash`; replace it before launch.
 - Unlock is session-scoped through `sessionStorage`.
 - Brand and theme edits have a live preview. Save writes a CONFIG override to localStorage key `housing_config_override`, applied at boot.
-- Collections support add, edit, delete, and reorder. The Sections tab reorders or hides sections and controls navigation.
+- The Site content tab edits the hero, approach, section introductions, contact text, dashboard labels, footer, and shared labels. The Plans & end dates collection edits each plan's start and end date-time and connects them to the dashboard.
+- Header, hero, property, value, approach, investor, team, and other image fields accept an image URL or an uploaded image up to 1 MB. Uploads are read in the browser as data URLs and remain part of the local CONFIG override.
+- Collections support add, edit, delete, and reorder, including review steps and page navigation. The Sections tab reorders or hides home sections; Pages & navigation controls the distinct route links. Investor names, photos, roles, and consented quotes are managed in the Investors & quotes collection.
 - The Leads tab reads localStorage key `housing_leads` and exports CSV.
 - CONFIG data supports JSON export/import, reset to defaults, and **Copy patched CONFIG** for handing edited data back for a source hardening pass.
 - This is a per-browser previewer, not a CMS. Edits and inquiry leads stay in that browser; no lead is transmitted to a server.
 
 ## Placeholder content
 
-All unapproved brand details, performance figures, offering terms, property examples, team profiles, partner marks, and testimonials remain visibly labelled as illustrative placeholders. Replace them only with client-approved, audited, and consented content. The four-paragraph risk disclosure and hypothetical-calculator warning are intentional compliance content.
+All unapproved brand details, performance figures, offering terms, property examples, team profiles, partner marks, and testimonials remain visibly labelled as illustrative placeholders. The header also carries a CONFIG-driven placeholder label. Replace them only with client-approved, audited, and consented content.
+
+Midloch is used as a layout reference for the header/logo, hero image, track-record, value-card, property, and approach placements. No Midloch branding or photography is bundled. The dashboard uses an Apexchain-style amount/plan/date/profit layout as a reference only; it does not copy Apexchain returns or imply an offer, affiliation, or endorsement.
+
+The four-paragraph risk disclosure and hypothetical-calculator warning are intentional compliance content. Approved brand assets, audited figures and offering names, property photography, and licensed testimonials are still outstanding; the current artwork and named content are placeholders.
 
 ## Verification completed
 
-- All 13 sections mount in CONFIG order; 4 offering cards, 6 properties, 8 features, 3 testimonials, 4 team placeholders, 6 FAQ items, and 6 partner placeholders render.
-- Calculator default: `$100,000` at `8–10%` for `5` years produces `$146,933 – $161,051`; the year-by-year table updates with the selected vehicle and hold period.
+- All 13 home sections mount in CONFIG order; 4 offering cards, 6 properties, 8 features, 3 testimonials, 4 team placeholders, 6 FAQ items, and 6 partner placeholders render.
+- All nine page records render through their hash routes. The six primary navigation routes are distinct, and the Offerings inner page includes the plan-range SVG chart.
+- Calculator default: `$100,000` at `8–10%` for `5` years produces `$146,933 – $161,051`; the year-by-year table and home/dashboard charts update with the selected plan and hold period.
 - FAQ toggles and the mobile hamburger work.
 - Inquiry submission persists to `housing_leads`, shows confirmation, and appears in the previewer leads table.
-- Admin unlock, live brand/theme edits, section reorder, collection add/delete/reorder, disclosure editing, CSV export, JSON export/import, and reset were exercised.
+- Admin unlock, live brand/theme edits, site-content edits, image upload/save, plan-end date editing, section reorder, collection add/delete/reorder, disclosure editing, CSV export, JSON export/import, and reset were exercised.
 - Real-browser checks passed at widths `320`, `375`, `600`, `850`, `1024`, and `1440` pixels with no horizontal overflow.
 - Accessibility label/duplicate-ID audit, reduced-motion check, boot-time CONFIG override, and CSV/JSON round trips passed.
 - Browser console and page-error counts were zero; no remote asset requests were made.
