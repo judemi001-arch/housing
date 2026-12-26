@@ -5,7 +5,8 @@
 - `index.html` is the complete site: plain HTML, CSS, and JavaScript in one file, with no build step, framework, package dependency, external font, CDN, or remote image by default.
 - The single `CONFIG` object at the top of the script drives branding, theme tokens, SEO, section order/visibility, offerings, properties, team, testimonials, FAQ, partners, contact content, and disclosure.
 - The `sections` array controls rendering order and visibility. Each entry has `id`, `label`, `visible`, and `nav`.
-- Empty hero/property image slots render CSS art. Filling a slot renders an `img` element.
+- Empty hero/property image slots render inline artwork. Filling a slot renders an `img` element. Four compressed AI-generated placeholder visuals are embedded in `CONFIG` as data URLs and are visibly labelled as illustrative; they are not approved property photography.
+- The visual refresh uses a wider editorial layout, refined navigation, richer cards, stronger dashboard styling, and a dedicated admin sidebar. Inner pages avoid repeating the page and section headings.
 - The site includes hash-routed pages for Home, Offerings, Properties, Dashboard, About, Investors, FAQ, Contact, and Disclosure. The primary navigation uses six distinct routes; footer links include the remaining pages.
 - The calculator has editable start/end date-time controls, synchronized hold time, illustrative profit output, and inline SVG charts. The home page and Offerings page also include a hypothetical plan-range chart. No chart library or CDN is used.
 - The site includes the FAQ accordion, local-browser lead form, runtime SEO, sticky navigation, mobile menu, reduced-motion handling, and the `#admin` previewer.
@@ -27,7 +28,7 @@ Open `#admin` on the site.
 - Unlock is session-scoped through `sessionStorage`.
 - Brand and theme edits have a live preview. Save writes a CONFIG override to localStorage key `housing_config_override`, applied at boot.
 - The Site content tab edits the hero, approach, section introductions, contact text, dashboard labels, footer, and shared labels. The Plans & end dates collection edits each plan's start and end date-time and connects them to the dashboard.
-- Header, hero, property, value, approach, investor, team, and other image fields accept an image URL or an uploaded image up to 1 MB. Uploads are read in the browser as data URLs and remain part of the local CONFIG override.
+- Header, hero, property, value, approach, investor, team, and other image fields accept an image URL or an uploaded image up to 1 MB. Embedded data images have a friendly replacement field instead of displaying base64 in the editor. Uploads are read in the browser as data URLs and remain part of the local CONFIG override.
 - Collections support add, edit, delete, and reorder, including review steps and page navigation. The Sections tab reorders or hides home sections; Pages & navigation controls the distinct route links. Investor names, photos, roles, and consented quotes are managed in the Investors & quotes collection.
 - The Leads tab reads localStorage key `housing_leads` and exports CSV.
 - CONFIG data supports JSON export/import, reset to defaults, and **Copy patched CONFIG** for handing edited data back for a source hardening pass.
@@ -39,7 +40,7 @@ All unapproved brand details, performance figures, offering terms, property exam
 
 Midloch is used as a layout reference for the header/logo, hero image, track-record, value-card, property, and approach placements. No Midloch branding or photography is bundled. The dashboard uses an Apexchain-style amount/plan/date/profit layout as a reference only; it does not copy Apexchain returns or imply an offer, affiliation, or endorsement.
 
-The four-paragraph risk disclosure and hypothetical-calculator warning are intentional compliance content. Approved brand assets, audited figures and offering names, property photography, and licensed testimonials are still outstanding; the current artwork and named content are placeholders.
+The four-paragraph risk disclosure and hypothetical-calculator warning are intentional compliance content. The AI-generated visuals are placeholders only, not approved photography or endorsements. Approved brand assets, audited figures and offering names, property photography, and licensed testimonials are still outstanding; the current artwork and named content are placeholders.
 
 ## Verification completed
 
@@ -48,7 +49,7 @@ The four-paragraph risk disclosure and hypothetical-calculator warning are inten
 - Calculator default: `$100,000` at `8–10%` for `5` years produces `$146,933 – $161,051`; the year-by-year table and home/dashboard charts update with the selected plan and hold period.
 - FAQ toggles and the mobile hamburger work.
 - Inquiry submission persists to `housing_leads`, shows confirmation, and appears in the previewer leads table.
-- Admin unlock, live brand/theme edits, site-content edits, image upload/save, plan-end date editing, section reorder, collection add/delete/reorder, disclosure editing, CSV export, JSON export/import, and reset were exercised.
+- Admin unlock, live brand/theme edits, site-content edits, embedded-image replacement and upload/save, plan-end date editing, section reorder, collection add/delete/reorder, disclosure editing, CSV export, JSON export/import, and reset were exercised.
 - Real-browser checks passed at widths `320`, `375`, `600`, `850`, `1024`, and `1440` pixels with no horizontal overflow.
 - Accessibility label/duplicate-ID audit, reduced-motion check, boot-time CONFIG override, and CSV/JSON round trips passed.
 - Browser console and page-error counts were zero; no remote asset requests were made.
