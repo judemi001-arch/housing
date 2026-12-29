@@ -4,7 +4,7 @@
 
 - Branch `arena/649bc793-housing` contains the neutral property site and server-backed administration implementation in PR #6. The pull request is open; production has not been promoted for this revision.
 - The recovery implementation includes a one-time recovery code and optional email recovery. Local automated tests and a real-browser mobile recovery probe cover the flow, including replay and concurrent-use protection.
-- Hosted Neon connectivity, hosted admin recovery, and the recovery forms still require verification on a deployed preview. Email delivery is not configured yet.
+- Hosted Neon connectivity and schema initialization were verified by a one-off preview build that successfully ran `SELECT 1`. Hosted admin recovery and the recovery forms still require verification on a preview accessible past Vercel Deployment Protection. Email delivery is not configured yet.
 
 ## Architecture
 
@@ -77,7 +77,7 @@ Run `npm test` for the automated suite. The current local suite covers neutral c
 
 On a deployed preview, check:
 
-- `/api/health` returns `database: "postgres"` and does not return a Vercel login page.
+- Hosted Neon connectivity and schema initialization: verified by a one-off preview build that ran `SELECT 1` successfully. The normal `/api/health` browser check remains blocked by Vercel Deployment Protection.
 - Public routes and property detail routes work at phone widths down to 320px without horizontal overflow.
 - Contact submission, duplicate retry, rate limiting, and spam rejection work with persistent server storage.
 - Admin login, CSRF rejection, configuration save, inbox read, status update, and logout work.
