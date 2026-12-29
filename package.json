@@ -1,0 +1,18 @@
+{
+  "name": "housing-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Professional property website with a server-backed inquiry inbox and site administration.",
+  "scripts": {
+    "dev": "NODE_ENV=development node server.js",
+    "start": "node server.js",
+    "test": "NODE_ENV=test node --test tests/*.test.js",
+    "hash-password": "node scripts/hash-password.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}
