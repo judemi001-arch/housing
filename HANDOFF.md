@@ -39,7 +39,7 @@ PostgreSQL is selected with `POSTGRES_URL` or `DATABASE_URL`. Local development 
 - `GET /api/config` returns public configuration, falling back to Midloch defaults if storage is unavailable.
 - `POST /api/inquiries` validates and stores an inquiry. It requires an `Idempotency-Key` header.
 - `GET /api/health` reports whether a database adapter is configured and initializes the schema.
-- `GET /api/admin/setup-status` and `POST /api/admin/setup` provide the one-time password setup flow. A private link uses `#/admin/setup/<token>` and lets the owner choose a new password without the old one. The token is invalidated after successful use and existing admin sessions are revoked; environment-provided tokens retain only a used hash marker so a restart cannot reactivate them.
+- `GET /api/admin/setup-status` and `POST /api/admin/setup` provide the one-time password setup flow. A private link uses `?token=<token>#/admin/setup` (the legacy `#/admin/setup/<token>` form also works) and lets the owner choose a new password without the old one. The token is invalidated after successful use and existing admin sessions are revoked; environment-provided tokens retain only a used hash marker so a restart cannot reactivate them.
 - `POST /api/admin/login` verifies the admin password and creates an HTTP-only session cookie.
 - `GET /api/admin/session` reports the current admin session and returns its CSRF token when signed in.
 - `POST /api/admin/logout` removes the admin session.

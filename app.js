@@ -333,10 +333,16 @@ async function showAdmin() {
   adminRoot.hidden = false;
   document.body.classList.add('admin-mode');
   const route = currentRoute();
-  const match = route.match(/^\/admin\/setup\/([^/]+)$/);
+  const match = route.match(/^\/admin\/setup(?:\/([^/]+))?$/);
   if (match) {
     let token = '';
-    try { token = decodeURIComponent(match[1]); } catch (error) {}
+    if (match[1]) {
+      try { token = decodeURIComponent(match[1]); } catch (error) {}
+    } else {
+      try { token = new URLSearchParams(window.location.search).get('token') || ''; } catch (error) {}
+      // Keep the one-time token out of the address bar after it has been read.
+      if (window.location.search) history.replaceState(null, '', `${window.location.pathname}#/admin/setup`);
+    }
     renderAdminSetup(token);
     return;
   }
@@ -368,7 +374,7 @@ async function submitAdminSetup(form) {
     await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ token: form.dataset.token || '', password }) });
     state.adminSetupRequired = false;
     state.adminMessage = form.dataset.token ? 'Password changed. Sign in with your new password.' : 'Password created. Sign in with your new password.';
-    history.replaceState(null, '', '#/admin');
+    history.replaceState(null, '', `${window.location.pathname}#/admin`);
     renderAdminLogin(state.adminMessage);
   } catch (err) { error.textContent = err.message; error.hidden = false; }
   finally { if (button.isConnected) button.disabled = false; }
