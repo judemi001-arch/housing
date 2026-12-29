@@ -19,6 +19,23 @@ module.exports = async (req, res) => {
     const detected = detectImage(image.buffer);
     if (!detected) throw new HttpError(404, 'Image not found.', 'image_not_found');
     const diagnosticMode = process.env.VERCEL_ENV === 'preview' ? url.searchParams.get('mode') : null;
+    if (diagnosticMode === 'check') {
+      const host = process.env.VERCEL_URL || String(req.headers.host || '');
+      const response = await fetch(`https://${host}/api/legacy-image?hash=${hash}`, { cache: 'no-store' });
+      const body = Buffer.from(await response.arrayBuffer());
+      const { createHash } = require('node:crypto');
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({
+        status: response.status,
+        contentType: response.headers.get('content-type'),
+        length: body.length,
+        sha256: createHash('sha256').update(body).digest('hex'),
+        vercelError: response.headers.get('x-vercel-error'),
+        errorBody: response.status === 200 ? undefined : body.toString('utf8').slice(0, 300)
+      }));
+      return;
+    }
     res.statusCode = 200;
     if (diagnosticMode === 'text') {
       res.setHeader('Content-Type', 'text/plain');
