@@ -5,9 +5,10 @@ const http = require('node:http');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const { defaults, sanitizeConfig, validatePageRoutes } = require('../api/_lib/config');
+const { defaults, sanitizeConfig, validatePageRoutes, publicConfig } = require('../api/_lib/config');
 const { hashToken } = require('../api/_lib/security');
 const { isMediaKey, mediaKeyFromUrl, mediaUrl } = require('../api/_lib/media');
+const { findLegacyImage } = require('../api/_lib/legacy-media');
 const { MAX_IMAGE_BYTES, detectImage, uploadImage } = require('../api/_lib/storage');
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
@@ -59,6 +60,13 @@ test('configuration preserves custom pages and safe uploaded media URLs', () => 
   assert.equal(config.pages.at(-1).ctaUrl, '#/guide');
   assert.throws(() => validatePageRoutes({ pages: [{ id: 'one', route: '/same' }, { id: 'two', route: '/same' }] }), /unique/);
   assert.throws(() => validatePageRoutes({ pages: [{ id: 'login', route: '/login' }] }), /reserved/);
+
+  const legacyData = `data:image/png;base64,${png.toString('base64')}`;
+  const legacyPublic = publicConfig(sanitizeConfig({ images: { hero: legacyData } }));
+  assert.match(legacyPublic.images.hero, /^\/api\/legacy-image\?hash=[a-f0-9]{64}$/);
+  assert.ok(!JSON.stringify(legacyPublic).includes('data:image'));
+  const legacyHash = new URL(legacyPublic.images.hero, 'http://local').searchParams.get('hash');
+  assert.deepEqual(findLegacyImage({ images: { hero: legacyData } }, legacyHash).buffer, png);
 });
 
 test('media keys and image signatures reject unsafe or invalid input', () => {
@@ -154,11 +162,24 @@ test('authenticated CMS media routes use external S3-compatible storage', async 
   const wrongToken = await request('/api/admin/media', { method: 'POST', headers: { ...authorization, Authorization: 'Bearer wrong' }, body: JSON.stringify({ data: png.toString('base64') }) });
   assert.equal(wrongToken.response.status, 401);
 
-  const saved = await request('/api/admin/config', { method: 'PUT', headers: authorization, body: JSON.stringify({ config: { brand: { name: 'API Managed Midloch' } } }) });
+  const legacyData = `data:image/png;base64,${png.toString('base64')}`;
+  const saved = await request('/api/admin/config', { method: 'PUT', headers: authorization, body: JSON.stringify({ config: { brand: { name: 'API Managed Midloch' }, images: { hero: legacyData } } }) });
   assert.equal(saved.response.status, 200);
   assert.equal(saved.data.config.brand.name, 'API Managed Midloch');
-  const publicConfig = await request('/api/config');
-  assert.equal(publicConfig.data.brand.name, 'API Managed Midloch');
+  assert.equal(saved.data.config.images.hero, legacyData);
+  const publicResponse = await request('/api/config');
+  assert.equal(publicResponse.data.brand.name, 'API Managed Midloch');
+  assert.match(publicResponse.data.images.hero, /^\/api\/legacy-image\?hash=[a-f0-9]{64}$/);
+  assert.match(publicResponse.response.headers.get('cache-control') || '', /must-revalidate/);
+  const legacyImage = await request(publicResponse.data.images.hero);
+  assert.equal(legacyImage.response.status, 200);
+  assert.equal(legacyImage.response.headers.get('content-type'), 'image/png');
+  assert.deepEqual(legacyImage.body, png);
+  const etag = publicResponse.response.headers.get('etag');
+  assert.ok(etag);
+  const revalidated = await fetch(base + '/api/config', { headers: { 'If-None-Match': etag } });
+  assert.equal(revalidated.status, 304);
+  await revalidated.arrayBuffer();
 
   const uploaded = await request('/api/admin/media', { method: 'POST', headers: authorization, body: JSON.stringify({ filename: '../../not-a-key.png', contentType: 'image/png', data: png.toString('base64') }) });
   assert.equal(uploaded.response.status, 201);

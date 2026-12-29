@@ -94,7 +94,10 @@ function originAllowed(req) {
 function handleError(res, error) {
   const status = Number(error.status) || 500;
   if (status >= 500) console.error('API request failed:', error.code || error.message);
-  sendJson(res, status, { error: status >= 500 ? 'The service is temporarily unavailable.' : error.message, code: error.code || 'request_error' });
+  const message = error.code === 'storage_unavailable' && error.message
+    ? error.message
+    : (status >= 500 ? 'The service is temporarily unavailable.' : error.message);
+  sendJson(res, status, { error: message, code: error.code || 'request_error' });
 }
 
 module.exports = { HttpError, securityHeaders, sendJson, readJson, requireMethod, clientIp, originAllowed, handleError };

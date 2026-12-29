@@ -1,7 +1,8 @@
 module.exports = {
   '/api/config': require('./config'),
   '/api/health': require('./health'),
-  '/api/media': require('./media'),
+  '/api/media': (req, res) => require('./media')(req, res),
+  '/api/legacy-image': (req, res) => require('./legacy-media')(req, res),
   '/api/inquiries': require('./inquiries'),
   '/api/investments': require('./investments'),
   '/api/profile': require('./profile'),
@@ -16,6 +17,6 @@ module.exports = {
   '/api/admin/logout': require('./admin/logout'),
   '/api/admin/session': require('./admin/session'),
   '/api/admin/config': require('./admin/config'),
-  '/api/admin/media': require('./admin/media'),
+  '/api/admin/media': (req, res) => require('./admin/media')(req, res),
   '/api/admin/inquiries': require('./admin/inquiries')
 };

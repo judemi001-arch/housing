@@ -5,6 +5,7 @@ const { HttpError } = require('./http');
 const { safeExternalUrl, safeImageUrl, safeMapUrl } = require('./security');
 const { mediaKeyFromUrl, mediaUrl } = require('./media');
 const { MAX_IMAGE_BYTES } = require('./upload-limits');
+const { externalizeLegacyImages } = require('./legacy-media');
 
 const defaults = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'site-defaults.json'), 'utf8'));
 const blockedKeys = new Set(['__proto__', 'prototype', 'constructor']);
@@ -116,7 +117,7 @@ function sanitizeConfig(input) {
 function publicConfig(config) {
   const result = clone(config);
   delete result.admin;
-  return result;
+  return externalizeLegacyImages(result);
 }
 
 async function loadPublicConfig() {

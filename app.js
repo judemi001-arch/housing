@@ -719,7 +719,7 @@ window.addEventListener('hashchange', renderRoute);
 
 async function init() {
   try {
-    const response = await fetch('/api/config', { cache: 'no-store' });
+    const response = await fetch('/api/config', { cache: 'no-cache' });
     if (!response.ok) throw new Error('Configuration unavailable');
     state.config = await response.json();
   } catch (error) {
