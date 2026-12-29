@@ -68,6 +68,9 @@ function currentRoute() {
   if (raw === 'admin' || raw === '/admin') return '/admin';
   return raw.startsWith('/') ? raw : `/${raw}`;
 }
+function privateSetupToken() {
+  try { return new URLSearchParams(window.location.search).get('admin-setup') || ''; } catch (error) { return ''; }
+}
 function pageById(id) { return (state.config.pages || []).find(page => page.id === id); }
 function pageByRoute(route) { return (state.config.pages || []).find(page => page.visible && page.route === route); }
 function routeFor(id, fallback) { const page = pageById(id); return page && page.visible ? page.route : fallback; }
@@ -275,7 +278,7 @@ async function loadDashboard() {
 async function renderRoute() {
   const route = currentRoute();
   const renderId = ++state.renderId;
-  if (route === '/admin' || route.startsWith('/admin/')) { await showAdmin(); return; }
+  if (privateSetupToken() || route === '/admin' || route.startsWith('/admin/')) { await showAdmin(); return; }
   let content;
   let title = '';
   if (route === '/login' || route === '/register') {
@@ -334,15 +337,14 @@ async function showAdmin() {
   document.body.classList.add('admin-mode');
   const route = currentRoute();
   const match = route.match(/^\/admin\/setup(?:\/([^/]+))?$/);
-  if (match) {
-    let token = '';
-    if (match[1]) {
+  const queryToken = privateSetupToken();
+  if (queryToken || match) {
+    let token = queryToken;
+    if (!token && match?.[1]) {
       try { token = decodeURIComponent(match[1]); } catch (error) {}
-    } else {
-      try { token = new URLSearchParams(window.location.search).get('token') || ''; } catch (error) {}
-      // Keep the one-time token out of the address bar after it has been read.
-      if (window.location.search) history.replaceState(null, '', `${window.location.pathname}#/admin/setup`);
     }
+    // Keep the one-time token out of the address bar after it has been read.
+    if (window.location.search) history.replaceState(null, '', `${window.location.pathname}#/admin/setup`);
     renderAdminSetup(token);
     return;
   }
