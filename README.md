@@ -1,7 +1,13 @@
-# Midloch reference site
+# Configurable Midloch reference site
 
-A self-contained, responsive single-page implementation of the Midloch Chicago investment real estate reference page.
+A responsive, routed single-page app with an admin-controlled configuration for branding, colors, content, legal pages, properties, and images.
 
-Open `index.html` directly or serve this directory with a static HTTP server. The page includes embedded imagery and has no build step or runtime dependencies.
+## Run locally
 
-See `HANDOFF.md` for the implemented sections, removed legacy features, verification results, and deployment notes.
+Serve this directory with any static HTTP server and open `index.html`. No build step or runtime dependencies are required.
+
+- Public site: `#/`
+- Admin previewer: `#admin` (default password `preview`)
+- Initial images are in `assets/`; replace them through the admin Images tab.
+
+See `HANDOFF.md` for routes, configuration keys, admin capabilities, verification, and deployment notes.
