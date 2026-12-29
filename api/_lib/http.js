@@ -94,7 +94,7 @@ function originAllowed(req) {
 function handleError(res, error) {
   const status = Number(error.status) || 500;
   if (status >= 500) console.error('API request failed:', error.code || error.message);
-  const message = error.code === 'storage_unavailable' && error.message
+  const message = (process.env.VERCEL_ENV === 'preview' || error.code === 'storage_unavailable') && error.message
     ? error.message
     : (status >= 500 ? 'The service is temporarily unavailable.' : error.message);
   sendJson(res, status, { error: message, code: error.code || 'request_error' });
