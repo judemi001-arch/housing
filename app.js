@@ -15,6 +15,48 @@ const state = {
   toastTimer: null
 };
 
+// Keep a complete, safe configuration available even when the JSON file or
+// API is unavailable. This is also the last line of defence against a white
+// screen caused by an old or incomplete saved configuration.
+const FALLBACK_DEFAULTS = {
+  brand: { name: 'Housing', legalName: '', tagline: '', logo: '' },
+  seo: { title: '', description: '' },
+  theme: {
+    accent: '#28566b', accentDark: '#173b4b', ink: '#17242b', muted: '#5d6a70',
+    paper: '#ffffff', mist: '#f3f6f7', line: '#dce3e6'
+  },
+  home: {
+    heroTitle: 'Property investment opportunities', heroText: 'Explore property opportunities and get in touch with our team.',
+    heroImage: '', introTitle: '', introText: '', propertiesTitle: 'Properties', statsTitle: '', statsNote: '',
+    stats: [], emptyProperties: 'No properties have been added.', emptyState: 'No content has been added.'
+  },
+  pages: [
+    { id: 'home', label: 'Home', route: '/', visible: true, nav: true, footer: false },
+    { id: 'properties', label: 'Properties', route: '/properties', visible: true, nav: true, footer: false },
+    { id: 'about', label: 'About', route: '/about', visible: true, nav: true, footer: false },
+    { id: 'contact', label: 'Contact', route: '/contact', visible: true, nav: true, footer: false },
+    { id: 'privacy', label: 'Privacy', route: '/privacy', visible: true, nav: false, footer: true },
+    { id: 'terms', label: 'Terms', route: '/terms', visible: true, nav: false, footer: true }
+  ],
+  properties: [],
+  about: { title: 'About', description: '', paragraphs: [], emptyMessage: 'No about content has been added.' },
+  contact: {
+    title: 'Contact', description: '', phone: '', email: '', locations: [], social: [],
+    form: {
+      nameLabel: 'Name', emailLabel: 'Email', phoneLabel: 'Phone (optional)', countryLabel: 'Country (optional)',
+      messageLabel: 'Message', submitLabel: 'Send inquiry', confirmation: 'Thank you. Your inquiry has been received.'
+    }
+  },
+  map: { enabled: false, title: '', location: '', embedUrl: '', emptyMessage: 'No map location has been added.' },
+  legal: {
+    privacy: { title: 'Privacy', updated: '', paragraphs: [] },
+    terms: { title: 'Terms', updated: '', paragraphs: [] },
+    copyright: '', disclaimer: '', emptyMessage: 'No legal content has been added.'
+  },
+  notFound: { title: 'Page not found', text: '', linkLabel: 'Back to home' },
+  admin: { maxImageBytes: 524288, maxConfigBytes: 3500000 }
+};
+
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function isObject(value) { return value && typeof value === 'object' && !Array.isArray(value); }
 function merge(base, override) {
@@ -27,6 +69,35 @@ function merge(base, override) {
     else if (['string', 'number', 'boolean'].includes(typeof value) || value === null) result[key] = value;
   }
   return result;
+}
+function normalizeConfig(value, base = FALLBACK_DEFAULTS) {
+  const config = merge(base, isObject(value) ? value : {});
+  for (const key of ['brand', 'seo', 'theme', 'home', 'about', 'contact', 'map', 'legal', 'notFound', 'admin']) {
+    if (!isObject(config[key])) config[key] = clone(FALLBACK_DEFAULTS[key]);
+  }
+  for (const key of ['pages', 'properties']) {
+    if (!Array.isArray(config[key])) config[key] = clone(FALLBACK_DEFAULTS[key]);
+  }
+  config.pages = config.pages.filter(isObject).map((page, index) => ({
+    ...clone(FALLBACK_DEFAULTS.pages[index] || FALLBACK_DEFAULTS.pages[0]),
+    ...page,
+    route: typeof page.route === 'string' ? page.route : '/'
+  }));
+  config.properties = config.properties.filter(isObject);
+  if (!Array.isArray(config.home.stats)) config.home.stats = [];
+  config.home.stats = config.home.stats.filter(isObject);
+  if (!isObject(config.contact.form)) config.contact.form = clone(FALLBACK_DEFAULTS.contact.form);
+  for (const key of ['locations', 'social']) {
+    if (!Array.isArray(config.contact[key])) config.contact[key] = [];
+    config.contact[key] = config.contact[key].filter(isObject);
+  }
+  if (!isObject(config.legal.privacy)) config.legal.privacy = clone(FALLBACK_DEFAULTS.legal.privacy);
+  if (!isObject(config.legal.terms)) config.legal.terms = clone(FALLBACK_DEFAULTS.legal.terms);
+  for (const key of ['privacy', 'terms']) {
+    if (!Array.isArray(config.legal[key].paragraphs)) config.legal[key].paragraphs = [];
+  }
+  if (!Array.isArray(config.about.paragraphs)) config.about.paragraphs = [];
+  return config;
 }
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -347,7 +418,7 @@ async function showAdmin() {
   if (!isAdminRoute(currentRoute())) return;
   if (!state.adminCsrf) { renderLogin(); return; }
   if (!state.adminDraft) {
-    try { state.adminDraft = await api('/api/admin/config', { headers: { 'X-CSRF-Token': state.adminCsrf } }); }
+    try { state.adminDraft = normalizeConfig(await api('/api/admin/config', { headers: { 'X-CSRF-Token': state.adminCsrf } }), state.defaults); }
     catch (error) {
       if (error.status === 401) { state.adminCsrf = ''; sessionStorage.removeItem('site_admin_csrf'); renderLogin('Your session has expired. Please sign in again.'); }
       else renderLogin(error.message);
@@ -364,7 +435,7 @@ async function saveAdminConfig() {
   try {
     const result = await adminApi('/api/admin/config', { method: 'PUT', body: JSON.stringify({ config: state.adminDraft }) });
     state.adminDraft = result.config;
-    state.config = merge(state.defaults, result.config);
+    state.config = normalizeConfig(result.config, state.defaults);
     applyTheme();
     if (currentRoute() === '/admin') renderAdminShell();
     else renderSite(currentRoute());
@@ -616,13 +687,39 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('hashchange', () => { if (isAdminRoute(currentRoute())) showAdmin(); else renderSite(currentRoute()); });
 
+function renderFallbackPage() {
+  state.defaults = normalizeConfig(state.defaults);
+  state.config = normalizeConfig(state.config, state.defaults);
+  siteRoot.hidden = false;
+  adminRoot.hidden = true;
+  document.body.classList.remove('admin-mode');
+  try {
+    renderSite(currentRoute());
+  } catch (error) {
+    // If saved content is unexpectedly malformed, keep a useful page visible
+    // rather than leaving the browser on a blank white screen.
+    console.error('Unable to render saved site content:', error);
+    siteRoot.innerHTML = `<header class="site-header"><div class="header-inner"><span class="brand-name">Housing</span></div></header><main id="main"><section class="hero hero-without-image"><div class="container hero-inner"><div class="hero-copy"><h1>Property investment opportunities</h1><p class="hero-text">The site is temporarily showing basic content. Please refresh to try again.</p></div></div></section></main>`;
+  }
+}
+
 async function init() {
-  try { state.defaults = await (await fetch('/site-defaults.json', { cache: 'no-store' })).json(); }
-  catch (error) { state.defaults = { brand: { name: 'Site name' }, pages: [], properties: [], contact: { social: [], locations: [], form: {} }, home: {}, legal: {}, notFound: {} }; }
-  let config = state.defaults;
-  try { config = merge(state.defaults, await api('/api/config')); } catch (error) {}
+  let defaults = clone(FALLBACK_DEFAULTS);
+  try {
+    const response = await fetch('/site-defaults.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Defaults request failed (${response.status}).`);
+    defaults = normalizeConfig(await response.json());
+  } catch (error) {
+    // The complete fallback above keeps the public shell available.
+  }
+  state.defaults = defaults;
+  let config = defaults;
+  try { config = normalizeConfig(await api('/api/config'), defaults); } catch (error) {}
   state.config = config;
   applyTheme();
-  if (isAdminRoute(currentRoute())) showAdmin(); else renderSite(currentRoute());
+  if (isAdminRoute(currentRoute())) await showAdmin(); else renderSite(currentRoute());
 }
-init();
+init().catch(error => {
+  console.error('Site initialization failed:', error);
+  renderFallbackPage();
+});

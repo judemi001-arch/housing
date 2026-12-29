@@ -426,12 +426,19 @@ const accountMethods = {
     return this.transaction(async query => {
       const currentResult = await query('SELECT * FROM admin_account WHERE id = $1', [1]);
       const current = currentResult.rows[0] || null;
-      if (current?.recovery_code_used_at) return { error: 'used' };
-      const expected = current?.recovery_code_hash || expectedEnvHash;
+      const currentCodeHash = current?.recovery_code_hash || '';
+      const envCodeHash = expectedEnvHash || '';
+      // A newly configured environment hash may replace an already-used code.
+      // The database hash remains authoritative until that rotation occurs.
+      const rotatingEnvCode = Boolean(envCodeHash && currentCodeHash && envCodeHash !== currentCodeHash);
+      if (current?.recovery_code_used_at && !rotatingEnvCode) return { error: 'used' };
+      const expected = rotatingEnvCode ? envCodeHash : (currentCodeHash || envCodeHash);
       if (!expected || expected !== codeHash) return { error: 'invalid' };
       const now = new Date().toISOString();
       const email = current?.recovery_email || process.env.ADMIN_EMAIL || '';
-      // The conditional upsert makes the initial code single-use even under concurrency.
+      const rotationHash = rotatingEnvCode ? envCodeHash : null;
+      // The conditional upsert makes each code single-use, including during
+      // concurrent attempts and while rotating an expired/used code.
       const result = await query(
         `INSERT INTO admin_account
           (id, password_hash, recovery_email, recovery_code_hash, recovery_code_used_at, updated_at)
@@ -442,10 +449,15 @@ const accountMethods = {
            recovery_code_hash = excluded.recovery_code_hash,
            recovery_code_used_at = excluded.recovery_code_used_at,
            updated_at = excluded.updated_at
-         WHERE admin_account.recovery_code_used_at IS NULL
+         WHERE (
+           admin_account.recovery_code_used_at IS NULL
            AND (admin_account.recovery_code_hash IS NULL OR admin_account.recovery_code_hash = excluded.recovery_code_hash)
+         ) OR (
+           $7 IS NOT NULL
+           AND (admin_account.recovery_code_hash IS NULL OR admin_account.recovery_code_hash <> $7)
+         )
          RETURNING id`,
-        [1, newPasswordHash, email, codeHash, now, now]
+        [1, newPasswordHash, email, codeHash, now, now, rotationHash]
       );
       if (!result.rows.length) return { error: 'invalid' };
       await query('DELETE FROM admin_sessions');
