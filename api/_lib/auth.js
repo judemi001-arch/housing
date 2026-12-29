@@ -1,3 +1,4 @@
+const { timingSafeEqual } = require('node:crypto');
 const { getDatabase } = require('./database');
 const { hashToken } = require('./security');
 const { sendJson, originAllowed } = require('./http');
@@ -54,14 +55,28 @@ async function userSession(req) {
   return { database, session, tokenHash };
 }
 
+function tokenHashMatches(suppliedHash, expectedHash) {
+  const expected = String(expectedHash || '').toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(expected) || !/^[a-f0-9]{64}$/.test(suppliedHash)) return false;
+  try { return timingSafeEqual(Buffer.from(suppliedHash, 'hex'), Buffer.from(expected, 'hex')); } catch (error) { return false; }
+}
+
 async function requireAdmin(req, res) {
   try {
     const context = await adminSession(req);
-    if (!context.session) {
-      sendJson(res, 401, { error: 'Authentication required.', code: 'authentication_required' });
-      return null;
+    if (context.session) return context;
+    const authorization = String(req.headers.authorization || '');
+    const match = authorization.match(/^Bearer\s+([^\s]+)$/i);
+    const expectedHash = process.env.ADMIN_API_TOKEN_HASH || '';
+    if (match && expectedHash) {
+      const token = match[1];
+      if (token.length <= 512) {
+        const tokenHash = hashToken(token);
+        if (tokenHashMatches(tokenHash, expectedHash)) return { ...context, apiToken: true, session: { apiToken: true, csrf_token: '' }, tokenHash };
+      }
     }
-    return context;
+    sendJson(res, 401, { error: 'Authentication required.', code: 'authentication_required' });
+    return null;
   } catch (error) {
     sendJson(res, 503, { error: 'Site storage is temporarily unavailable.', code: 'storage_unavailable' });
     return null;
@@ -87,6 +102,7 @@ function requireCsrf(req, res, context) {
     sendJson(res, 403, { error: 'Request origin is not allowed.', code: 'origin_not_allowed' });
     return false;
   }
+  if (context.apiToken || context.session?.apiToken) return true;
   const supplied = String(req.headers['x-csrf-token'] || '');
   if (!supplied || supplied !== context.session.csrf_token) {
     sendJson(res, 403, { error: 'CSRF token is missing or invalid.', code: 'csrf_failed' });

@@ -6,7 +6,7 @@ const root = __dirname;
 const apiHandler = require('./api/index');
 const publicFiles = new Map([
   ['/', 'index.html'], ['/index.html', 'index.html'], ['/app.js', 'app.js'],
-  ['/styles.css', 'styles.css'], ['/site-defaults.json', 'site-defaults.json'],
+  ['/styles.css', 'styles.css'], ['/admin-schema.js', 'admin-schema.js'], ['/site-defaults.json', 'site-defaults.json'],
   ['/robots.txt', 'robots.txt']
 ]);
 const contentTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };

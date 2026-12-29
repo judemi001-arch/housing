@@ -1,0 +1,261 @@
+{
+  "brand": {
+    "name": "Midloch",
+    "tagline": "Placeholder real estate content",
+    "legalName": "Midloch Placeholder LLC",
+    "clientPortalLabel": "Client Portal",
+    "clientPortalUrl": "#/dashboard",
+    "adminLabel": "Admin",
+    "mark": "assets/griffin.png"
+  },
+  "seo": {
+    "title": "Midloch Placeholder | Real Estate Content",
+    "description": "Placeholder search description for the Midloch website. Replace and review before publishing."
+  },
+  "theme": {
+    "navy": "#081c33",
+    "navyDeep": "#05131f",
+    "gold": "#c58a2c",
+    "goldLight": "#e2b765",
+    "blue": "#1678b8",
+    "paper": "#ffffff",
+    "mist": "#f3f6f9",
+    "mistDeep": "#e9eff4",
+    "ink": "#102a43",
+    "muted": "#5c6b7a",
+    "line": "#dce4eb",
+    "white": "#ffffff"
+  },
+  "images": {
+    "hero": "assets/hero.jpg",
+    "building": "assets/building.png",
+    "portfolio": "assets/portfolio.svg",
+    "money": "assets/money.svg"
+  },
+  "home": {
+    "heroTitle": "Placeholder home heading for Midloch",
+    "heroNote": "Placeholder supporting text",
+    "introTitle": "A placeholder introduction to Midloch",
+    "introParagraphs": [
+      "Placeholder paragraph one. Replace this text with approved company information.",
+      "Placeholder paragraph two. Explain the intended real estate approach here.",
+      "Placeholder paragraph three."
+    ],
+    "trackTitle": "Placeholder track record",
+    "asOf": "Sample date",
+    "statsNote": "Placeholder footnote. Do not publish sample performance figures as actual results.",
+    "stats": [
+      {
+        "label": "Sample metric",
+        "value": "0",
+        "description": "Replace this sample description.",
+        "footnote": "Placeholder footnote.",
+        "icon": "building"
+      },
+      {
+        "label": "Sample process",
+        "value": "Step 1",
+        "description": "Replace this sample process card.",
+        "footnote": "",
+        "icon": "portfolio"
+      },
+      {
+        "label": "Sample principle",
+        "value": "Sample",
+        "description": "Replace this sample principle card.",
+        "footnote": "",
+        "icon": "money"
+      }
+    ],
+    "values": [
+      {
+        "title": "Placeholder value",
+        "bullets": ["Replace this sample benefit", "Add an approved supporting point"],
+        "icon": "building"
+      }
+    ],
+    "propertiesTitle": "Placeholder properties",
+    "propertyTypeLabel": "Property type",
+    "emptyProperties": "No placeholder properties have been published.",
+    "approachTitle": "Placeholder closing heading",
+    "approachText": "Placeholder closing text. Replace it with an approved invitation to contact the team.",
+    "approachCta": "Contact placeholder"
+  },
+  "properties": [
+    {
+      "id": "sample-property-one",
+      "name": "Sample Property One",
+      "location": "Placeholder City",
+      "type": "Sample property type",
+      "image": "assets/hero.jpg",
+      "description": "Placeholder property description. Replace this sample with approved property information.",
+      "details": ["Year built: Placeholder", "Units: Placeholder", "Property size: Placeholder"],
+      "url": "",
+      "urlLabel": "View placeholder details"
+    }
+  ],
+  "about": {
+    "eyebrow": "About placeholder",
+    "title": "Placeholder about heading",
+    "description": "Placeholder introduction to the company and its approach.",
+    "paragraphs": [
+      "Placeholder company story paragraph one.",
+      "Placeholder company story paragraph two. Replace this text with approved information."
+    ]
+  },
+  "contact": {
+    "eyebrow": "Contact placeholder",
+    "title": "Placeholder contact heading",
+    "description": "Placeholder contact introduction. Replace it with approved contact details.",
+    "phone": "",
+    "email": "hello@example.com",
+    "locations": [
+      {
+        "label": "Placeholder office",
+        "url": "https://example.com/contact"
+      }
+    ],
+    "social": [],
+    "form": {
+      "nameLabel": "Name",
+      "emailLabel": "Email",
+      "messageLabel": "How can we help?",
+      "submitLabel": "Send placeholder inquiry",
+      "confirmation": "Placeholder confirmation. Replace this message after reviewing the inquiry workflow."
+    }
+  },
+  "legal": {
+    "privacy": {
+      "title": "Placeholder Privacy Policy",
+      "updated": "Placeholder effective date",
+      "paragraphs": ["Placeholder privacy text. Replace this with reviewed legal language before publishing."]
+    },
+    "terms": {
+      "title": "Placeholder Terms of Use",
+      "updated": "Placeholder revision date",
+      "paragraphs": ["Placeholder terms text. Replace this with reviewed legal language before publishing."]
+    },
+    "disclosure": {
+      "title": "Placeholder Disclaimer",
+      "updated": "Important placeholder information",
+      "paragraphs": ["Placeholder disclaimer. Review legal, financial, and investment language before publishing."]
+    },
+    "copyright": "© Placeholder Midloch Placeholder LLC.",
+    "disclaimer": "Placeholder disclaimer. Replace and review before publishing.",
+    "poweredBy": ""
+  },
+  "pages": [
+    { "id": "home", "label": "Home", "route": "/", "visible": true, "nav": true, "footer": false, "eyebrow": "", "title": "", "description": "" },
+    { "id": "offerings", "label": "Offerings", "route": "/offerings", "visible": true, "nav": true, "footer": true, "eyebrow": "Placeholder plans", "title": "Placeholder offerings", "description": "Placeholder offering introduction." },
+    { "id": "dashboard", "label": "Dashboard", "route": "/dashboard", "visible": true, "nav": false, "footer": false, "eyebrow": "Client portal", "title": "Placeholder dashboard", "description": "Placeholder dashboard introduction." },
+    { "id": "portfolio", "label": "Portfolio", "route": "/portfolio", "visible": true, "nav": true, "footer": true, "eyebrow": "Placeholder portfolio", "title": "Placeholder portfolio heading", "description": "Placeholder portfolio introduction." },
+    { "id": "about", "label": "About", "route": "/about", "visible": true, "nav": true, "footer": true, "eyebrow": "About placeholder", "title": "Placeholder about heading", "description": "Placeholder about introduction." },
+    { "id": "contact", "label": "Contact", "route": "/contact", "visible": true, "nav": true, "footer": true, "eyebrow": "Contact placeholder", "title": "Placeholder contact heading", "description": "Placeholder contact introduction." },
+    { "id": "investors", "label": "Investors", "route": "/investors", "visible": true, "nav": false, "footer": true, "eyebrow": "Investor placeholder", "title": "Placeholder investor resources", "description": "Placeholder investor introduction." },
+    { "id": "faq", "label": "FAQ", "route": "/faq", "visible": true, "nav": false, "footer": true, "eyebrow": "Placeholder FAQ", "title": "Placeholder frequently asked questions", "description": "Placeholder FAQ introduction." },
+    { "id": "privacy", "label": "Privacy Policy", "route": "/privacy", "visible": true, "nav": false, "footer": true, "eyebrow": "Placeholder legal", "title": "Placeholder Privacy Policy", "description": "" },
+    { "id": "terms", "label": "Terms of Use", "route": "/terms", "visible": true, "nav": false, "footer": true, "eyebrow": "Placeholder legal", "title": "Placeholder Terms of Use", "description": "" },
+    { "id": "disclosure", "label": "Disclaimer", "route": "/disclosure", "visible": true, "nav": false, "footer": true, "eyebrow": "Placeholder legal", "title": "Placeholder Disclaimer", "description": "" }
+  ],
+  "notFound": {
+    "title": "Placeholder page not found",
+    "text": "Placeholder not-found message.",
+    "linkLabel": "Back to placeholder home"
+  },
+  "offerings": [
+    {
+      "id": "sample-plan",
+      "name": "Sample Plan",
+      "location": "Placeholder market",
+      "type": "Sample plan type",
+      "irr": "Illustrative placeholder",
+      "irrLow": "",
+      "irrHigh": "",
+      "years": 5,
+      "minimum": 25000,
+      "description": "Placeholder plan description. All sample figures must be reviewed before use.",
+      "startDate": "",
+      "endDate": "",
+      "url": ""
+    }
+  ],
+  "offeringsIntro": {
+    "eyebrow": "Placeholder plans",
+    "title": "Placeholder investment offerings",
+    "description": "Placeholder offering introduction. Replace sample terms with approved content.",
+    "returnLabel": "Illustrative return",
+    "holdLabel": "Placeholder hold period",
+    "planWindowLabel": "Placeholder plan window",
+    "startLabel": "Placeholder start",
+    "endLabel": "Placeholder end",
+    "minimumLabel": "Placeholder minimum",
+    "learnMoreLabel": "Learn more placeholder"
+  },
+  "offeringsDisclaimer": "PLACEHOLDER — hypothetical illustration only; not a forecast. Replace and review before publishing.",
+  "calculator": {
+    "eyebrow": "Placeholder dashboard",
+    "title": "Placeholder calculator",
+    "description": "Placeholder calculator introduction.",
+    "amountLabel": "Placeholder amount",
+    "vehicleLabel": "Placeholder plan",
+    "yearsLabel": "Placeholder hold period",
+    "startLabel": "Placeholder start date",
+    "endLabel": "Placeholder end date",
+    "planWindowLabel": "Placeholder plan window",
+    "yearsDefault": 5,
+    "amountDefault": 100000,
+    "currency": "$",
+    "dateNotSet": "Placeholder date",
+    "profitLabel": "Placeholder profit",
+    "planEndLabel": "Placeholder plan end",
+    "exitLabel": "Placeholder exit value",
+    "stamp": "PLACEHOLDER — hypothetical illustration only.",
+    "note": "Placeholder calculator note.",
+    "lineChartTitle": "Placeholder projected value",
+    "barChartTitle": "Placeholder annual profit",
+    "chartNote": "Placeholder chart note.",
+    "tableTitle": "Placeholder projection table",
+    "tableHeaders": ["Year", "Lower value", "Upper value"]
+  },
+  "dashboard": {
+    "eyebrow": "Placeholder client portal",
+    "title": "Placeholder client dashboard",
+    "description": "Placeholder dashboard introduction.",
+    "statsTitle": "Placeholder portfolio summary",
+    "chartTitle": "Placeholder account activity",
+    "chartNote": "Placeholder account activity note.",
+    "propertiesLabel": "Placeholder properties",
+    "offeringsLabel": "Placeholder plans",
+    "leadsLabel": "Placeholder inquiries"
+  },
+  "investors": {
+    "eyebrow": "Investor placeholder",
+    "title": "Placeholder investor resources",
+    "description": "Placeholder investor resources introduction.",
+    "items": [],
+    "caveat": "Placeholder note: use only approved comments and photography."
+  },
+  "faq": {
+    "eyebrow": "Placeholder FAQ",
+    "title": "Placeholder frequently asked questions",
+    "description": "Placeholder FAQ introduction.",
+    "items": [
+      {
+        "question": "Placeholder question?",
+        "answer": "Placeholder answer. Replace this sample question and answer."
+      }
+    ]
+  },
+  "team": {
+    "eyebrow": "Team placeholder",
+    "title": "Placeholder team",
+    "description": "Placeholder team introduction. Add approved profiles only.",
+    "items": []
+  },
+  "partners": {
+    "eyebrow": "Partners placeholder",
+    "title": "Placeholder partners",
+    "description": "Placeholder partners introduction. Add approved partners only.",
+    "items": []
+  }
+}

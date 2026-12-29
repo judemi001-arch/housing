@@ -4,18 +4,18 @@
 
 - The rebuild is implemented on `arena/649bc793-housing`.
 - The old recovery-code/email-recovery routes and UI have been removed.
-- Local automated tests and real-browser probes cover the new public site, admin setup/content editor, and client account flow.
+- Local automated tests and real-browser probes cover the public site, full sectioned admin content editor, custom pages, client account flow, and S3-compatible image upload/proxy flow.
 - Hosted production behavior is not verified by this source change. Vercel Deployment Protection was left unchanged; a protected hosted URL can still show a Vercel login page.
 
 ## Architecture
 
-- `index.html`, `styles.css`, and `app.js` are a dependency-free browser application. Hash routes keep navigation working on static hosting.
-- `site-defaults.json` is the Midloch content source. The browser loads `/api/config` first and falls back to this file when the API is unavailable.
-- `assets/` contains the local Midloch hero, property, brand, and icon assets.
+- `index.html`, `styles.css`, `admin-schema.js`, and `app.js` are a dependency-free browser application. Hash routes keep navigation working on static hosting. `admin-schema.js` defines the labeled section and repeatable-collection editor; custom pages and edited routes are rendered by the public router.
+- `site-defaults.json` remains the existing Midloch content source. The browser loads `/api/config` first and falls back to this file when the API is unavailable. `placeholder-defaults.json` is a separate unapproved draft and is not loaded automatically.
+- `assets/` contains the local Midloch hero, property, brand, and icon assets. New uploads use external S3-compatible storage and randomized keys, not repository files.
 - `api/index.js` is the single Vercel serverless function. It dispatches to the route modules in `handlers/`; `vercel.json` rewrites `/api/(.*)` to that function with the original path. This keeps the deployment within the Hobby plan's 12-function limit.
-- `api/_lib/` contains shared database, authentication, configuration, security, and HTTP helpers. `server.js` uses the same dispatcher locally and serves public static files and assets.
+- `api/_lib/` contains shared database, authentication, configuration, security, HTTP, media-key, and S3 storage helpers. `server.js` uses the same dispatcher locally and serves public static files and assets.
 - `api/_lib/database.js` supports PostgreSQL in production and SQLite for local development and tests. Both adapters use parameterized queries and transactional workflows where required.
-- `pg` is the only runtime npm dependency. There is no front-end build step.
+- Runtime npm dependencies are `pg` and `@aws-sdk/client-s3`. There is no front-end build step.
 
 ## Database
 
@@ -44,13 +44,17 @@ PostgreSQL is selected with `POSTGRES_URL` or `DATABASE_URL`. Local development 
 - `GET /api/admin/session` reports the current admin session and returns its CSRF token when signed in.
 - `POST /api/admin/logout` removes the admin session.
 - `GET /api/admin/config` reads saved settings; `PUT` validates and saves them.
+- `POST /api/admin/media` accepts an authenticated image upload up to 1 MB and returns an external-storage media URL.
+- `GET /api/media?key=...` proxies a validated uploaded image from S3-compatible storage.
 - `GET /api/admin/inquiries` reads the inbox. `PATCH` changes inquiry status. `DELETE` removes an inquiry.
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage client accounts.
 - `GET|PATCH /api/profile` reads or updates the authenticated profile.
 - `GET /api/dashboard` returns the authenticated profile and investment requests.
 - `POST /api/investments` creates an authenticated investment request for a configured offering.
 
-Admin mutations require the session cookie, `X-CSRF-Token`, and a matching request origin when an Origin header is present. Session tokens are hashed before storage. Cookies use `HttpOnly`, same-site attributes, and `Secure` in production when appropriate.
+Admin mutations require the session cookie, `X-CSRF-Token`, and a matching request origin when an Origin header is present. Session tokens are hashed before storage. Cookies use `HttpOnly`, same-site attributes, and `Secure` in production when appropriate. Trusted server-to-server clients can instead use `ADMIN_API_TOKEN_HASH` with a bearer token; only the token hash is stored, and no token is exposed to browser code.
+
+Image storage uses `S3_BUCKET`, `AWS_REGION`, optional `AWS_ENDPOINT_URL_S3`, and optional explicit AWS credentials. AWS IAM/default credential providers are preferred in production. Uploads are limited to JPEG, PNG, WebP, and GIF up to 1 MB, with signature checks and randomized `uploads/` keys. See `README.md` for configuration and secure server-only ChatGPT API integration instructions; no direct ChatGPT connector is included.
 
 ## Security behavior
 
@@ -67,18 +71,22 @@ Admin mutations require the session cookie, `X-CSRF-Token`, and a matching reque
 
 The Midloch reference content, property images, offerings, and legal text are configurable through `site-defaults.json` and the admin configuration API. Review business claims, legal language, and offering terms before using them for a live client publication. Offering figures are labeled as illustrative and are not forecasts or guarantees.
 
-The authenticated admin content form supports brand name, hero title, hero text, and hero image. The wider configuration API also supports properties, offerings, about/contact content, legal pages, navigation, and other nested settings while preserving safe local assets.
+The authenticated admin content form supports the full sectioned CMS: brand/theme/SEO, home, offerings, properties, about/team/partners, contact, resources/FAQ, pages/legal/navigation, and client-portal text. Repeatable collections support add/remove operations, and every input has a label and description. The configuration API preserves safe nested fields, custom pages, string arrays, and uploaded media URLs while validating routes and unsafe URLs.
+
+`placeholder-defaults.json` contains separate placeholder Midloch draft content. It does not replace `site-defaults.json` or saved production content. Promote or import it only after explicit approval and review.
 
 ## Verification
 
-Run `npm test` for the automated suite. The current suite covers Midloch defaults, configuration sanitization, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, registration, sessions, profiles, investments, dashboards, and logout.
+Run `npm test` for the automated suite. The current 19 tests cover Midloch defaults, the labeled CMS schema, configuration sanitization and route validation, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, bearer authentication, media validation, S3-compatible upload/proxy behavior, registration, sessions, profiles, investments, dashboards, and logout.
 
 Real-browser probes passed:
 
 - public routes at 320, 375, 768, and 1440 pixels without horizontal overflow;
 - mobile navigation and no preloader element;
 - registration, investment submission, profile editing, logout, and same-hash login;
-- first-run admin password setup, setup replay rejection, admin login, content editing, live hero updates, and restored-session logout.
+- first-run admin password setup, setup replay rejection, admin login, full sectioned content editing, custom-page creation/navigation, live content updates, and restored-session logout;
+- browser image upload through a local S3-compatible test service, saved media URL, and public image proxy loading;
+- desktop and mobile admin layout at 375 pixels without horizontal overflow or browser errors.
 
 On a deployed preview, additionally verify:
 

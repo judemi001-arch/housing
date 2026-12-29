@@ -9,6 +9,8 @@ const state = {
   dashboardError: '',
   authMessage: '',
   adminMessage: '',
+  adminConfig: null,
+  adminSection: 'brand',
   adminSetupRequired: false,
   adminCsrf: sessionStorage.getItem('midloch_admin_csrf') || '',
   renderId: 0,
@@ -36,6 +38,19 @@ const FALLBACK_CONFIG = {
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character])); }
 function getPath(object, path) { return path.split('.').reduce((value, key) => value == null ? undefined : value[key], object); }
+function setPath(object, path, value) {
+  const parts = String(path).split('.');
+  let current = object;
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = parts[index];
+    if (['__proto__', 'prototype', 'constructor'].includes(part)) return object;
+    if (index === parts.length - 1) { current[part] = value; break; }
+    const next = parts[index + 1];
+    if (!current[part] || typeof current[part] !== 'object') current[part] = /^\d+$/.test(next) ? [] : {};
+    current = current[part];
+  }
+  return object;
+}
 function resolveTokens(value) {
   let text = String(value ?? '');
   for (let pass = 0; pass < 5; pass += 1) {
@@ -52,7 +67,8 @@ function text(value) { return esc(resolveTokens(value)); }
 function safeUrl(value) {
   const input = String(value || '').trim();
   if (!input) return '';
-  if (input.startsWith('#/') || input.startsWith('assets/') || input.startsWith('/')) return input;
+  if (input.startsWith('#/') || input.startsWith('assets/')) return input;
+  if (input.startsWith('/') && !input.startsWith('//') && !input.includes('\\')) return input;
   try {
     const url = new URL(input, window.location.href);
     return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.toString() : '';
@@ -76,6 +92,8 @@ function pageByRoute(route) { return (state.config.pages || []).find(page => pag
 function routeFor(id, fallback) { const page = pageById(id); return page && page.visible ? page.route : fallback; }
 function homeRoute() { return routeFor('home', '/'); }
 function contactRoute() { return routeFor('contact', '/contact'); }
+function portalRoute() { return routeFor('dashboard', '/dashboard'); }
+function portalHash() { return `#${portalRoute()}`; }
 function applyTheme() {
   const map = { navy: '--navy', navyDeep: '--navy-deep', gold: '--gold', goldLight: '--gold-light', blue: '--blue', paper: '--paper', mist: '--mist', mistDeep: '--mist-deep', ink: '--ink', muted: '--muted', line: '--line', white: '--white' };
   Object.entries(map).forEach(([key, variable]) => { if (state.config.theme?.[key]) document.documentElement.style.setProperty(variable, state.config.theme[key]); });
@@ -113,13 +131,13 @@ function brandMarkup() {
 function renderHeader() {
   const route = currentRoute();
   const links = (state.config.pages || []).filter(page => page.visible && page.nav && page.id !== 'dashboard').map(page => `<a href="#${esc(page.route)}" class="${route === page.route ? 'is-active' : ''}">${text(page.label)}</a>`).join('');
-  const portalHref = state.user ? '#/dashboard' : '#/login';
-  const portalLabel = state.user ? 'My dashboard' : 'Client Portal';
+  const portalHref = state.user ? portalHash() : (safeUrl(state.config.brand.clientPortalUrl) || '#/login');
+  const portalLabel = state.user ? 'My dashboard' : (state.config.brand.clientPortalLabel || 'Client Portal');
   return `<header class="site-header"><div class="header-inner">
     <a class="brand" href="#${esc(homeRoute())}" aria-label="${text(state.config.brand.name)} home">${brandMarkup()}</a>
     <button class="menu-toggle" type="button" data-action="toggle-menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
     <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">${links}<a class="nav-client-portal" href="${esc(portalHref)}">${esc(portalLabel)}</a></nav>
-    <div class="header-actions"><a class="client-portal" href="${esc(state.user ? '#/profile' : portalHref)}">${esc(state.user ? 'Profile' : 'Client Portal')} <span aria-hidden="true">↗</span></a></div>
+    <div class="header-actions"><a class="client-portal" href="${esc(state.user ? '#/profile' : portalHref)}">${esc(state.user ? 'Profile' : portalLabel)} <span aria-hidden="true">↗</span></a></div>
   </div></header>`;
 }
 function renderFooter() {
@@ -195,6 +213,11 @@ function renderLegal(id) {
   const legal = state.config.legal[id] || { paragraphs: [] };
   return innerHero({ ...page, title: legal.title || page.title }) + `<section class="inner-content"><div class="container legal-page">${legal.updated ? `<p class="updated">${text(legal.updated)}</p>` : ''}${(legal.paragraphs || []).map(paragraph => `<p>${text(paragraph)}</p>`).join('')}</div></section>`;
 }
+function renderCustomPage(page) {
+  const ctaUrl = safeUrl(page.ctaUrl);
+  const cta = page.ctaLabel && ctaUrl ? `<a class="button button-dark" href="${esc(ctaUrl)}"${ctaUrl.startsWith('#') ? '' : ' rel="noopener noreferrer"'}>${text(page.ctaLabel)} <span aria-hidden="true">→</span></a>` : '';
+  return innerHero(page) + `<section class="inner-content"><div class="container legal-page">${(page.paragraphs || []).map(paragraph => `<p>${text(paragraph)}</p>`).join('')}${cta}</div></section>`;
+}
 function renderPropertyDetail(route) {
   const base = routeFor('portfolio', '/portfolio').replace(/\/$/, '');
   let id = route.slice(base.length + 1);
@@ -212,32 +235,43 @@ function formatCurrency(value) {
   return (state.config.calculator?.currency || '$') + Math.abs(number).toLocaleString('en-US', { maximumFractionDigits: 0 });
 }
 function offeringIrrLabel(offering) {
-  if (Number.isFinite(Number(offering.irrLow)) && Number.isFinite(Number(offering.irrHigh))) return `${offering.irrLow}–${offering.irrHigh}%`;
+  const hasRange = [offering.irrLow, offering.irrHigh].every(value => value !== null && value !== undefined && String(value).trim() !== '' && Number.isFinite(Number(value)));
+  if (hasRange) return `${offering.irrLow}–${offering.irrHigh}%`;
   return offering.irr || '';
 }
 function renderOfferings() {
   const page = pageById('offerings') || { label: 'Offerings', title: 'Investment offerings' };
   const intro = state.config.offeringsIntro || {};
-  const cards = (state.config.offerings || []).map(offering => `<article class="plan-card"><div class="plan-card-top"><span class="property-type">${text(offering.type)}<strong>${text(offering.location)}</strong></span><span class="plan-irr">${text(offeringIrrLabel(offering))}</span></div><h2>${text(offering.name)}</h2><p>${text(offering.description)}</p><div class="plan-meta"><span>${text(intro.holdLabel || 'Target hold')}<strong>${esc(offering.years)} years</strong></span><span>${text(intro.minimumLabel || 'Minimum')}<strong>${esc(formatCurrency(offering.minimum))}</strong></span></div><a class="text-link" href="${state.user ? '#/dashboard' : '#/register'}">${state.user ? 'View in dashboard' : 'Create an account'} <span aria-hidden="true">→</span></a></article>`).join('');
-  return innerHero(page) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(intro.description)}</p><div class="plan-grid">${cards || '<p>No offerings have been published yet.</p>'}</div><p class="grid-disclaimer">${text(state.config.offeringsDisclaimer)}</p></div></section>`;
+  const cards = (state.config.offerings || []).map(offering => {
+    const detailsUrl = safeUrl(offering.url);
+    const href = detailsUrl || (state.user ? portalHash() : '#/register');
+    const label = detailsUrl ? (intro.learnMoreLabel || 'Learn more') : (state.user ? 'View in dashboard' : 'Create an account');
+    const external = detailsUrl && !detailsUrl.startsWith('#') ? ' rel="noopener noreferrer"' : '';
+    const planWindow = offering.startDate || offering.endDate ? `<div class="plan-window"><span>${text(intro.planWindowLabel || 'Plan window')}</span><strong>${text(intro.startLabel || 'Starts')}: ${text(offering.startDate || '—')}<br>${text(intro.endLabel || 'Ends')}: ${text(offering.endDate || '—')}</strong></div>` : '';
+    return `<article class="plan-card"><div class="plan-card-top"><span class="property-type">${text(offering.type)}<strong>${text(offering.location)}</strong></span><span class="plan-irr">${intro.returnLabel ? `<span class="plan-irr-label">${text(intro.returnLabel)}</span>` : ''}<span class="plan-irr-value">${text(offeringIrrLabel(offering))}</span></span></div><h2>${text(offering.name)}</h2><p>${text(offering.description)}</p><div class="plan-meta"><span>${text(intro.holdLabel || 'Target hold')}<strong>${esc(offering.years)} years</strong></span><span>${text(intro.minimumLabel || 'Minimum')}<strong>${esc(formatCurrency(offering.minimum))}</strong></span></div>${planWindow}<a class="text-link" href="${esc(href)}"${external}>${text(label)} <span aria-hidden="true">→</span></a></article>`;
+  }).join('');
+  const hero = { ...page, eyebrow: intro.eyebrow || page.eyebrow, title: intro.title || page.title, description: '' };
+  return innerHero(hero) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(intro.description)}</p><div class="plan-grid">${cards || '<p>No offerings have been published yet.</p>'}</div><p class="grid-disclaimer">${text(state.config.offeringsDisclaimer)}</p></div></section>`;
 }
 function renderInvestors() {
   const page = pageById('investors') || { label: 'Investors' };
   const data = state.config.investors || {};
   const cards = (data.items || []).map(item => `<article class="testimonial-card">${item.image ? imageTag(item.image, item.name, 'investor-photo') : ''}<h3>${text(item.name)}</h3><p class="testimonial-role">${text(item.role)}</p><blockquote>${text(item.quote)}</blockquote></article>`).join('');
-  return innerHero(page) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(data.description)}</p>${cards ? `<div class="testimonial-grid">${cards}</div>` : `<a class="button button-dark" href="${state.user ? '#/dashboard' : '#/register'}">${state.user ? 'Open my dashboard' : 'Create an account'}</a>`}<p class="publishing-caveat">${text(data.caveat)}</p></div></section>`;
+  const hero = { ...page, eyebrow: data.eyebrow || page.eyebrow, title: data.title || page.title };
+  return innerHero(hero) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(data.description)}</p>${cards ? `<div class="testimonial-grid">${cards}</div>` : `<a class="button button-dark" href="${state.user ? portalHash() : '#/register'}">${state.user ? 'Open my dashboard' : 'Create an account'}</a>`}<p class="publishing-caveat">${text(data.caveat)}</p></div></section>`;
 }
 function renderFaq() {
   const page = pageById('faq') || { label: 'FAQ' };
   const data = state.config.faq || {};
   const items = (data.items || []).map((item, index) => `<div class="faq-item"><button class="faq-question" type="button" data-action="toggle-faq" aria-expanded="false" aria-controls="faq-answer-${index}">${text(item.question)}<span aria-hidden="true">+</span></button><div class="faq-answer" id="faq-answer-${index}" hidden><p>${text(item.answer)}</p></div></div>`).join('');
-  return innerHero(page) + `<section class="inner-content"><div class="container legal-page"><p>${text(data.description)}</p>${items}</div></section>`;
+  const hero = { ...page, eyebrow: data.eyebrow || page.eyebrow, title: data.title || page.title };
+  return innerHero(hero) + `<section class="inner-content"><div class="container legal-page"><p>${text(data.description)}</p>${items}</div></section>`;
 }
 function renderTeamAndPartners() {
   const team = state.config.team || {}; const partners = state.config.partners || {};
   const teamCards = (team.items || []).map(item => `<article class="team-card">${item.image ? imageTag(item.image, item.name, 'team-photo') : ''}<h3>${text(item.name)}</h3><p>${text(item.role)}</p><p>${text(item.bio)}</p></article>`).join('');
   const partnerCards = (partners.items || []).map(item => `<a class="partner-card" href="${esc(safeUrl(item.url))}" rel="noopener noreferrer">${item.logo ? imageTag(item.logo, item.name, 'partner-logo') : `<strong>${text(item.name)}</strong>`}</a>`).join('');
-  return `${teamCards ? `<section class="inner-content partners-section"><div class="container"><p class="eyebrow">${text(team.eyebrow)}</p><h2>${text(team.title)}</h2><p>${text(team.description)}</p><div class="team-grid">${teamCards}</div></div></section>` : ''}${partnerCards ? `<section class="inner-content"><div class="container"><p class="eyebrow">${text(partners.eyebrow)}</p><h2>${text(partners.title)}</h2><div class="partner-grid">${partnerCards}</div></div></section>` : ''}`;
+  return `${teamCards ? `<section class="inner-content partners-section"><div class="container"><p class="eyebrow">${text(team.eyebrow)}</p><h2>${text(team.title)}</h2><p>${text(team.description)}</p><div class="team-grid">${teamCards}</div></div></section>` : ''}${partnerCards ? `<section class="inner-content"><div class="container"><p class="eyebrow">${text(partners.eyebrow)}</p><h2>${text(partners.title)}</h2><p>${text(partners.description)}</p><div class="partner-grid">${partnerCards}</div></div></section>` : ''}`;
 }
 function renderAuth(mode = 'login', message = '') {
   const register = mode === 'register';
@@ -251,11 +285,12 @@ function renderDashboard() {
   const active = investments.filter(item => item.status !== 'rejected').length;
   const rows = investments.map(item => `<div class="investment-row"><div><strong>${text(item.offering_name)}</strong><span>${esc(item.created_at || '')}</span></div><span>${esc(formatCurrency(item.amount))}</span><span class="status-pill">${text(item.status)}</span></div>`).join('');
   const offerings = state.config.offerings || [];
-  return `<section class="dashboard-page"><div class="container inner-content"><div class="dashboard-header"><div><p class="eyebrow">Client portal</p><h1>Good to see you, ${text((user.name || 'investor').split(' ')[0])}.</h1><p>Your profile, investment requests, and account activity in one place.</p></div><div class="dashboard-actions"><a class="button button-dark" href="#/profile">Edit profile</a><button class="button" type="button" data-action="user-logout">Log out</button></div></div><div class="dashboard-stats"><div class="dashboard-stat"><span>Investment requests</span><strong>${investments.length}</strong></div><div class="dashboard-stat"><span>Requested amount</span><strong>${esc(formatCurrency(total))}</strong></div><div class="dashboard-stat"><span>Active requests</span><strong>${active}</strong></div></div><div class="dashboard-overview"><div class="dashboard-panel"><h3>Your profile</h3><p><strong>${text(user.name)}</strong><br>${text(user.email)}${user.phone ? `<br>${text(user.phone)}` : ''}${user.country ? `<br>${text(user.country)}` : ''}</p><a class="text-link" href="#/profile">Update profile →</a></div><div class="chart-card"><h3>Account activity</h3><p>Your latest investment requests appear below. Requests are reviewed by the team and are not payments.</p><span class="status-pill">${investments.length ? 'Up to date' : 'Ready to begin'}</span></div></div><h2>Your investments</h2>${rows ? `<div class="investment-list">${rows}</div>` : `<div class="empty-dashboard">You have not requested an investment yet. Choose an offering below to get started.</div>`}<form class="investment-form" id="investment-form"><h2>Request an investment</h2><p>Tell us which offering you are interested in. This submits a request for review, not a payment or a guaranteed investment.</p><div class="form-grid"><div class="form-field"><label for="investment-offering">Offering</label><select id="investment-offering" name="offeringId" required><option value="">Choose an offering</option>${offerings.map(offering => `<option value="${esc(offering.id || offering.name)}">${text(offering.name)}</option>`).join('')}</select></div><div class="form-field"><label for="investment-amount">Amount (USD)</label><input id="investment-amount" name="amount" type="number" min="1000" max="100000000" step="1000" required placeholder="100000"></div></div><button class="button button-dark" type="submit">Submit request</button><div class="form-error" id="investment-error" role="alert" hidden></div><div class="form-success" id="investment-success" role="status" hidden></div></form></div></section>`;
+  const dashboardCopy = state.config.dashboard || {};
+  return `<section class="dashboard-page"><div class="container inner-content"><div class="dashboard-header"><div><p class="eyebrow">${text(dashboardCopy.eyebrow || 'Client portal')}</p><h1>${text(dashboardCopy.title || `Good to see you, ${(user.name || 'investor').split(' ')[0]}.`)}</h1><p>${text(dashboardCopy.description || 'Your profile, investment requests, and account activity in one place.')}</p></div><div class="dashboard-actions"><a class="button button-dark" href="#/profile">Edit profile</a><button class="button" type="button" data-action="user-logout">Log out</button></div></div><h2 class="dashboard-stats-title">${text(dashboardCopy.statsTitle || 'Portfolio at a glance')}</h2><div class="dashboard-stats"><div class="dashboard-stat"><span>Investment requests</span><strong>${investments.length}</strong></div><div class="dashboard-stat"><span>Requested amount</span><strong>${esc(formatCurrency(total))}</strong></div><div class="dashboard-stat"><span>Active requests</span><strong>${active}</strong></div></div><div class="dashboard-overview"><div class="dashboard-panel"><h3>Your profile</h3><p><strong>${text(user.name)}</strong><br>${text(user.email)}${user.phone ? `<br>${text(user.phone)}` : ''}${user.country ? `<br>${text(user.country)}` : ''}</p><a class="text-link" href="#/profile">Update profile →</a></div><div class="chart-card"><h3>${text(dashboardCopy.chartTitle || 'Account activity')}</h3><p>${text(dashboardCopy.chartNote || 'Your latest investment requests appear below. Requests are reviewed by the team and are not payments.')}</p><span class="status-pill">${investments.length ? 'Up to date' : 'Ready to begin'}</span></div></div><h2>Your investments</h2>${rows ? `<div class="investment-list">${rows}</div>` : `<div class="empty-dashboard">You have not requested an investment yet. Choose an offering below to get started.</div>`}<form class="investment-form" id="investment-form"><h2>Request an investment</h2><p>Tell us which offering you are interested in. This submits a request for review, not a payment or a guaranteed investment.</p><div class="form-grid"><div class="form-field"><label for="investment-offering">Offering</label><select id="investment-offering" name="offeringId" required><option value="">Choose an offering</option>${offerings.map(offering => `<option value="${esc(offering.id || offering.name)}">${text(offering.name)}</option>`).join('')}</select></div><div class="form-field"><label for="investment-amount">Amount (USD)</label><input id="investment-amount" name="amount" type="number" min="1000" max="100000000" step="1000" required placeholder="100000"></div></div><button class="button button-dark" type="submit">Submit request</button><div class="form-error" id="investment-error" role="alert" hidden></div><div class="form-success" id="investment-success" role="status" hidden></div></form></div></section>`;
 }
 function renderProfile() {
   const user = state.user || {};
-  return `<section class="inner-content"><div class="container"><div class="dashboard-header"><div><p class="eyebrow">Client portal</p><h1>Your profile</h1><p>Keep your contact details up to date.</p></div><a class="button button-dark" href="#/dashboard">Back to dashboard</a></div><div class="profile-grid"><form class="profile-card" id="profile-form"><h3>Contact details</h3><div class="form-field"><label for="profile-name">Full name</label><input id="profile-name" name="name" required maxlength="120" value="${esc(user.name || '')}" autocomplete="name"></div><div class="form-field"><label for="profile-email">Email address</label><input id="profile-email" type="email" value="${esc(user.email || '')}" readonly></div><div class="form-field"><label for="profile-phone">Phone</label><input id="profile-phone" name="phone" maxlength="40" value="${esc(user.phone || '')}" autocomplete="tel"></div><div class="form-field"><label for="profile-country">Country</label><input id="profile-country" name="country" maxlength="120" value="${esc(user.country || '')}" autocomplete="country-name"></div><button class="button button-dark" type="submit">Save profile</button><div class="form-error" id="profile-error" role="alert" hidden></div><div class="form-success" id="profile-success" role="status" hidden></div></form><div class="profile-card"><h3>Account</h3><p>${text(user.email)}</p><p>Your password is stored securely as a hash. You can log out from the dashboard.</p><button class="button" type="button" data-action="user-logout">Log out</button></div></div></div></section>`;
+  return `<section class="inner-content"><div class="container"><div class="dashboard-header"><div><p class="eyebrow">Client portal</p><h1>Your profile</h1><p>Keep your contact details up to date.</p></div><a class="button button-dark" href="${portalHash()}">Back to dashboard</a></div><div class="profile-grid"><form class="profile-card" id="profile-form"><h3>Contact details</h3><div class="form-field"><label for="profile-name">Full name</label><input id="profile-name" name="name" required maxlength="120" value="${esc(user.name || '')}" autocomplete="name"></div><div class="form-field"><label for="profile-email">Email address</label><input id="profile-email" type="email" value="${esc(user.email || '')}" readonly></div><div class="form-field"><label for="profile-phone">Phone</label><input id="profile-phone" name="phone" maxlength="40" value="${esc(user.phone || '')}" autocomplete="tel"></div><div class="form-field"><label for="profile-country">Country</label><input id="profile-country" name="country" maxlength="120" value="${esc(user.country || '')}" autocomplete="country-name"></div><button class="button button-dark" type="submit">Save profile</button><div class="form-error" id="profile-error" role="alert" hidden></div><div class="form-success" id="profile-success" role="status" hidden></div></form><div class="profile-card"><h3>Account</h3><p>${text(user.email)}</p><p>Your password is stored securely as a hash. You can log out from the dashboard.</p><button class="button" type="button" data-action="user-logout">Log out</button></div></div></div></section>`;
 }
 function renderShell(content, title) {
   siteRoot.hidden = false;
@@ -281,11 +316,17 @@ async function renderRoute() {
   if (privateSetupToken() || route === '/admin' || route.startsWith('/admin/')) { await showAdmin(); return; }
   let content;
   let title = '';
+  const page = pageByRoute(route);
+  const isDashboard = page?.id === 'dashboard' || (!page && route === portalRoute());
+  const portfolioBase = routeFor('portfolio', '/portfolio').replace(/\/$/, '');
   if (route === '/login' || route === '/register') {
-    content = state.user ? `<section class="auth-shell"><div class="container"><div class="auth-card"><h1>You’re signed in</h1><p>Your client dashboard is ready.</p><a class="button button-dark" href="#/dashboard">Open dashboard</a></div></div></section>` : renderAuth(route === '/register' ? 'register' : 'login', state.authMessage);
+    content = state.user ? `<section class="auth-shell"><div class="container"><div class="auth-card"><h1>You’re signed in</h1><p>Your client dashboard is ready.</p><a class="button button-dark" href="${portalHash()}">Open dashboard</a></div></div></section>` : renderAuth(route === '/register' ? 'register' : 'login', state.authMessage);
     state.authMessage = '';
     title = route === '/register' ? 'Create account' : 'Client login';
-  } else if (route === '/dashboard') {
+  } else if (route === '/profile') {
+    content = state.user ? renderProfile() : renderAuth('login', 'Sign in to edit your profile.');
+    title = 'Your profile';
+  } else if (isDashboard) {
     if (!state.user) content = renderAuth('login', 'Sign in to open your dashboard.');
     else {
       await loadDashboard();
@@ -294,26 +335,36 @@ async function renderRoute() {
         : state.dashboardError && !state.dashboard ? `<section class="inner-content"><div class="container"><div class="form-error">${esc(state.dashboardError)}</div></div></section>` : renderDashboard();
     }
     title = 'Your dashboard';
-  } else if (route === '/profile') {
-    content = state.user ? renderProfile() : renderAuth('login', 'Sign in to edit your profile.');
-    title = 'Your profile';
-  } else if (route === '/') { content = renderHome(); title = ''; }
-  else if (route === '/portfolio') { content = renderPortfolio(); title = 'Portfolio'; }
-  else if (route.startsWith(`${routeFor('portfolio', '/portfolio').replace(/\/$/, '')}/`)) { content = renderPropertyDetail(route); title = 'Property'; }
-  else if (route === '/offerings') { content = renderOfferings(); title = 'Offerings'; }
-  else if (route === '/about') { content = renderAbout(); title = 'About'; }
-  else if (route === '/contact') { content = renderContact(); title = 'Contact'; }
-  else if (route === '/investors') { content = renderInvestors(); title = 'Investors'; }
-  else if (route === '/faq') { content = renderFaq(); title = 'FAQ'; }
-  else if (['/privacy', '/terms', '/disclosure'].includes(route)) { content = renderLegal(route.slice(1)); title = route.slice(1); }
-  else { content = renderNotFound(); title = 'Page not found'; }
+  } else if (!page && portfolioBase && route.startsWith(`${portfolioBase}/`)) {
+    content = renderPropertyDetail(route); title = 'Property';
+  } else if (!page) {
+    content = renderNotFound(); title = 'Page not found';
+  } else if (page.id === 'home') {
+    content = renderHome(); title = '';
+  } else if (page.id === 'portfolio') {
+    content = renderPortfolio(); title = page.label;
+  } else if (page.id === 'offerings') {
+    content = renderOfferings(); title = page.label;
+  } else if (page.id === 'about') {
+    content = renderAbout(); title = page.label;
+  } else if (page.id === 'contact') {
+    content = renderContact(); title = page.label;
+  } else if (page.id === 'investors') {
+    content = renderInvestors(); title = page.label;
+  } else if (page.id === 'faq') {
+    content = renderFaq(); title = page.label;
+  } else if (['privacy', 'terms', 'disclosure'].includes(page.id)) {
+    content = renderLegal(page.id); title = page.label;
+  } else {
+    content = renderCustomPage(page); title = page.label;
+  }
   if (renderId === state.renderId) renderShell(content, title);
 }
 function adminGate(content, extraClass = '') {
   return `<div class="admin-topbar"><div class="admin-topbar-inner"><a class="brand" href="#/">${brandMarkup()}</a><a href="#/">Back to site</a></div></div><div class="container"><div class="admin-gate ${esc(extraClass)}">${content}</div></div>`;
 }
 function renderAdminLogin(message = '') {
-  adminRoot.innerHTML = adminGate(`<p class="eyebrow">Administration</p><h1>Admin sign in</h1><p>Enter the password you created for this site.</p><form id="admin-login-form"><div class="form-field"><label for="admin-password">Password</label><input id="admin-password" type="password" required maxlength="200" autocomplete="current-password"></div><button class="button button-dark" type="submit">Sign in</button><div class="${message ? 'form-success' : 'form-error'}" id="admin-message" role="status" ${message ? '' : 'hidden'}>${esc(message)}</div></form>`);
+  adminRoot.innerHTML = adminGate(`<p class="eyebrow">Administration</p><h1>Admin sign in</h1><p>Enter the password you created for this site.</p><form id="admin-login-form"><div class="form-field"><label for="admin-password">Password</label><input id="admin-password" type="password" required maxlength="200" autocomplete="current-password" aria-describedby="admin-password-help"><small id="admin-password-help">The password you created for this site’s content manager.</small></div><button class="button button-dark" type="submit">Sign in</button><div class="${message ? 'form-success' : 'form-error'}" id="admin-message" role="status" ${message ? '' : 'hidden'}>${esc(message)}</div></form>`);
 }
 function renderAdminSetup(token = '') {
   const changing = Boolean(token);
@@ -322,14 +373,156 @@ function renderAdminSetup(token = '') {
     ? 'Use this private, one-time link to choose a new password. You do not need your old password.'
     : 'Choose a password with at least 12 characters. This setup page and its temporary link will be used only once.';
   const buttonLabel = changing ? 'Change password' : 'Create password';
-  adminRoot.innerHTML = adminGate(`<p class="eyebrow">${changing ? 'Private password reset' : 'One-time setup'}</p><h1>${heading}</h1><p>${description}</p><div class="admin-setup-note">After you save, this page will close and you can sign in with your new password.</div><form id="admin-setup-form" data-token="${esc(token)}"><div class="form-field"><label for="admin-new-password">New admin password</label><input id="admin-new-password" name="password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><div class="form-field"><label for="admin-confirm-password">Confirm password</label><input id="admin-confirm-password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><button class="button button-dark" type="submit">${buttonLabel}</button><div class="form-error" id="admin-setup-error" role="alert" hidden></div></form>`);
+  adminRoot.innerHTML = adminGate(`<p class="eyebrow">${changing ? 'Private password reset' : 'One-time setup'}</p><h1>${heading}</h1><p>${description}</p><div class="admin-setup-note">After you save, this page will close and you can sign in with your new password.</div><form id="admin-setup-form" data-token="${esc(token)}"><div class="form-field"><label for="admin-new-password">New admin password</label><input id="admin-new-password" name="password" type="password" required minlength="12" maxlength="200" autocomplete="new-password" aria-describedby="admin-new-password-help"><small id="admin-new-password-help">Choose at least 12 characters for the content manager password.</small></div><div class="form-field"><label for="admin-confirm-password">Confirm password</label><input id="admin-confirm-password" type="password" required minlength="12" maxlength="200" autocomplete="new-password" aria-describedby="admin-confirm-password-help"><small id="admin-confirm-password-help">Re-enter the new password to confirm it.</small></div><button class="button button-dark" type="submit">${buttonLabel}</button><div class="form-error" id="admin-setup-error" role="alert" hidden></div></form>`);
 }
-function renderAdminActive(message = '') {
-  const brand = state.config.brand || {};
-  const home = state.config.home || {};
-  const heroText = home.heroText || home.heroNote || '';
-  const heroImage = home.heroImage || state.config.images?.hero || '';
-  adminRoot.innerHTML = adminGate(`<div class="admin-header"><div><p class="eyebrow">Administration</p><h1>Site content</h1><p>Update the home hero and brand details. Changes are saved securely and appear when you visit the site.</p></div><div class="admin-actions"><a class="button" href="#/">View site</a><button class="button" type="button" data-action="admin-logout">Log out</button></div></div><form id="admin-content-form" class="admin-panel"><div class="admin-form-grid"><div class="admin-field admin-field-full"><label for="admin-brand-name">Brand name</label><input id="admin-brand-name" name="brandName" required maxlength="120" value="${esc(brand.name || '')}"></div><div class="admin-field admin-field-full"><label for="admin-hero-title">Hero title</label><input id="admin-hero-title" name="heroTitle" required maxlength="240" value="${esc(home.heroTitle || '')}"></div><div class="admin-field admin-field-full"><label for="admin-hero-text">Hero text</label><textarea id="admin-hero-text" name="heroText" maxlength="2000">${esc(heroText)}</textarea></div><div class="admin-field admin-field-full"><label for="admin-hero-image">Hero image</label><input id="admin-hero-image" name="heroImage" maxlength="1000" value="${esc(heroImage)}"><small>Use a local assets/ path or a secure https:// image URL.</small></div></div><div class="admin-actions"><button class="button button-dark" type="submit">Save content</button></div><div class="${message ? 'form-success' : 'form-error'}" id="admin-content-message" role="status" ${message ? '' : 'hidden'}>${esc(message)}</div></form>`, 'admin-gate-wide');
+function adminSections() { return Array.isArray(window.MIDLOCH_ADMIN_SECTIONS) ? window.MIDLOCH_ADMIN_SECTIONS : []; }
+function adminFieldId(path) { return `admin-field-${String(path).replace(/[^a-zA-Z0-9_-]/g, '-')}`; }
+function renderAdminField(field, config, prefix = '', sectionId = '') {
+  const path = prefix ? `${prefix}.${field.path}` : field.path;
+  const id = adminFieldId(`${sectionId}-${path}`);
+  const helpId = `${id}-help`;
+  const type = field.type || 'text';
+  const value = getPath(config, path);
+  const valueText = field.list === 'lines' && Array.isArray(value) ? value.join('\n') : (value ?? '');
+  const required = field.required ? ' data-required="true" aria-required="true"' : '';
+  const common = `data-path="${esc(path)}" data-field-type="${esc(type)}"${field.list ? ' data-list="lines"' : ''} aria-describedby="${helpId}"${required}`;
+  const maxLength = field.max && !['number', 'color', 'datetime-local'].includes(type) ? ` maxlength="${esc(field.max)}"` : '';
+  const min = field.min !== undefined ? ` min="${esc(field.min)}"` : '';
+  const max = field.max !== undefined && type === 'number' ? ` max="${esc(field.max)}"` : '';
+  const step = field.step !== undefined ? ` step="${esc(field.step)}"` : '';
+  let control = '';
+  if (type === 'textarea') {
+    control = `<textarea id="${id}" ${common}${maxLength} rows="4">${esc(valueText)}</textarea>`;
+  } else if (type === 'checkbox') {
+    control = `<input id="${id}" type="checkbox" ${common}${value ? ' checked' : ''}>`;
+  } else if (type === 'select') {
+    const options = (field.options || []).map(option => `<option value="${esc(option.value ?? option)}" ${String(value ?? '') === String(option.value ?? option) ? 'selected' : ''}>${esc(option.label ?? option)}</option>`).join('');
+    control = `<select id="${id}" ${common}>${options}</select>`;
+  } else if (type === 'image') {
+    const previewUrl = safeUrl(value || '');
+    const preview = previewUrl ? `<img src="${esc(previewUrl)}" alt="Current image preview">` : '<span>No image selected</span>';
+    control = `<div class="admin-image-control"><input id="${id}" type="text" ${common}${maxLength} value="${esc(valueText)}"><div class="admin-image-actions"><label for="${id}-upload">Upload image</label><input id="${id}-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-upload data-upload-target="${id}" aria-describedby="${id}-upload-help"><small id="${id}-upload-help">JPEG, PNG, WebP, or GIF up to 1 MB. Uploads to external storage; save all changes to publish it.</small><div id="${id}-upload-status" class="admin-upload-status" role="status" hidden></div></div><div id="${id}-preview" class="admin-image-preview">${preview}</div></div>`;
+  } else {
+    const inputType = ['number', 'color', 'datetime-local'].includes(type) ? type : 'text';
+    control = `<input id="${id}" type="${inputType}" ${common}${maxLength}${min}${max}${step} value="${esc(valueText)}">`;
+  }
+  const full = field.full || ['textarea', 'image'].includes(type) ? ' admin-field-full' : '';
+  return `<div class="admin-field${full}"><label for="${id}">${esc(field.label)}</label>${control}<small id="${helpId}" class="admin-field-help">${esc(field.help)}</small></div>`;
+}
+function renderAdminCollection(item, config, sectionId) {
+  const values = getPath(config, item.path);
+  const entries = Array.isArray(values) ? values : [];
+  const cards = entries.map((entry, index) => `<div class="collection-card"><div class="collection-card-header"><h4>${esc(item.title)} ${index + 1}</h4><button type="button" class="admin-small-button" data-action="admin-remove-item" data-collection="${esc(item.path)}" data-index="${index}">Remove</button></div><div class="admin-form-grid">${(item.fields || []).map(field => renderAdminField(field, config, `${item.path}.${index}`, sectionId)).join('')}</div></div>`).join('');
+  return `<section class="admin-panel admin-collection"><div class="admin-panel-header"><div><h3>${esc(item.title)}</h3><p>${esc(item.description)}</p></div><button type="button" class="admin-small-button" data-action="admin-add-item" data-collection="${esc(item.path)}">${esc(item.addLabel || 'Add item')}</button></div>${cards || '<p class="admin-help">No items yet. Use the add button to create the first one.</p>'}</section>`;
+}
+function renderAdminActive(message = '', isError = false) {
+  const config = state.adminConfig || state.config || {};
+  const sections = adminSections();
+  if (!sections.length) {
+    adminRoot.innerHTML = adminGate('<h1>Content manager unavailable</h1><p>The content editor could not be loaded. Reload the page and try again.</p>');
+    return;
+  }
+  if (!sections.some(section => section.id === state.adminSection)) state.adminSection = sections[0].id;
+  const nav = sections.map(section => `<button type="button" class="${section.id === state.adminSection ? 'is-active' : ''}" data-action="admin-section" data-section="${esc(section.id)}" aria-pressed="${section.id === state.adminSection}">${esc(section.title)}</button>`).join('');
+  const panels = sections.map(section => {
+    const fields = (section.fields || []).map(field => renderAdminField(field, config, '', section.id)).join('');
+    const collections = (section.collections || []).map(item => renderAdminCollection(item, config, section.id)).join('');
+    return `<section class="admin-panel admin-section-panel" data-admin-panel="${esc(section.id)}" ${section.id === state.adminSection ? '' : 'hidden'}><div class="admin-panel-header"><div><h2>${esc(section.title)}</h2><p>${esc(section.description)}</p></div></div><div class="admin-form-grid">${fields}</div>${collections}</section>`;
+  }).join('');
+  adminRoot.innerHTML = adminGate(`<div class="admin-header"><div><p class="eyebrow">Administration</p><h1>Content manager</h1><p>Edit every public content area in one place. Every field includes guidance; review placeholder content before publishing.</p></div><div class="admin-actions"><a class="button" href="#/">View site</a><button class="button" type="button" data-action="admin-logout">Log out</button></div></div><form id="admin-content-form" class="admin-content-form" novalidate><div class="admin-layout"><nav class="admin-nav" aria-label="Content sections">${nav}</nav><div class="admin-content">${panels}<div class="admin-actions admin-save-actions"><button class="button button-dark" type="submit">Save all changes</button><span class="admin-save-note">Saves all sections. Upload an image first if you want to use it.</span></div><div class="${message ? (isError ? 'form-error' : 'form-success') : 'form-error'}" id="admin-content-message" role="status" ${message ? '' : 'hidden'}>${esc(message)}</div></div></div></form>`, 'admin-gate-wide admin-gate-cms');
+}
+function showAdminFormMessage(message, isError = true) {
+  const element = document.getElementById('admin-content-message');
+  if (!element) return;
+  element.textContent = message;
+  element.className = isError ? 'form-error' : 'form-success';
+  element.hidden = false;
+}
+function revealAdminPanel(input) {
+  const panel = input.closest('[data-admin-panel]');
+  if (!panel) return;
+  state.adminSection = panel.dataset.adminPanel;
+  document.querySelectorAll('[data-admin-panel]').forEach(item => { item.hidden = item.dataset.adminPanel !== state.adminSection; });
+  document.querySelectorAll('[data-action="admin-section"]').forEach(button => {
+    const active = button.dataset.section === state.adminSection;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  input.focus();
+}
+function validateAdminForm(form) {
+  for (const input of form.querySelectorAll('[data-path]')) {
+    const value = input.type === 'checkbox' ? input.checked : String(input.value || '').trim();
+    const label = input.labels?.[0]?.textContent || 'this field';
+    if (input.dataset.required === 'true' && !value) {
+      showAdminFormMessage(`Complete the required field: ${label}.`);
+      revealAdminPanel(input);
+      return false;
+    }
+    if (input.value && !input.checkValidity()) {
+      showAdminFormMessage(`Check the value for ${label}. ${input.validationMessage || ''}`);
+      revealAdminPanel(input);
+      return false;
+    }
+  }
+  return true;
+}
+function syncAdminForm(form) {
+  const config = clone(state.adminConfig || state.config || {});
+  form.querySelectorAll('[data-path]').forEach(input => {
+    let value = input.value;
+    if (input.type === 'checkbox') value = input.checked;
+    else if (input.dataset.list === 'lines') value = String(input.value || '').split('\n').map(item => item.trim()).filter(Boolean);
+    else if (input.dataset.fieldType === 'number') value = input.value === '' ? '' : Number(input.value);
+    setPath(config, input.dataset.path, value);
+  });
+  state.adminConfig = config;
+  return config;
+}
+async function loadAdminConfig() {
+  const config = await api('/api/admin/config');
+  state.adminConfig = clone(config);
+  state.config = clone(config);
+  delete state.config.admin;
+  applyTheme();
+  renderAdminActive();
+}
+function updateAdminImagePreview(input) {
+  const preview = document.getElementById(`${input.id}-preview`);
+  if (!preview) return;
+  const url = safeUrl(input.value || '');
+  preview.innerHTML = url ? `<img src="${esc(url)}" alt="Current image preview">` : '<span>No image selected</span>';
+}
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+    reader.onerror = () => reject(new Error('The selected file could not be read.'));
+    reader.readAsDataURL(file);
+  });
+}
+async function uploadAdminImage(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const status = document.getElementById(`${input.id.replace('-upload', '')}-upload-status`) || input.parentElement.querySelector('.admin-upload-status');
+  if (file.size > 1024 * 1024) {
+    if (status) { status.textContent = 'Choose an image no larger than 1 MB.'; status.hidden = false; }
+    input.value = '';
+    return;
+  }
+  input.disabled = true;
+  if (status) { status.textContent = 'Uploading image…'; status.hidden = false; }
+  try {
+    const data = await readFileAsBase64(file);
+    const result = await api('/api/admin/media', { method: 'POST', headers: { 'X-CSRF-Token': state.adminCsrf }, body: JSON.stringify({ filename: file.name, contentType: file.type, data }) });
+    const target = document.getElementById(input.dataset.uploadTarget);
+    if (target) { target.value = result.url; target.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (status) { status.textContent = 'Image uploaded. Save all changes to publish it.'; status.hidden = false; }
+    showToast('Image uploaded. Save all changes to publish it.');
+  } catch (error) {
+    if (status) { status.textContent = error.message; status.hidden = false; }
+    showToast(error.message);
+  } finally { input.disabled = false; }
 }
 async function showAdmin() {
   siteRoot.hidden = true;
@@ -354,7 +547,7 @@ async function showAdmin() {
     if (session.authenticated) {
       state.adminCsrf = session.csrfToken || '';
       if (state.adminCsrf) sessionStorage.setItem('midloch_admin_csrf', state.adminCsrf);
-      renderAdminActive();
+      try { await loadAdminConfig(); } catch (error) { renderAdminActive(error.message, true); }
       return;
     }
   } catch (error) {}
@@ -386,28 +579,27 @@ async function submitAdminLogin(form) {
   button.disabled = true; message.hidden = true;
   try {
     const result = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('admin-password').value }) });
-    state.adminCsrf = result.csrfToken;
-    sessionStorage.setItem('midloch_admin_csrf', state.adminCsrf);
-    renderAdminActive();
+    state.adminCsrf = result.csrfToken || sessionStorage.getItem('midloch_admin_csrf') || '';
+    if (state.adminCsrf) sessionStorage.setItem('midloch_admin_csrf', state.adminCsrf);
+    try { await loadAdminConfig(); } catch (error) { renderAdminActive(error.message, true); }
   } catch (error) { message.textContent = error.message; message.className = 'form-error'; message.hidden = false; }
   finally { if (button.isConnected) button.disabled = false; }
 }
 async function submitAdminContent(form) {
-  const data = new FormData(form);
   const button = form.querySelector('button[type="submit"]');
   const message = document.getElementById('admin-content-message');
   button.disabled = true; message.hidden = true;
   try {
-    const config = clone(state.config);
-    config.brand = { ...(config.brand || {}), name: String(data.get('brandName') || '').trim() };
-    config.home = { ...(config.home || {}), heroTitle: String(data.get('heroTitle') || '').trim(), heroText: String(data.get('heroText') || '').trim(), heroNote: String(data.get('heroText') || '').trim(), heroImage: String(data.get('heroImage') || '').trim() };
-    config.images = { ...(config.images || {}), hero: config.home.heroImage };
+    if (!validateAdminForm(form)) return;
+    const config = syncAdminForm(form);
     const result = await api('/api/admin/config', { method: 'PUT', headers: { 'X-CSRF-Token': state.adminCsrf }, body: JSON.stringify({ config }) });
-    state.config = result.config;
+    state.adminConfig = clone(result.config);
+    state.config = clone(result.config);
+    delete state.config.admin;
     applyTheme();
-    renderAdminActive('Content saved. Visit the site to see your changes.');
+    renderAdminActive('All content saved. Visit the site to see your changes.', false);
     showToast('Site content saved.');
-  } catch (error) { message.textContent = error.message; message.className = 'form-error'; message.hidden = false; }
+  } catch (error) { showAdminFormMessage(error.message, true); }
   finally { if (button.isConnected) button.disabled = false; }
 }
 async function submitAuth(form, mode) {
@@ -419,8 +611,9 @@ async function submitAuth(form, mode) {
     state.user = result.user;
     state.dashboard = null;
     state.authMessage = '';
-    if (location.hash === '#/dashboard') await renderRoute();
-    else location.hash = '#/dashboard';
+    const dashboardHash = portalHash();
+    if (location.hash === dashboardHash) await renderRoute();
+    else location.hash = dashboardHash;
   } catch (error) { message.textContent = error.message; message.className = 'form-error'; message.hidden = false; }
   finally { if (button.isConnected) button.disabled = false; }
 }
@@ -472,8 +665,40 @@ document.addEventListener('click', async event => {
     state.user = null; state.dashboard = null; location.hash = '#/login';
   } else if (action === 'admin-logout') {
     try { await api('/api/admin/logout', { method: 'POST', headers: { 'X-CSRF-Token': state.adminCsrf } }); } catch (error) {}
-    state.adminCsrf = ''; sessionStorage.removeItem('midloch_admin_csrf'); renderAdminLogin();
+    state.adminCsrf = ''; state.adminConfig = null; sessionStorage.removeItem('midloch_admin_csrf'); renderAdminLogin();
+  } else if (action === 'admin-section') {
+    const form = document.getElementById('admin-content-form');
+    if (form) syncAdminForm(form);
+    state.adminSection = trigger.dataset.section;
+    renderAdminActive();
+  } else if (action === 'admin-add-item' || action === 'admin-remove-item') {
+    const form = document.getElementById('admin-content-form');
+    if (!form) return;
+    const config = syncAdminForm(form);
+    const items = getPath(config, trigger.dataset.collection);
+    if (!Array.isArray(items)) return;
+    if (action === 'admin-add-item') {
+      const definition = adminSections().flatMap(section => section.collections || []).find(item => item.path === trigger.dataset.collection);
+      const entry = clone(definition?.itemDefaults || {});
+      (definition?.fields || []).forEach(field => {
+        if (!(field.path in entry)) setPath(entry, field.path, field.type === 'checkbox' ? false : field.default ?? (field.list === 'lines' ? [] : ''));
+      });
+      items.push(entry);
+    } else {
+      const index = Number(trigger.dataset.index);
+      if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
+      items.splice(index, 1);
+    }
+    state.adminConfig = config;
+    renderAdminActive();
+    showAdminFormMessage('Item updated. Save all changes to publish it.', false);
   }
+});
+document.addEventListener('change', event => {
+  if (event.target.matches('[data-image-upload]')) uploadAdminImage(event.target);
+});
+document.addEventListener('input', event => {
+  if (event.target.matches('[data-field-type="image"]')) updateAdminImagePreview(event.target);
 });
 document.addEventListener('submit', event => {
   const form = event.target;
