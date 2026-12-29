@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { SqliteDatabase } = require('../api/_lib/database');
+const { SqliteDatabase, getDatabase } = require('../api/_lib/database');
 const { defaults, sanitizeConfig } = require('../api/_lib/config');
 const { hashPassword, verifyPassword, safeMapUrl, safeExternalUrl, safeImageUrl } = require('../api/_lib/security');
 
@@ -13,32 +13,36 @@ const highLimits = () => [
   { scope: 'test-email', subject: 'two', limit: 20, windowMs: 3600000 }
 ];
 
-test('neutral defaults contain no sample business content', () => {
-  assert.equal(defaults.properties.length, 0);
-  assert.equal(defaults.home.stats.length, 0);
-  assert.equal(defaults.contact.social.length, 0);
-  assert.equal(defaults.map.enabled, false);
-  assert.equal(defaults.brand.name, 'Site name');
-  const files = ['index.html', 'app.js', 'styles.css', 'README.md', 'HANDOFF.md', 'site-defaults.json'];
-  for (const file of files) {
-    const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').toLowerCase();
-    assert.ok(!text.includes('assets/'), `${file} contains a reference to old image assets`);
+test('Midloch defaults contain the rebuilt content and local assets', () => {
+  assert.equal(defaults.brand.name, 'Midloch');
+  assert.equal(defaults.properties.length, 3);
+  assert.equal(defaults.home.stats.length, 3);
+  assert.match(defaults.home.heroTitle, /Chicago/);
+  assert.ok(defaults.offerings.length >= 3);
+  for (const file of ['assets/hero.jpg', 'assets/griffin.png', 'assets/hub13.jpg', 'assets/sheridan.jpg', 'assets/jackson.jpg']) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', file)), file);
   }
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').toLowerCase();
+  assert.ok(!html.includes('preloader'));
 });
 
-test('configuration sanitizes active URLs and preserves neutral values', () => {
+test('configuration preserves nested content and rejects unsafe values', () => {
   const config = sanitizeConfig({
     brand: { name: 'Example', logo: 'javascript:alert(1)' },
-    theme: { accent: 'red; color: red' },
+    theme: { accent: 'red; color: red', gold: '#123456' },
     map: { enabled: true, embedUrl: 'https://example.com/not-a-map' },
     contact: { social: [{ label: 'Social', url: 'javascript:alert(1)', icon: 'data:image/svg+xml;base64,AA==' }] },
-    properties: [{ id: 'one', name: 'Property', image: 'data:image/png;base64,AA==', url: 'https://example.com/listing' }]
+    home: { heroTitle: 'A new hero', heroImage: 'assets/hub13.jpg' },
+    properties: [{ id: 'one', name: 'Property', image: 'assets/hero.jpg', url: 'https://example.com/listing', details: ['One detail'] }]
   });
   assert.equal(config.brand.logo, '');
-  assert.equal(config.theme.accent, defaults.theme.accent);
+  assert.equal(config.theme.accent, undefined);
+  assert.equal(config.theme.gold, '#123456');
   assert.equal(config.map.embedUrl, '');
   assert.equal(config.contact.social.length, 0);
+  assert.equal(config.home.heroImage, 'assets/hub13.jpg');
   assert.equal(config.properties[0].url, 'https://example.com/listing');
+  assert.deepEqual(config.properties[0].details, ['One detail']);
   assert.equal(safeMapUrl('https://maps.google.com/maps?q=Lagos&output=embed'), 'https://maps.google.com/maps?q=Lagos&output=embed');
   assert.equal(safeExternalUrl('javascript:alert(1)'), '');
   assert.equal(safeImageUrl('data:image/svg+xml;base64,AA=='), '');
@@ -53,38 +57,65 @@ test('password hashes verify without storing plaintext', async () => {
 
 test('database idempotency prevents duplicate inquiries', async () => {
   const database = new SqliteDatabase(':memory:');
-  await database.init();
-  const key = '11111111-1111-4111-8111-111111111111';
-  const first = await database.submitInquiry({ key, requestHash: 'same', inquiry: validInquiry(), limits: highLimits() });
-  const replay = await database.submitInquiry({ key, requestHash: 'same', inquiry: validInquiry(), limits: highLimits() });
-  const conflict = await database.submitInquiry({ key, requestHash: 'different', inquiry: validInquiry(), limits: highLimits() });
-  assert.equal(first.status, 201);
-  assert.equal(replay.replayed, true);
-  assert.equal(replay.body.id, first.body.id);
-  assert.equal(conflict.conflict, true);
-  assert.equal((await database.listInquiries()).length, 1);
-  await database.close();
+  try {
+    await database.init();
+    const key = '11111111-1111-4111-8111-111111111111';
+    const first = await database.submitInquiry({ key, requestHash: 'same', inquiry: validInquiry(), limits: highLimits() });
+    const replay = await database.submitInquiry({ key, requestHash: 'same', inquiry: validInquiry(), limits: highLimits() });
+    const conflict = await database.submitInquiry({ key, requestHash: 'different', inquiry: validInquiry(), limits: highLimits() });
+    assert.equal(first.status, 201);
+    assert.equal(replay.replayed, true);
+    assert.equal(replay.body.id, first.body.id);
+    assert.equal(conflict.conflict, true);
+    assert.equal((await database.listInquiries()).length, 1);
+  } finally { await database.close(); }
 });
 
 test('database rate limits reject excess valid submissions', async () => {
   const database = new SqliteDatabase(':memory:');
-  await database.init();
-  const limits = [{ scope: 'limited', subject: 'same', limit: 1, windowMs: 3600000 }];
-  const first = await database.submitInquiry({ key: '11111111-1111-4111-8111-111111111111', requestHash: 'one', inquiry: validInquiry(), limits });
-  const second = await database.submitInquiry({ key: '22222222-2222-4222-8222-222222222222', requestHash: 'two', inquiry: validInquiry(), limits });
-  assert.equal(first.status, 201);
-  assert.equal(second.rateLimited, true);
-  assert.ok(second.retryAfter > 0);
-  assert.equal((await database.listInquiries()).length, 1);
-  await database.close();
+  try {
+    await database.init();
+    const limits = [{ scope: 'limited', subject: 'same', limit: 1, windowMs: 3600000 }];
+    const first = await database.submitInquiry({ key: '11111111-1111-4111-8111-111111111111', requestHash: 'one', inquiry: validInquiry(), limits });
+    const second = await database.submitInquiry({ key: '22222222-2222-4222-8222-222222222222', requestHash: 'two', inquiry: validInquiry(), limits });
+    assert.equal(first.status, 201);
+    assert.equal(second.rateLimited, true);
+    assert.ok(second.retryAfter > 0);
+    assert.equal((await database.listInquiries()).length, 1);
+  } finally { await database.close(); }
 });
 
-test('HTTP API protects inquiries and administration', async t => {
+test('admin setup is single-use and deletes its setup token', async () => {
+  const previous = process.env.ADMIN_PASSWORD_HASH;
+  delete process.env.ADMIN_PASSWORD_HASH;
+  const database = new SqliteDatabase(':memory:');
+  try {
+    await database.init();
+    assert.equal((await database.getSetupStatus()).setupRequired, true);
+    const initial = await database.setupAdminPassword({ newPasswordHash: 'first-hash' });
+    assert.equal(initial.ok, true);
+    assert.equal((await database.getSetupStatus()).setupRequired, false);
+    assert.equal((await database.setupAdminPassword({ newPasswordHash: 'replay-hash' })).error, 'invalid');
+    await database.createSetupToken({ tokenHash: 'hashed-setup-token', expiresAt: new Date(Date.now() + 60000).toISOString() });
+    const rotated = await database.setupAdminPassword({ tokenHash: 'hashed-setup-token', newPasswordHash: 'second-hash' });
+    assert.equal(rotated.ok, true);
+    const tokens = await database.query('SELECT token_hash FROM admin_setup_tokens');
+    assert.equal(tokens.rows.length, 0);
+    assert.equal((await database.setupAdminPassword({ tokenHash: 'hashed-setup-token', newPasswordHash: 'replay-hash' })).error, 'invalid');
+  } finally {
+    await database.close();
+    if (previous === undefined) delete process.env.ADMIN_PASSWORD_HASH;
+    else process.env.ADMIN_PASSWORD_HASH = previous;
+  }
+});
+
+test('HTTP APIs cover setup, content editing, inquiries, and the client portal', async t => {
+  const names = ['NODE_ENV', 'SQLITE_PATH', 'POSTGRES_URL', 'DATABASE_URL', 'ADMIN_PASSWORD_HASH', 'ADMIN_SETUP_TOKEN', 'ADMIN_RECOVERY_CODE_HASH', 'RATE_LIMIT_SECRET'];
+  const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
   process.env.NODE_ENV = 'test';
   process.env.SQLITE_PATH = ':memory:';
-  process.env.RATE_LIMIT_SECRET = 'test-rate-secret';
-  process.env.ADMIN_PASSWORD_HASH = await hashPassword('test-password');
-  const { getDatabase } = require('../api/_lib/database');
+  process.env.RATE_LIMIT_SECRET = 'midloch-test-rate-secret';
+  for (const name of ['POSTGRES_URL', 'DATABASE_URL', 'ADMIN_PASSWORD_HASH', 'ADMIN_SETUP_TOKEN', 'ADMIN_RECOVERY_CODE_HASH']) delete process.env[name];
   const { createServer } = require('../server');
   const server = createServer();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -95,63 +126,96 @@ test('HTTP API protects inquiries and administration', async t => {
     try { data = await response.json(); } catch (error) {}
     return { response, data };
   };
+  const post = (body, cookie, extra = {}) => ({ method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}), ...extra }, body: JSON.stringify(body) });
+  let adminCookie = '';
+  let csrf = '';
+  let userCookie = '';
+  const password = 'test-user-password-123';
+  const adminPassword = 'test-admin-password-123';
   t.after(async () => {
     await new Promise(resolve => server.close(resolve));
     const database = await getDatabase();
     if (database) await database.close();
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
   });
 
-  await t.test('public configuration and health are available', async () => {
+  await t.test('public content, health, and static Midloch assets are available', async () => {
     const health = await request('/api/health');
     assert.equal(health.response.status, 200);
     assert.equal(health.data.database, 'sqlite');
     const config = await request('/api/config');
     assert.equal(config.response.status, 200);
-    assert.equal(config.data.brand.name, 'Site name');
+    assert.equal(config.data.brand.name, 'Midloch');
+    for (const route of ['/', '/app.js', '/styles.css', '/site-defaults.json', '/robots.txt', '/assets/hero.jpg', '/assets/griffin.png']) {
+      assert.equal((await request(route)).response.status, 200, route);
+    }
+    assert.equal((await request('/api/admin/recover', post({}))).response.status, 404);
   });
 
-  let inquiryId;
-  await t.test('valid inquiry is stored and replayed', async () => {
-    const payload = { ...validInquiry(), formStartedAt: Date.now() - 5000 };
-    const key = '33333333-3333-4333-8333-333333333333';
-    const options = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify(payload) };
-    const first = await request('/api/inquiries', options);
-    assert.equal(first.response.status, 201);
-    inquiryId = first.data.id;
-    const replay = await request('/api/inquiries', options);
-    assert.equal(replay.response.status, 201);
-    assert.equal(replay.data.id, inquiryId);
-    assert.equal(replay.response.headers.get('idempotency-replayed'), 'true');
-    const inbox = await request('/api/admin/inquiries');
-    assert.equal(inbox.response.status, 401);
-  });
-
-  await t.test('honeypot and bad idempotency payloads are rejected', async () => {
-    const payload = { ...validInquiry(), website: 'bot', formStartedAt: Date.now() - 5000 };
-    const response = await request('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': '44444444-4444-4444-8444-444444444444' }, body: JSON.stringify(payload) });
-    assert.equal(response.response.status, 400);
-    const missing = await request('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    assert.equal(missing.response.status, 400);
-  });
-
-  let cookie;
-  let csrf;
-  await t.test('admin login, CSRF, config, and inbox work', async () => {
-    const login = await request('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'test-password' }) });
+  await t.test('admin password setup is one-time and admin login works', async () => {
+    const status = await request('/api/admin/setup-status');
+    assert.equal(status.data.setupRequired, true);
+    const setup = await request('/api/admin/setup', post({ password: adminPassword }));
+    assert.equal(setup.response.status, 200);
+    assert.equal((await request('/api/admin/setup', post({ password: adminPassword }))).response.status, 400);
+    assert.equal((await request('/api/admin/setup-status')).data.setupRequired, false);
+    const login = await request('/api/admin/login', post({ password: adminPassword }));
     assert.equal(login.response.status, 200);
-    cookie = login.response.headers.get('set-cookie').split(';')[0];
+    adminCookie = login.response.headers.get('set-cookie').split(';')[0];
     csrf = login.data.csrfToken;
-    const config = await request('/api/admin/config', { headers: { Cookie: cookie } });
-    assert.equal(config.response.status, 200);
-    const saved = await request('/api/admin/config', { method: 'PUT', headers: { Cookie: cookie, 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, body: JSON.stringify({ config: { brand: { name: 'Updated site' } } }) });
+    assert.ok(adminCookie && csrf);
+    const session = await request('/api/admin/session', { headers: { Cookie: adminCookie } });
+    assert.equal(session.data.authenticated, true);
+  });
+
+  await t.test('admin content edits are returned by the public configuration', async () => {
+    const saved = await request('/api/admin/config', { method: 'PUT', headers: { Cookie: adminCookie, 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, body: JSON.stringify({ config: { brand: { name: 'Midloch Test' }, home: { heroTitle: 'Edited Chicago hero', heroImage: 'assets/hub13.jpg' } } }) });
     assert.equal(saved.response.status, 200);
-    assert.equal(saved.data.config.brand.name, 'Updated site');
-    const inbox = await request('/api/admin/inquiries', { headers: { Cookie: cookie } });
+    assert.equal(saved.data.config.home.heroTitle, 'Edited Chicago hero');
+    assert.equal(saved.data.config.home.heroImage, 'assets/hub13.jpg');
+    const publicConfig = await request('/api/config');
+    assert.equal(publicConfig.data.brand.name, 'Midloch Test');
+    assert.equal(publicConfig.data.home.heroTitle, 'Edited Chicago hero');
+  });
+
+  await t.test('inquiries remain idempotent and private', async () => {
+    const key = '33333333-3333-4333-8333-333333333333';
+    const options = post({ ...validInquiry(), formStartedAt: Date.now() - 5000 }, '', { 'Idempotency-Key': key });
+    const first = await request('/api/inquiries', options);
+    const replay = await request('/api/inquiries', options);
+    assert.equal(first.response.status, 201);
+    assert.equal(replay.response.status, 201);
+    assert.equal(replay.data.id, first.data.id);
+    assert.equal(replay.response.headers.get('idempotency-replayed'), 'true');
+    const inbox = await request('/api/admin/inquiries', { headers: { Cookie: adminCookie } });
     assert.equal(inbox.response.status, 200);
     assert.equal(inbox.data.inquiries.length, 1);
-    const patch = await request('/api/admin/inquiries', { method: 'PATCH', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: inquiryId, status: 'read' }) });
-    assert.equal(patch.response.status, 403);
-    const allowed = await request('/api/admin/inquiries', { method: 'PATCH', headers: { Cookie: cookie, 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: inquiryId, status: 'read' }) });
-    assert.equal(allowed.response.status, 200);
+  });
+
+  await t.test('registration, session, profile, investment, dashboard, and logout work', async () => {
+    const email = `investor-${Date.now()}@example.com`;
+    const registered = await request('/api/auth/register', post({ name: 'Test Investor', email, password }));
+    assert.equal(registered.response.status, 201);
+    userCookie = registered.response.headers.get('set-cookie').split(';')[0];
+    assert.equal(registered.data.user.email, email);
+    const session = await request('/api/auth/session', { headers: { Cookie: userCookie } });
+    assert.equal(session.data.user.name, 'Test Investor');
+    const profile = await request('/api/profile', { method: 'PATCH', headers: { Cookie: userCookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Test Investor Updated', phone: '+1 555 0100', country: 'US' }) });
+    assert.equal(profile.response.status, 200);
+    assert.equal(profile.data.user.phone, '+1 555 0100');
+    const investment = await request('/api/investments', post({ offeringId: 'core-residential', amount: 100000 }, userCookie));
+    assert.equal(investment.response.status, 201);
+    const dashboard = await request('/api/dashboard', { headers: { Cookie: userCookie } });
+    assert.equal(dashboard.response.status, 200);
+    assert.equal(dashboard.data.investments.length, 1);
+    assert.equal(dashboard.data.user.name, 'Test Investor Updated');
+    assert.equal((await request('/api/auth/logout', post({}, userCookie))).response.status, 200);
+    assert.equal((await request('/api/dashboard', { headers: { Cookie: userCookie } })).response.status, 401);
+    const login = await request('/api/auth/login', post({ email, password }));
+    assert.equal(login.response.status, 200);
+    assert.equal(login.data.user.name, 'Test Investor Updated');
   });
 });

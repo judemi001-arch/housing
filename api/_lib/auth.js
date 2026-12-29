@@ -12,22 +12,45 @@ function cookies(req) {
   return result;
 }
 
+function secureCookie(req) {
+  return process.env.NODE_ENV === 'production' && req.headers['x-forwarded-proto'] !== 'http';
+}
+
 function sessionCookie(req, token, maxAge) {
-  const secure = process.env.NODE_ENV === 'production' && req.headers['x-forwarded-proto'] !== 'http';
+  const secure = secureCookie(req);
   return `housing_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
+}
+
+function userSessionCookie(req, token, maxAge) {
+  const secure = secureCookie(req);
+  return `midloch_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
 }
 
 function clearedCookie() {
   return 'housing_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0';
 }
 
+function clearedUserCookie() {
+  return 'midloch_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0';
+}
+
 async function adminSession(req) {
   const database = await getDatabase();
   if (!database) return { database: null, session: null, tokenHash: null };
   const token = cookies(req).housing_admin;
-  if (!token) return { database, session: null, tokenHash: null };
+  if (!token || token.length > 512) return { database, session: null, tokenHash: null };
   const tokenHash = hashToken(token);
   const session = await database.getSession(tokenHash);
+  return { database, session, tokenHash };
+}
+
+async function userSession(req) {
+  const database = await getDatabase();
+  if (!database) return { database: null, session: null, tokenHash: null };
+  const token = cookies(req).midloch_session;
+  if (!token || token.length > 512) return { database, session: null, tokenHash: null };
+  const tokenHash = hashToken(token);
+  const session = await database.getUserSession(tokenHash);
   return { database, session, tokenHash };
 }
 
@@ -36,6 +59,20 @@ async function requireAdmin(req, res) {
     const context = await adminSession(req);
     if (!context.session) {
       sendJson(res, 401, { error: 'Authentication required.', code: 'authentication_required' });
+      return null;
+    }
+    return context;
+  } catch (error) {
+    sendJson(res, 503, { error: 'Site storage is temporarily unavailable.', code: 'storage_unavailable' });
+    return null;
+  }
+}
+
+async function requireUser(req, res) {
+  try {
+    const context = await userSession(req);
+    if (!context.session) {
+      sendJson(res, 401, { error: 'Sign in to continue.', code: 'authentication_required' });
       return null;
     }
     return context;
@@ -58,4 +95,19 @@ function requireCsrf(req, res, context) {
   return true;
 }
 
-module.exports = { cookies, sessionCookie, clearedCookie, adminSession, requireAdmin, requireCsrf };
+function publicUser(user) {
+  if (!user) return null;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone || '',
+    country: user.country || '',
+    createdAt: user.created_at || user.createdAt || null
+  };
+}
+
+module.exports = {
+  cookies, sessionCookie, userSessionCookie, clearedCookie, clearedUserCookie,
+  adminSession, userSession, requireAdmin, requireUser, requireCsrf, publicUser
+};
