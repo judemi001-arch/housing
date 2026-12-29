@@ -37,6 +37,25 @@ test('concurrent use of the initial recovery code cannot reset twice', async () 
   await database.close();
 });
 
+test('a rotated recovery code works once and invalidates the old code', async () => {
+  const oldCode = 'OLD1-OLD2-OLD3-OLD4-OLD5';
+  const newCode = 'NEW1-NEW2-NEW3-NEW4-NEW5';
+  const oldHash = hashToken(oldCode);
+  const newHash = hashToken(newCode);
+  const database = new SqliteDatabase(':memory:');
+  await database.init();
+  const initial = await database.resetPasswordWithCode({ codeHash: oldHash, newPasswordHash: 'initial-new-hash', expectedEnvHash: oldHash });
+  assert.equal(initial.ok, true);
+  const oldAfterRotation = await database.resetPasswordWithCode({ codeHash: oldHash, newPasswordHash: 'old-code-hash', expectedEnvHash: newHash });
+  assert.equal(oldAfterRotation.error, 'invalid');
+  const rotated = await database.resetPasswordWithCode({ codeHash: newHash, newPasswordHash: 'rotated-new-hash', expectedEnvHash: newHash });
+  assert.equal(rotated.ok, true);
+  assert.equal((await database.getAccount()).password_hash, 'rotated-new-hash');
+  const replay = await database.resetPasswordWithCode({ codeHash: newHash, newPasswordHash: 'replay-hash', expectedEnvHash: newHash });
+  assert.equal(replay.error, 'used');
+  await database.close();
+});
+
 test('recovery values accept base64url tokens without accepting malformed values', () => {
   assert.equal(validSecret('-abcdefghijklmnop'), true);
   assert.equal(validSecret('_abcdefghijklmnop'), true);
