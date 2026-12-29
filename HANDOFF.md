@@ -50,7 +50,8 @@ Storage keys are `midloch_config_override` for configuration and `midloch_leads`
 - Current Arena branch: `arena/649bc793-housing` (branched from `5d3d4b2229ffd6706c987b0ba8822e1fd2c11cd0`).
 - The local preview server is bound to `0.0.0.0` on port `8000` and serves the current app and `assets/` directory.
 - Earlier static and configurable PRs #1–#3 were merged into `main`; PR #3 merged at `67c710fa0828e10259d80186e461f99b138a04b8`.
-- This revision is being published through the current Arena branch/PR workflow. Check the branch, PR, and Vercel deployment status after pushing; do not assume a local preview is production.
+- PR #4 (`Add global settings and full client dashboard`) was merged into `main` at `6f70a4503ff87bb991e3793a68c3a98bf6f8ec41`.
+- Vercel production deployment `dpl_2VCSbPJswY7juuEdvBVUgiZboWPy` is READY/PROMOTED for that merge commit. Public alias: `https://housing-judemi001-arch.vercel.app`; deployment URL: `https://housing-bccv4k0bz-judemi001-arch.vercel.app`.
 - Vercel project `housing` already exists. Deployment Protection may require a Vercel login.
 
 ## Verification completed
