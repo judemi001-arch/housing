@@ -35,6 +35,22 @@ test('Vercel dispatcher preserves every nested API route with one function', () 
   assert.ok(vercel.rewrites.some(rule => rule.source === '/api/(.*)' && rule.destination === '/api/index?path=$1'));
 });
 
+test('Vercel cache rules protect private APIs without disabling public media caching', () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+  const rules = vercel.headers;
+  const publicRule = rules.find(rule => rule.source === '/api/(.*)');
+  assert.ok(publicRule);
+  assert.ok(!publicRule.headers.some(header => header.key.toLowerCase() === 'cache-control'));
+  for (const source of ['/api/admin/(.*)', '/api/auth/(.*)', '/api/profile', '/api/dashboard', '/api/investments', '/api/inquiries']) {
+    const rule = rules.find(candidate => candidate.source === source);
+    assert.ok(rule, `missing private cache rule for ${source}`);
+    assert.ok(rule.headers.some(header => header.key.toLowerCase() === 'cache-control' && header.value === 'no-store'), source);
+  }
+  for (const source of ['/api/config', '/api/media', '/api/legacy-image']) {
+    assert.ok(!rules.some(rule => rule.source === source), `public route must not have a broad no-store rule: ${source}`);
+  }
+});
+
 test('configuration preserves nested content and rejects unsafe values', () => {
   const config = sanitizeConfig({
     brand: { name: 'Example', logo: 'javascript:alert(1)' },
