@@ -1,5 +1,5 @@
-const { sendJson, requireMethod, handleError } = require('../_lib/http');
-const { requireAdmin, requireCsrf, clearedCookie } = require('../_lib/auth');
+const { sendJson, requireMethod, handleError } = require('../../api/_lib/http');
+const { requireAdmin, requireCsrf, clearedCookie } = require('../../api/_lib/auth');
 
 module.exports = async (req, res) => {
   if (!requireMethod(req, res, 'POST')) return;

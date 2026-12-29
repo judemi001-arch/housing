@@ -1,6 +1,6 @@
-const { sendJson, readJson, requireMethod, originAllowed, handleError, HttpError } = require('../_lib/http');
-const { getDatabase } = require('../_lib/database');
-const { hashPassword, hashToken } = require('../_lib/security');
+const { sendJson, readJson, requireMethod, originAllowed, handleError, HttpError } = require('../../api/_lib/http');
+const { getDatabase } = require('../../api/_lib/database');
+const { hashPassword, hashToken } = require('../../api/_lib/security');
 
 module.exports = async (req, res) => {
   if (!requireMethod(req, res, 'POST')) return;

@@ -1,5 +1,5 @@
-const { sendJson, readJson, requireMethod, originAllowed, handleError, HttpError } = require('./_lib/http');
-const { requireUser, publicUser } = require('./_lib/auth');
+const { sendJson, readJson, requireMethod, originAllowed, handleError, HttpError } = require('../api/_lib/http');
+const { requireUser, publicUser } = require('../api/_lib/auth');
 
 module.exports = async (req, res) => {
   if (!['PATCH', 'PUT'].includes(req.method)) {

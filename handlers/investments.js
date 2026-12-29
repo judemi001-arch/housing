@@ -1,7 +1,7 @@
 const { randomUUID } = require('node:crypto');
-const { sendJson, readJson, requireMethod, originAllowed, handleError, HttpError } = require('./_lib/http');
-const { requireUser } = require('./_lib/auth');
-const { loadPublicConfig } = require('./_lib/config');
+const { sendJson, readJson, requireMethod, originAllowed, handleError, HttpError } = require('../api/_lib/http');
+const { requireUser } = require('../api/_lib/auth');
+const { loadPublicConfig } = require('../api/_lib/config');
 
 module.exports = async (req, res) => {
   if (!requireMethod(req, res, 'POST')) return;

@@ -12,7 +12,8 @@
 - `index.html`, `styles.css`, and `app.js` are a dependency-free browser application. Hash routes keep navigation working on static hosting.
 - `site-defaults.json` is the Midloch content source. The browser loads `/api/config` first and falls back to this file when the API is unavailable.
 - `assets/` contains the local Midloch hero, property, brand, and icon assets.
-- `api/` contains Vercel-compatible Node request handlers. `server.js` exposes the same handlers locally and serves public static files and assets.
+- `api/index.js` is the single Vercel serverless function. It dispatches to the route modules in `handlers/`; `vercel.json` rewrites `/api/(.*)` to that function with the original path. This keeps the deployment within the Hobby plan's 12-function limit.
+- `api/_lib/` contains shared database, authentication, configuration, security, and HTTP helpers. `server.js` uses the same dispatcher locally and serves public static files and assets.
 - `api/_lib/database.js` supports PostgreSQL in production and SQLite for local development and tests. Both adapters use parameterized queries and transactional workflows where required.
 - `pg` is the only runtime npm dependency. There is no front-end build step.
 

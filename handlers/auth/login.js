@@ -1,8 +1,8 @@
-const { sendJson, readJson, requireMethod, clientIp, originAllowed, handleError, HttpError } = require('../_lib/http');
-const { getDatabase } = require('../_lib/database');
-const { verifyPassword, randomToken, hashToken, rateSubject } = require('../_lib/security');
-const { consumeRateLimit } = require('../_lib/rate-limit');
-const { userSessionCookie, publicUser } = require('../_lib/auth');
+const { sendJson, readJson, requireMethod, clientIp, originAllowed, handleError, HttpError } = require('../../api/_lib/http');
+const { getDatabase } = require('../../api/_lib/database');
+const { verifyPassword, randomToken, hashToken, rateSubject } = require('../../api/_lib/security');
+const { consumeRateLimit } = require('../../api/_lib/rate-limit');
+const { userSessionCookie, publicUser } = require('../../api/_lib/auth');
 
 module.exports = async (req, res) => {
   if (!requireMethod(req, res, 'POST')) return;

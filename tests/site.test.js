@@ -26,6 +26,15 @@ test('Midloch defaults contain the rebuilt content and local assets', () => {
   assert.ok(!html.includes('preloader'));
 });
 
+test('Vercel dispatcher preserves every nested API route with one function', () => {
+  const { requestPath } = require('../api/index');
+  const vercel = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+  assert.equal(requestPath({ url: '/api/admin/login' }), '/api/admin/login');
+  assert.equal(requestPath({ url: '/api/index?path=admin/login' }), '/api/admin/login');
+  assert.equal(requestPath({ url: '/api/index', query: { path: ['auth', 'login'] } }), '/api/auth/login');
+  assert.ok(vercel.rewrites.some(rule => rule.source === '/api/(.*)' && rule.destination === '/api/index?path=$1'));
+});
+
 test('configuration preserves nested content and rejects unsafe values', () => {
   const config = sanitizeConfig({
     brand: { name: 'Example', logo: 'javascript:alert(1)' },

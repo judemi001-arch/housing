@@ -3,25 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = __dirname;
-const routes = {
-  '/api/config': require('./api/config'),
-  '/api/health': require('./api/health'),
-  '/api/inquiries': require('./api/inquiries'),
-  '/api/investments': require('./api/investments'),
-  '/api/profile': require('./api/profile'),
-  '/api/dashboard': require('./api/dashboard'),
-  '/api/auth/register': require('./api/auth/register'),
-  '/api/auth/login': require('./api/auth/login'),
-  '/api/auth/logout': require('./api/auth/logout'),
-  '/api/auth/session': require('./api/auth/session'),
-  '/api/admin/login': require('./api/admin/login'),
-  '/api/admin/setup': require('./api/admin/setup'),
-  '/api/admin/setup-status': require('./api/admin/setup-status'),
-  '/api/admin/logout': require('./api/admin/logout'),
-  '/api/admin/session': require('./api/admin/session'),
-  '/api/admin/config': require('./api/admin/config'),
-  '/api/admin/inquiries': require('./api/admin/inquiries')
-};
+const apiHandler = require('./api/index');
 const publicFiles = new Map([
   ['/', 'index.html'], ['/index.html', 'index.html'], ['/app.js', 'app.js'],
   ['/styles.css', 'styles.css'], ['/site-defaults.json', 'site-defaults.json'],
@@ -62,9 +44,7 @@ function createServer() {
     try { pathname = new URL(String(req.url || '/').replace(/^\/+/, '/'), 'http://local').pathname; }
     catch (error) { pathname = '/'; }
     if (pathname.startsWith('/api/')) {
-      const handler = routes[pathname];
-      if (!handler) return notFound(res);
-      try { await handler(req, res); } catch (error) {
+      try { await apiHandler(req, res); } catch (error) {
         if (!res.headersSent) {
           console.error('Unhandled API error:', error.message);
           res.statusCode = 500; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ error: 'The service is temporarily unavailable.' }));

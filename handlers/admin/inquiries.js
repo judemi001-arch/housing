@@ -1,5 +1,5 @@
-const { sendJson, readJson, requireMethod, handleError, HttpError } = require('../_lib/http');
-const { requireAdmin, requireCsrf } = require('../_lib/auth');
+const { sendJson, readJson, requireMethod, handleError, HttpError } = require('../../api/_lib/http');
+const { requireAdmin, requireCsrf } = require('../../api/_lib/auth');
 
 module.exports = async (req, res) => {
   if (!['GET', 'PATCH', 'DELETE'].includes(req.method)) {
