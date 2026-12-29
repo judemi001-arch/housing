@@ -352,13 +352,13 @@
       .admin-nav { position: static; flex-direction: row; flex-wrap: wrap; }
       .admin-nav button { width: auto; flex: 1 0 130px; }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 1100px) {
       .menu-toggle { display: block; }
       .primary-nav { position: absolute; top: 88px; right: 0; left: 0; display: none; align-items: stretch; flex-direction: column; gap: 0; padding: 12px 24px 20px; background: var(--navy); box-shadow: 0 16px 25px rgba(0,0,0,.18); }
       .primary-nav.is-open { display: flex; }
       .primary-nav a { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
       .nav-client-portal { display: block; }
-      .header-actions { margin-left: auto; }
+      .header-actions { display: none; }
     }
     @media (max-width: 640px) {
       .brand .brand-mark { width: 42px; }
@@ -376,6 +376,107 @@
       .toast { right: 12px; bottom: 12px; left: 12px; max-width: none; }
     }
 
+
+    /* Full client-side offerings, dashboard, and resources */
+    .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .plan-card { display: flex; min-width: 0; flex-direction: column; padding: 28px; border: 1px solid var(--line); border-top: 3px solid var(--gold); background: var(--paper); box-shadow: 0 8px 24px rgba(8,28,51,.05); }
+    .plan-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+    .plan-card h2 { margin-bottom: 14px; color: var(--navy); font-size: 27px; letter-spacing: -.025em; }
+    .plan-card > p { flex: 1; margin-bottom: 24px; }
+    .plan-irr { flex: 0 0 auto; color: var(--gold); font-size: 25px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+    .plan-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: auto 0 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .plan-meta span { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    .plan-meta strong { display: block; margin-top: 5px; color: var(--navy); font-size: 15px; letter-spacing: 0; text-transform: none; }
+    .grid-disclaimer, .publishing-caveat, .calc-note { margin: 28px 0 0; color: var(--muted); font-size: 12px !important; line-height: 1.7 !important; }
+    .dashboard-page { background: var(--mist); }
+    .dashboard-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
+    .dashboard-stat { padding: 24px; border: 1px solid var(--line); background: var(--paper); }
+    .dashboard-stat span { display: block; margin-bottom: 12px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .dashboard-stat strong { color: var(--navy); font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+    .dashboard-counts { display: flex; flex-wrap: wrap; gap: 12px; margin: -8px 0 28px; }
+    .dashboard-counts span { padding: 10px 14px; border: 1px solid var(--line); color: var(--muted); background: var(--paper); font-size: 12px; }
+    .dashboard-counts strong { margin-left: 8px; color: var(--navy); }
+    .calculator-heading { margin: 34px 0 20px; }
+    .calculator-heading .eyebrow { margin-bottom: 8px; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .calculator-heading h2 { margin-bottom: 10px; }
+    .calculator-heading p:last-child { max-width: 760px; margin-bottom: 0; }
+    .dashboard-overview { display: grid; grid-template-columns: .8fr 1.2fr; gap: 22px; margin-bottom: 28px; }
+    .dashboard-panel, .chart-card { min-width: 0; padding: 26px; border: 1px solid var(--line); background: var(--paper); }
+    .dashboard-panel h3, .chart-card h3 { margin-bottom: 8px; color: var(--navy); font-size: 21px; }
+    .dashboard-panel p, .chart-card p { margin-bottom: 20px; font-size: 13px !important; }
+    .type-bar { display: grid; grid-template-columns: 110px 1fr 24px; align-items: center; gap: 12px; margin: 17px 0; color: var(--muted); font-size: 12px; }
+    .type-bar > div { height: 8px; overflow: hidden; background: var(--mist-deep); }
+    .type-bar i { display: block; height: 100%; background: var(--gold); }
+    .type-bar strong { color: var(--navy); text-align: right; }
+    .calculator-shell { padding: 32px; border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow); }
+    .calculator-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: stretch; }
+    .calculator-controls { min-width: 0; }
+    .form-field select { width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--paper); font: inherit; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--gold); outline: 2px solid var(--gold-light); }
+    .form-field input[type="range"] { padding: 0; accent-color: var(--gold); }
+    .form-field output { color: var(--navy); font-size: 14px; font-weight: 700; }
+    .plan-window-output { margin: -4px 0 18px; color: var(--muted); font-size: 12px; }
+    .calc-result { display: flex; min-height: 280px; flex-direction: column; justify-content: center; padding: 28px; color: var(--white); background: var(--navy); }
+    .calc-result-label { color: var(--gold-light); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .calc-result-value { margin: 14px 0 12px; color: var(--white); font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.1; }
+    .calc-result-meta { margin-bottom: 22px; color: rgba(255,255,255,.68) !important; font-size: 13px !important; }
+    .calc-profit-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.72); font-size: 13px; }
+    .calc-profit-row strong { color: var(--gold-light); }
+    .calc-plan-end { margin-top: 14px; color: rgba(255,255,255,.55); font-size: 12px; }
+    .calc-stamp { margin-top: 24px; padding: 12px 14px; color: var(--navy); background: var(--mist-deep); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 28px; }
+    .chart-card { overflow: hidden; }
+    .chart-card svg { display: block; width: 100%; height: auto; }
+    .table-wrap { max-width: 100%; overflow-x: auto; }
+    .table-wrap table { width: 100%; border-collapse: collapse; color: var(--muted); font-size: 13px; }
+    .table-wrap th, .table-wrap td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    .table-wrap th:first-child, .table-wrap td:first-child { text-align: left; }
+    .table-wrap th { color: var(--navy); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+    .investor-intro { max-width: 850px; margin-bottom: 34px; }
+    .testimonial-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .testimonial-card { padding: 26px; border: 1px solid var(--line); background: var(--paper); }
+    .testimonial-card h3 { margin: 18px 0 4px; color: var(--navy); font-size: 20px; }
+    .testimonial-role { margin-bottom: 20px; color: var(--gold) !important; font-size: 12px !important; }
+    .testimonial-card blockquote { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+    .investor-photo, .team-photo { width: 68px; height: 68px; border: 2px solid var(--gold); border-radius: 50%; object-fit: cover; }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-item:first-child { border-top: 1px solid var(--line); }
+    .faq-question { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 0; border: 0; color: var(--navy); background: transparent; font: inherit; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; }
+    .faq-question span { color: var(--gold); font-size: 25px; font-weight: 400; line-height: 1; }
+    .faq-question[aria-expanded="true"] span { transform: rotate(45deg); }
+    .faq-answer { padding: 0 36px 22px 0; }
+    .faq-answer p { margin-bottom: 0; }
+    .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 30px; }
+    .team-card { padding: 26px; border: 1px solid var(--line); background: var(--paper); }
+    .team-card h3 { margin: 18px 0 5px; color: var(--navy); font-size: 21px; }
+    .team-card p:last-child { margin-bottom: 0; font-size: 14px; }
+    .partners-section { background: var(--mist); }
+    .partner-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+    .partner-card { display: grid; min-height: 110px; place-items: center; padding: 18px; border: 1px solid var(--line); background: var(--paper); text-align: center; }
+    .partner-card strong { color: var(--navy); }
+    .partner-logo { max-width: 150px; max-height: 70px; object-fit: contain; }
+    .admin-panel .admin-panel { margin: 18px 0 0; background: var(--mist); }
+    .admin-field input[type="datetime-local"] { min-width: 0; }
+    .brand-text { max-width: 360px; overflow-wrap: anywhere; }
+    @media (max-width: 900px) {
+      .plan-grid, .testimonial-grid, .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-overview, .chart-grid { grid-template-columns: 1fr; }
+      .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .plan-grid, .dashboard-stats, .testimonial-grid, .team-grid { grid-template-columns: 1fr; }
+      .plan-card, .dashboard-panel, .chart-card, .calculator-shell, .testimonial-card, .team-card { padding: 22px; }
+      .calculator-grid { grid-template-columns: 1fr; gap: 22px; }
+      .calc-result { min-height: 240px; padding: 22px; }
+      .type-bar { grid-template-columns: 90px 1fr 20px; gap: 8px; }
+      .plan-card-top { flex-direction: column; }
+      .plan-irr { font-size: 23px; }
+      .faq-question { font-size: 16px; }
+      .brand-text { max-width: 190px; font-size: 16px; letter-spacing: .1em; }
+    }
+    @media (max-width: 800px) {
+      input:not([type="checkbox"]):not([type="color"]):not([type="range"]):not([type="file"]), select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body>
@@ -385,191 +486,503 @@
   <div id="toast" class="toast" role="status" hidden></div>
   <script>
 const DEFAULT_CONFIG = {
-  brand: {
-    name: "Midloch Investment Partners",
-    shortName: "MIDLOCH",
-    tagline: "Find New Value in Real Estate",
-    clientPortalLabel: "Client Portal",
-    clientPortalUrl: "https://investors.midloch.com/",
-    adminLabel: "Admin",
-    mark: "assets/griffin.png"
+  "brand": {
+    "name": "Midloch",
+    "tagline": "Find New Value in Real Estate",
+    "clientPortalLabel": "Client Portal",
+    "clientPortalUrl": "https://investors.midloch.com/",
+    "adminLabel": "Admin",
+    "mark": "assets/griffin.png",
+    "legalName": "Midloch, LLC"
   },
-  seo: {
-    title: "Chicago Real Estate Investments | Midloch",
-    description: "Midloch Investment Partners makes and manages value-driven private real estate investments in Chicago, the Midwest, and across the United States."
+  "seo": {
+    "title": "Chicago Real Estate Investments | {{brand.name}}",
+    "description": "{{brand.name}} Investment Partners makes and manages value-driven private real estate investments in Chicago, the Midwest, and across the United States."
   },
-  theme: {
-    navy: "#081c33",
-    navyDeep: "#05131f",
-    gold: "#c58a2c",
-    goldLight: "#e2b765",
-    blue: "#1678b8",
-    paper: "#ffffff",
-    mist: "#f3f6f9",
-    mistDeep: "#e9eff4",
-    ink: "#102a43",
-    muted: "#5c6b7a",
-    line: "#dce4eb",
-    white: "#ffffff"
+  "theme": {
+    "navy": "#081c33",
+    "navyDeep": "#05131f",
+    "gold": "#c58a2c",
+    "goldLight": "#e2b765",
+    "blue": "#1678b8",
+    "paper": "#ffffff",
+    "mist": "#f3f6f9",
+    "mistDeep": "#e9eff4",
+    "ink": "#102a43",
+    "muted": "#5c6b7a",
+    "line": "#dce4eb",
+    "white": "#ffffff"
   },
-  images: {
-    hero: "assets/hero.jpg",
-    building: "assets/building.png",
-    portfolio: "assets/portfolio.svg",
-    money: "assets/money.svg"
+  "images": {
+    "hero": "assets/hero.jpg",
+    "building": "assets/building.png",
+    "portfolio": "assets/portfolio.svg",
+    "money": "assets/money.svg"
   },
-  home: {
-    heroTitle: "Looking for Chicago Investment Real Estate?",
-    heroNote: "Midloch Investment Partners",
-    introTitle: "Midloch invests in properties in the Midwest and beyond.",
-    introParagraphs: [
-      "If you're looking for Chicago investment real estate, including investment properties for sale, we'd like to hear from you. Our firm, Midloch Investment Partners, makes and manages real estate investments in Chicago, the Midwest region, and across the U.S.",
-      "In fact, Midloch's headquarters is in Chicago, and our CEO resides here. We are one of the largest private equity real estate firms based in Chicago.",
+  "home": {
+    "heroTitle": "Looking for Chicago Investment Real Estate?",
+    "heroNote": "{{brand.name}} Investment Partners",
+    "introTitle": "{{brand.name}} invests in properties in the Midwest and beyond.",
+    "introParagraphs": [
+      "If you're looking for Chicago investment real estate, including investment properties for sale, we'd like to hear from you. Our firm, {{brand.name}} Investment Partners, makes and manages real estate investments in Chicago, the Midwest region, and across the U.S.",
+      "In fact, {{brand.name}}'s headquarters is in Chicago, and our CEO resides here. We are one of the largest private equity real estate firms based in Chicago.",
       "You can invest with us.",
       "We are trusted by over 1,000 investors who seek to diversify their portfolios with alternative investments in commercial and multifamily properties in Chicago, the Midwest, and beyond. Our firm takes a value-add approach to real estate investing, often finding new value in real estate that others miss."
     ],
-    trackTitle: "Our Track Record",
-    asOf: "As of 12/31/2025",
-    statsNote: "As of 12/31/2025 · Weighted average based on total Midloch equity investment amount",
-    stats: [
-      { label: "Transaction Volume", value: "$1 Billion", description: "Historical transaction volume", footnote: "* Transaction volume is based on the whole asset value at the time of investment or acquisition. Does not include any gain on sale.", icon: "building" },
-      { label: "Weighted Average Realized Project IRR", value: "41%", description: "Weighted average based on total Midloch equity investment amount", footnote: "", icon: "" },
-      { label: "Weighted Average Realized Project Equity Multiple", value: "1.88x", description: "Weighted average based on total Midloch equity investment amount", footnote: "", icon: "" }
+    "trackTitle": "Our Track Record",
+    "asOf": "As of 12/31/2025",
+    "statsNote": "As of 12/31/2025 · Weighted average based on total {{brand.name}} equity investment amount",
+    "stats": [
+      {
+        "label": "Transaction Volume",
+        "value": "$1 Billion",
+        "description": "Historical transaction volume",
+        "footnote": "* Transaction volume is based on the whole asset value at the time of investment or acquisition. Does not include any gain on sale.",
+        "icon": "building"
+      },
+      {
+        "label": "Weighted Average Realized Project IRR",
+        "value": "41%",
+        "description": "Weighted average based on total {{brand.name}} equity investment amount",
+        "footnote": "",
+        "icon": ""
+      },
+      {
+        "label": "Weighted Average Realized Project Equity Multiple",
+        "value": "1.88x",
+        "description": "Weighted average based on total {{brand.name}} equity investment amount",
+        "footnote": "",
+        "icon": ""
+      }
     ],
-    values: [
-      { title: "Boutique Investments", bullets: ["Target property values of $5M to $50M", "Limited competition in small to middle market segment"], icon: "building" },
-      { title: "Diverse Approach", bullets: ["Investing across property types", "Partnering with local experts nationwide"], icon: "portfolio" },
-      { title: "Proven Process", bullets: ["Multiple avenues to create value", "Transparent communications to investors"], icon: "money" }
+    "values": [
+      {
+        "title": "Boutique Investments",
+        "bullets": [
+          "Target property values of $5M to $50M",
+          "Limited competition in small to middle market segment"
+        ],
+        "icon": "building"
+      },
+      {
+        "title": "Diverse Approach",
+        "bullets": [
+          "Investing across property types",
+          "Partnering with local experts nationwide"
+        ],
+        "icon": "portfolio"
+      },
+      {
+        "title": "Proven Process",
+        "bullets": [
+          "Multiple avenues to create value",
+          "Transparent communications to investors"
+        ],
+        "icon": "money"
+      }
     ],
-    propertiesTitle: "Selected Investment Properties",
-    propertyTypeLabel: "Property Type",
-    emptyProperties: "No properties have been published yet.",
-    approachTitle: "Learn more about our unique approach.",
-    approachText: "Contact us to learn more about Midloch’s approach to Chicago investment real estate and opportunities to invest in the Midwest and other U.S. markets. A representative will get back to you quickly!",
-    approachCta: "Contact us"
+    "propertiesTitle": "Selected Investment Properties",
+    "propertyTypeLabel": "Property Type",
+    "emptyProperties": "No properties have been published yet.",
+    "approachTitle": "Learn more about our unique approach.",
+    "approachText": "Contact us to learn more about {{brand.name}}’s approach to Chicago investment real estate and opportunities to invest in the Midwest and other U.S. markets. A representative will get back to you quickly!",
+    "approachCta": "Contact us"
   },
-  properties: [
+  "properties": [
     {
-      id: "hub13-apartments",
-      name: "HUB13 Apartments",
-      location: "Oak Creek, WI",
-      type: "Multifamily",
-      image: "assets/hub13.jpg",
-      description: "Midloch Investment Partners is recapitalizing HUB13, a 300-unit Class A apartment and townhome community in Oak Creek, Wisconsin, one of Milwaukee’s fastest-growing suburbs.",
-      details: ["Year Built: 2022", "Number of Units: 300", "Average Unit Size: 960 SF"],
-      url: "https://midloch.com/case-studies/portfolio/hub-13-apartments",
-      urlLabel: "View original listing"
+      "id": "hub13-apartments",
+      "name": "HUB13 Apartments",
+      "location": "Oak Creek, WI",
+      "type": "Multifamily",
+      "image": "assets/hub13.jpg",
+      "description": "{{brand.name}} Investment Partners is recapitalizing HUB13, a 300-unit Class A apartment and townhome community in Oak Creek, Wisconsin, one of Milwaukee’s fastest-growing suburbs.",
+      "details": [
+        "Year Built: 2022",
+        "Number of Units: 300",
+        "Average Unit Size: 960 SF"
+      ],
+      "url": "https://midloch.com/case-studies/portfolio/hub-13-apartments",
+      "urlLabel": "View original listing"
     },
     {
-      id: "6422-n-sheridan",
-      name: "6422 N Sheridan",
-      location: "Chicago, IL",
-      type: "Retail",
-      image: "assets/sheridan.jpg",
-      description: "28,678 square foot, multi-tenant Class A retail asset located in the Edgewood neighborhood of Chicago, Illinois, anchored by Target Corporation.",
-      details: ["Year Built: 2021", "Property Size: 28,678 SF", "Number of Buildings: 1"],
-      url: "https://midloch.com/case-studies/portfolio/6422-n-sheridan",
-      urlLabel: "View original listing"
+      "id": "6422-n-sheridan",
+      "name": "6422 N Sheridan",
+      "location": "Chicago, IL",
+      "type": "Retail",
+      "image": "assets/sheridan.jpg",
+      "description": "28,678 square foot, multi-tenant Class A retail asset located in the Edgewood neighborhood of Chicago, Illinois, anchored by Target Corporation.",
+      "details": [
+        "Year Built: 2021",
+        "Property Size: 28,678 SF",
+        "Number of Buildings: 1"
+      ],
+      "url": "https://midloch.com/case-studies/portfolio/6422-n-sheridan",
+      "urlLabel": "View original listing"
     },
     {
-      id: "jackson-run-townhomes",
-      name: "Jackson Run Townhomes",
-      location: "Whitestown, IN",
-      type: "Multifamily",
-      image: "assets/jackson.jpg",
-      description: "An 84-unit multifamily community of built-to-rent townhomes located in the Indianapolis MSA. The property, constructed in 2023, provides tenants with spacious three- and four-bedroom units with in-unit laundry and individual, attached two-car garages.",
-      details: ["Year Built: 2023", "Number of Units: 84", "Average Unit Size: 1,897 SF"],
-      url: "https://midloch.com/case-studies/portfolio/jackson-run-townhomes",
-      urlLabel: "View original listing"
+      "id": "jackson-run-townhomes",
+      "name": "Jackson Run Townhomes",
+      "location": "Whitestown, IN",
+      "type": "Multifamily",
+      "image": "assets/jackson.jpg",
+      "description": "An 84-unit multifamily community of built-to-rent townhomes located in the Indianapolis MSA. The property, constructed in 2023, provides tenants with spacious three- and four-bedroom units with in-unit laundry and individual, attached two-car garages.",
+      "details": [
+        "Year Built: 2023",
+        "Number of Units: 84",
+        "Average Unit Size: 1,897 SF"
+      ],
+      "url": "https://midloch.com/case-studies/portfolio/jackson-run-townhomes",
+      "urlLabel": "View original listing"
     }
   ],
-  about: {
-    eyebrow: "About Midloch",
-    title: "Value-driven real estate investing.",
-    description: "A Chicago-based private equity real estate firm investing across the Midwest and beyond.",
-    paragraphs: [
-      "Midloch Investment Partners makes and manages real estate investments in Chicago, the Midwest region, and across the U.S.",
+  "about": {
+    "eyebrow": "About {{brand.name}}",
+    "title": "Value-driven real estate investing.",
+    "description": "A Chicago-based private equity real estate firm investing across the Midwest and beyond.",
+    "paragraphs": [
+      "{{brand.name}} Investment Partners makes and manages real estate investments in Chicago, the Midwest region, and across the U.S.",
       "Our firm takes a value-add approach to real estate investing, often finding new value in real estate that others miss.",
       "We partner with local experts nationwide and invest across commercial and multifamily property types."
     ]
   },
-  contact: {
-    eyebrow: "Contact",
-    title: "Let’s talk about real estate.",
-    description: "Contact Midloch to learn more about our approach and opportunities in the Midwest and other U.S. markets.",
-    phone: "+1 414 644 0353",
-    email: "investors@midloch.com",
-    locations: [
-      { label: "CHICAGO", url: "https://midloch.com/contact" },
-      { label: "MILWAUKEE", url: "https://midloch.com/contact" },
-      { label: "MINNEAPOLIS", url: "https://midloch.com/contact" }
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Let’s talk about real estate.",
+    "description": "Contact {{brand.name}} to learn more about our approach and opportunities in the Midwest and other U.S. markets.",
+    "phone": "+1 414 644 0353",
+    "email": "investors@midloch.com",
+    "locations": [
+      {
+        "label": "CHICAGO",
+        "url": "https://midloch.com/contact"
+      },
+      {
+        "label": "MILWAUKEE",
+        "url": "https://midloch.com/contact"
+      },
+      {
+        "label": "MINNEAPOLIS",
+        "url": "https://midloch.com/contact"
+      }
     ],
-    social: [
-      { label: "Youtube", url: "https://www.youtube.com/channel/UCiumyglsZgw3Gb5zcW2Vggw" },
-      { label: "Linkedin", url: "https://www.linkedin.com/company/midloch-investment-partners/" }
+    "social": [
+      {
+        "label": "Youtube",
+        "url": "https://www.youtube.com/channel/UCiumyglsZgw3Gb5zcW2Vggw"
+      },
+      {
+        "label": "Linkedin",
+        "url": "https://www.linkedin.com/company/midloch-investment-partners/"
+      }
     ],
-    form: {
-      nameLabel: "Name",
-      emailLabel: "Email",
-      messageLabel: "How can we help?",
-      submitLabel: "Send inquiry",
-      confirmation: "Thank you. Your inquiry has been saved in this browser."
+    "form": {
+      "nameLabel": "Name",
+      "emailLabel": "Email",
+      "messageLabel": "How can we help?",
+      "submitLabel": "Send inquiry",
+      "confirmation": "Thank you. Your inquiry has been saved in this browser."
     }
   },
-  legal: {
-    privacy: {
-      title: "Privacy Policy",
-      updated: "Effective as of: Sept 12, 2022",
-      paragraphs: [
-        "Midloch, LLC (“Midloch,” “Company,” or “We”) respects your privacy and is committed to protecting it through our compliance with this policy.",
+  "legal": {
+    "privacy": {
+      "title": "Privacy Policy",
+      "updated": "Effective as of: Sept 12, 2022",
+      "paragraphs": [
+        "{{brand.legalName}} (“{{brand.name}},” “Company,” or “We”) respects your privacy and is committed to protecting it through our compliance with this policy.",
         "This policy describes the types of information we may collect from you or that you may provide when you visit the website and our practices for collecting, using, maintaining, protecting, and disclosing that information.",
         "We collect information directly from you when you provide it to us and automatically as you navigate through the site. Information collected automatically may include usage details, IP addresses, and information collected through cookies and analytics providers.",
         "We use information that we collect about you or that you provide to us to present our website and its contents, provide requested information or services, fulfill our obligations, and for any other purpose with your consent.",
         "Our website is not intended for children under 16 years of age. If you believe we might have any information from or about a child under 16, please contact us at investors@midloch.com."
       ]
     },
-    terms: {
-      title: "Terms of Use",
-      updated: "Last Modified: September 12, 2022",
-      paragraphs: [
-        "These terms of use are entered into by and between you and Midloch, LLC. The following terms and conditions govern your access to and use of this website, including any content, functionality, and services offered on or through it.",
+    "terms": {
+      "title": "Terms of Use",
+      "updated": "Last Modified: September 12, 2022",
+      "paragraphs": [
+        "These terms of use are entered into by and between you and {{brand.legalName}}. The following terms and conditions govern your access to and use of this website, including any content, functionality, and services offered on or through it.",
         "Please read the Terms of Use carefully before you start to use the website. By using the website, you accept and agree to be bound by these Terms of Use and our Privacy Policy.",
         "We may revise and update these Terms of Use from time to time in our sole discretion. All changes are effective immediately when we post them. Your continued use of the website following the posting of revised Terms of Use means that you accept and agree to the changes.",
         "Certain pages of the website that relate to viewing actual investment opportunities or making investments are available only to certain qualified, registered and authorized users. Such portions of the website may not be available in all jurisdictions or to all users.",
         "The website and information contained thereon is provided for informational and discussion purposes only and is not investment, legal, business, financial, or tax advice or an offer to sell or a solicitation of an offer to buy an interest in any opportunity."
       ]
     },
-    disclosure: {
-      title: "Disclaimer",
-      updated: "Important information",
-      paragraphs: [
-        "DISCLAIMER: This website is for informational and discussion purposes only and is not, and may not be relied on in any manner as, legal, business, financial, tax or investment advice or as an offer to sell or a solicitation of an offer to buy an interest in any fund or other opportunity sponsored by Midloch, LLC, or its affiliates (each, an “Opportunity”) or to participate in any investment strategy and may not be used or relied upon in connection with any offer or sale of securities. A private placement of interests in an Opportunity will only be made pursuant to a definitive confidential private placement memorandum, term sheet or similar offering document (as such may be amended and/or restated from time to time, a “Memorandum”), an Opportunity’s subscription documents, and a Opportunity’s limited liability company agreement or limited partnership agreement, as applicable, as it may be amended and/or restated from time to time, which will be furnished to qualified prospective investors on a confidential basis at their request and should be reviewed in connection with any consideration of an investment in an Opportunity. No assurance can be given that any Opportunity’s investment objectives will be achieved. This website does not contain all of the information and risk factors that would be important to an investor in making an investment decision and is not an offer to sell a security or the solicitation of an offer to buy a security. A discussion of material risks involved in an investment in an Opportunity is included in the Memorandum related to such Opportunity. By accessing this website and reviewing the information provided herein, you understand, acknowledge and agree that none of Midloch, LLC, its affiliates and/or their respective members of management, officers, managers, directors, agents and representatives shall have any liability for any misstatement or omission of information contained herein."
+    "disclosure": {
+      "title": "Disclaimer",
+      "updated": "Important information",
+      "paragraphs": [
+        "DISCLAIMER: This website is for informational and discussion purposes only and is not, and may not be relied on in any manner as, legal, business, financial, tax or investment advice or as an offer to sell or a solicitation of an offer to buy an interest in any fund or other opportunity sponsored by {{brand.legalName}}, or its affiliates (each, an “Opportunity”) or to participate in any investment strategy and may not be used or relied upon in connection with any offer or sale of securities. A private placement of interests in an Opportunity will only be made pursuant to a definitive confidential private placement memorandum, term sheet or similar offering document (as such may be amended and/or restated from time to time, a “Memorandum”), an Opportunity’s subscription documents, and a Opportunity’s limited liability company agreement or limited partnership agreement, as applicable, as it may be amended and/or restated from time to time, which will be furnished to qualified prospective investors on a confidential basis at their request and should be reviewed in connection with any consideration of an investment in an Opportunity. No assurance can be given that any Opportunity’s investment objectives will be achieved. This website does not contain all of the information and risk factors that would be important to an investor in making an investment decision and is not an offer to sell a security or the solicitation of an offer to buy a security. A discussion of material risks involved in an investment in an Opportunity is included in the Memorandum related to such Opportunity. By accessing this website and reviewing the information provided herein, you understand, acknowledge and agree that none of {{brand.legalName}}, its affiliates and/or their respective members of management, officers, managers, directors, agents and representatives shall have any liability for any misstatement or omission of information contained herein."
       ]
     },
-    copyright: "© 2025 Midloch, LLC.",
-    disclaimer: "DISCLAIMER: This website is for informational and discussion purposes only and is not investment, legal, business, financial, tax or investment advice or an offer to sell or a solicitation of an offer to buy an interest in any opportunity. Please read the full disclaimer.",
-    poweredBy: "Powered by MadeDaily® Secure & Compliant™"
+    "copyright": "© 2025 {{brand.legalName}}.",
+    "disclaimer": "DISCLAIMER: This website is for informational and discussion purposes only and is not investment, legal, business, financial, tax or investment advice or an offer to sell or a solicitation of an offer to buy an interest in any opportunity. Please read the full disclaimer.",
+    "poweredBy": "Powered by MadeDaily® Secure & Compliant™"
   },
-  pages: [
-    { id: "home", label: "Home", route: "/", visible: true, nav: true, footer: false, eyebrow: "", title: "", description: "" },
-    { id: "portfolio", label: "Portfolio", route: "/portfolio", visible: true, nav: true, footer: true, eyebrow: "Portfolio", title: "Value-driven real estate investments to diversify and grow your portfolio", description: "Explore selected Midloch investment properties across multifamily, retail, industrial, and other property types." },
-    { id: "about", label: "About", route: "/about", visible: true, nav: true, footer: true, eyebrow: "About Midloch", title: "Value-driven real estate investing.", description: "A Chicago-based private equity real estate firm investing across the Midwest and beyond." },
-    { id: "contact", label: "Contact", route: "/contact", visible: true, nav: true, footer: true, eyebrow: "Contact", title: "Let’s talk about real estate.", description: "Contact Midloch to learn more about our approach and opportunities." },
-    { id: "privacy", label: "Privacy Policy", route: "/privacy", visible: true, nav: false, footer: true, eyebrow: "Privacy & Terms", title: "Privacy Policy", description: "" },
-    { id: "terms", label: "Terms of Use", route: "/terms", visible: true, nav: false, footer: true, eyebrow: "Privacy & Terms", title: "Terms of Use", description: "" },
-    { id: "disclosure", label: "Disclaimer", route: "/disclosure", visible: true, nav: false, footer: true, eyebrow: "Important information", title: "Disclaimer", description: "" }
+  "pages": [
+    {
+      "id": "home",
+      "label": "Home",
+      "route": "/",
+      "visible": true,
+      "nav": true,
+      "footer": false,
+      "eyebrow": "",
+      "title": "",
+      "description": ""
+    },
+    {
+      "id": "offerings",
+      "label": "Offerings",
+      "route": "/offerings",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Configurable plans",
+      "title": "Explore investment plans.",
+      "description": "Review configurable plan terms and illustrative ranges."
+    },
+    {
+      "id": "dashboard",
+      "label": "Dashboard",
+      "route": "/dashboard",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Dashboard",
+      "title": "Portfolio dashboard.",
+      "description": "Explore portfolio statistics and illustrative planning tools."
+    },
+    {
+      "id": "portfolio",
+      "label": "Portfolio",
+      "route": "/portfolio",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Portfolio",
+      "title": "Value-driven real estate investments to diversify and grow your portfolio",
+      "description": "Explore selected {{brand.name}} investment properties across multifamily, retail, industrial, and other property types."
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "route": "/about",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "About {{brand.name}}",
+      "title": "Value-driven real estate investing.",
+      "description": "A Chicago-based private equity real estate firm investing across the Midwest and beyond."
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "route": "/contact",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Contact",
+      "title": "Let’s talk about real estate.",
+      "description": "Contact {{brand.name}} to learn more about our approach and opportunities."
+    },
+    {
+      "id": "investors",
+      "label": "Investors",
+      "route": "/investors",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Investors",
+      "title": "Investor resources.",
+      "description": "Configurable investor information and approved comments."
+    },
+    {
+      "id": "faq",
+      "label": "FAQ",
+      "route": "/faq",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions.",
+      "description": "Configurable answers about the firm."
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy Policy",
+      "route": "/privacy",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Privacy & Terms",
+      "title": "Privacy Policy",
+      "description": ""
+    },
+    {
+      "id": "terms",
+      "label": "Terms of Use",
+      "route": "/terms",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Privacy & Terms",
+      "title": "Terms of Use",
+      "description": ""
+    },
+    {
+      "id": "disclosure",
+      "label": "Disclaimer",
+      "route": "/disclosure",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Important information",
+      "title": "Disclaimer",
+      "description": ""
+    }
   ],
-  notFound: {
-    title: "Page not found",
-    text: "The page you requested could not be found.",
-    linkLabel: "Back to home"
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you requested could not be found.",
+    "linkLabel": "Back to home"
   },
-  admin: {
-    password: "preview",
-    overrideKey: "midloch_config_override",
-    sessionKey: "midloch_admin_session",
-    leadsKey: "midloch_leads",
-    maxImageBytes: 1048576
+  "admin": {
+    "password": "preview",
+    "overrideKey": "midloch_config_override",
+    "sessionKey": "midloch_admin_session",
+    "leadsKey": "midloch_leads",
+    "maxImageBytes": 1048576
+  },
+  "offerings": [
+    {
+      "id": "core-residential",
+      "name": "Core Residential Income",
+      "location": "Midwest",
+      "type": "Multifamily",
+      "irrLow": 8,
+      "irrHigh": 10,
+      "years": 5,
+      "minimum": 25000,
+      "description": "Illustrative income plan for configurable client-side demonstrations.",
+      "startDate": "2026-01-01T09:00",
+      "endDate": "2031-01-01T09:00",
+      "url": ""
+    },
+    {
+      "id": "value-add-multifamily",
+      "name": "Value-Add Multifamily",
+      "location": "Midwest",
+      "type": "Multifamily",
+      "irrLow": 12,
+      "irrHigh": 15,
+      "years": 5,
+      "minimum": 50000,
+      "description": "Illustrative value-add plan for configurable client-side demonstrations.",
+      "startDate": "2026-01-01T09:00",
+      "endDate": "2031-01-01T09:00",
+      "url": ""
+    },
+    {
+      "id": "development-partnerships",
+      "name": "Development Partnerships",
+      "location": "United States",
+      "type": "Development",
+      "irrLow": 15,
+      "irrHigh": 18,
+      "years": 5,
+      "minimum": 100000,
+      "description": "Illustrative development plan for configurable client-side demonstrations.",
+      "startDate": "2026-01-01T09:00",
+      "endDate": "2031-01-01T09:00",
+      "url": ""
+    }
+  ],
+  "offeringsIntro": {
+    "eyebrow": "Configurable plans",
+    "title": "Explore investment plans.",
+    "description": "Edit these plans and their terms in the admin. All figures are illustrative until approved.",
+    "returnLabel": "Target yearly return",
+    "holdLabel": "Target hold",
+    "minimumLabel": "Minimum",
+    "learnMoreLabel": "Learn more"
+  },
+  "offeringsDisclaimer": "HYPOTHETICAL ILLUSTRATION ONLY — not a forecast; you can lose money. Offering documents and eligibility requirements govern any actual opportunity.",
+  "calculator": {
+    "eyebrow": "Dashboard",
+    "title": "Investment calculator",
+    "description": "Adjust the amount, plan, and hold period to explore an illustrative projection.",
+    "amountLabel": "Investment amount",
+    "vehicleLabel": "Plan",
+    "yearsLabel": "Hold period",
+    "startLabel": "Start date",
+    "endLabel": "End date",
+    "planWindowLabel": "Plan window",
+    "yearsDefault": 5,
+    "amountDefault": 100000,
+    "currency": "$",
+    "dateNotSet": "Date not set",
+    "profitLabel": "Illustrative profit",
+    "planEndLabel": "Plan ends",
+    "exitLabel": "Hypothetical exit value",
+    "stamp": "HYPOTHETICAL ILLUSTRATION ONLY — not a forecast; you can lose money.",
+    "note": "Returns are illustrative and do not represent guaranteed performance.",
+    "lineChartTitle": "Projected value",
+    "barChartTitle": "Illustrative annual profit",
+    "chartNote": "Upper and lower target scenarios.",
+    "tableTitle": "Year-by-year projection",
+    "tableHeaders": [
+      "Year",
+      "Lower value",
+      "Upper value"
+    ]
+  },
+  "dashboard": {
+    "eyebrow": "Dashboard",
+    "title": "Portfolio dashboard",
+    "description": "A configurable overview of the portfolio and illustrative planning tools.",
+    "statsTitle": "Portfolio at a glance",
+    "chartTitle": "Property mix",
+    "chartNote": "Distribution of configured properties by type.",
+    "propertiesLabel": "Properties",
+    "offeringsLabel": "Plans",
+    "leadsLabel": "Local inquiries"
+  },
+  "investors": {
+    "eyebrow": "Investors",
+    "title": "Investor resources",
+    "description": "We are trusted by over 1,000 investors who seek to diversify their portfolios with alternative investments.",
+    "items": [],
+    "caveat": "Add only approved, consented investor comments and photography."
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "description": "Configurable answers about the firm and its investment approach.",
+    "items": [
+      {
+        "question": "What does {{brand.name}} invest in?",
+        "answer": "{{brand.name}} invests in commercial and multifamily real estate across Chicago, the Midwest, and the United States."
+      },
+      {
+        "question": "Where is {{brand.name}} based?",
+        "answer": "{{brand.name}}’s headquarters is in Chicago, and its CEO resides here."
+      },
+      {
+        "question": "How can I contact {{brand.name}}?",
+        "answer": "Use the Contact page or call +1 414 644 0353."
+      }
+    ]
+  },
+  "team": {
+    "eyebrow": "Team",
+    "title": "Our team",
+    "description": "Add approved team profiles in the admin.",
+    "items": []
+  },
+  "partners": {
+    "eyebrow": "Partners",
+    "title": "Our partners",
+    "description": "Add approved partner names and logos in the admin.",
+    "items": []
   }
 };
 
@@ -578,9 +991,22 @@ const adminRoot = document.getElementById('admin-root');
 const toast = document.getElementById('toast');
 
 function deepClone(value) { return JSON.parse(JSON.stringify(value)); }
-function esc(value) {
+function escRaw(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 }
+function resolveTokens(value) {
+  let text = String(value ?? '');
+  for (let pass = 0; pass < 5; pass += 1) {
+    const next = text.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (match, path) => {
+      const resolved = getPath(CONFIG, path);
+      return resolved == null || typeof resolved === 'object' ? '' : String(resolved);
+    });
+    if (next === text) break;
+    text = next;
+  }
+  return text;
+}
+function esc(value) { return escRaw(resolveTokens(value)); }
 function isObject(value) { return value && typeof value === 'object' && !Array.isArray(value); }
 function mergeConfig(base, override) {
   const result = deepClone(base);
@@ -611,10 +1037,42 @@ function readSession(key) { try { return sessionStorage.getItem(key); } catch (e
 function writeSession(key, value) { try { sessionStorage.setItem(key, value); } catch (error) {} }
 function removeSession(key) { try { sessionStorage.removeItem(key); } catch (error) {} }
 
+function migrateLegacyConfig(saved) {
+  if (!isObject(saved) || !isObject(saved.brand)) return saved;
+  const legacy = saved.brand.shortName || saved.brand.name === 'Midloch Investment Partners';
+  if (!legacy) return saved;
+  const migrated = deepClone(saved);
+  if (migrated.brand.name === 'Midloch Investment Partners') migrated.brand.name = 'Midloch';
+  delete migrated.brand.shortName;
+  if (!migrated.brand.legalName) migrated.brand.legalName = DEFAULT_CONFIG.brand.legalName;
+  function convert(value) {
+    if (Array.isArray(value)) return value.map(convert);
+    if (!isObject(value) && typeof value !== 'string') return value;
+    if (typeof value === 'string') {
+      // URLs, email addresses, image paths, and storage keys are not display copy.
+      if (/^(https?:|data:|assets\/|mailto:|tel:)/i.test(value) || value.includes('@')) return value;
+      return value.replace(/Midloch, LLC/g, '{{brand.legalName}}')
+        .replace(/Midloch Investment Partners/g, '{{brand.name}} Investment Partners')
+        .replace(/Midloch/g, '{{brand.name}}');
+    }
+    const result = {};
+    Object.entries(value).forEach(([key, child]) => { result[key] = convert(child); });
+    return result;
+  }
+  ['seo', 'home', 'properties', 'about', 'contact', 'legal', 'pages', 'notFound', 'offerings', 'offeringsIntro', 'offeringsDisclaimer', 'calculator', 'dashboard', 'investors', 'faq', 'team', 'partners'].forEach(key => {
+    if (migrated[key] !== undefined) migrated[key] = convert(migrated[key]);
+  });
+  return migrated;
+}
 let CONFIG = deepClone(DEFAULT_CONFIG);
 try {
   const saved = readStore(DEFAULT_CONFIG.admin.overrideKey);
-  if (saved) CONFIG = mergeConfig(DEFAULT_CONFIG, JSON.parse(saved));
+  if (saved) {
+    const migrated = migrateLegacyConfig(JSON.parse(saved));
+    CONFIG = mergeConfig(DEFAULT_CONFIG, migrated);
+    // Persist the non-destructive migration so old literal names cannot return.
+    writeStore(DEFAULT_CONFIG.admin.overrideKey, JSON.stringify(CONFIG));
+  }
 } catch (error) {}
 let currentRoute = '/';
 let lastPublicRoute = '/';
@@ -622,6 +1080,7 @@ let adminDraft = null;
 let adminTab = 'brand';
 let previewTimer = null;
 let toastTimer = null;
+let masterJsonDirty = false;
 
 function applyTheme() {
   const map = {
@@ -632,9 +1091,9 @@ function applyTheme() {
   Object.entries(map).forEach(([key, variable]) => {
     if (CONFIG.theme[key]) document.documentElement.style.setProperty(variable, CONFIG.theme[key]);
   });
-  document.title = CONFIG.seo.title || CONFIG.brand.name;
+  document.title = resolveTokens(CONFIG.seo.title || CONFIG.brand.name);
   const description = document.querySelector('meta[name="description"]');
-  if (description) description.setAttribute('content', CONFIG.seo.description || '');
+  if (description) description.setAttribute('content', resolveTokens(CONFIG.seo.description || ''));
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) themeColor.setAttribute('content', CONFIG.theme.navy || '');
 }
@@ -649,12 +1108,12 @@ function routeFor(id, fallback) { const page = pageById(id); return page && page
 function homeRoute() { return routeFor('home', '/'); }
 function contactRoute() { return routeFor('contact', '/contact'); }
 function imageTag(src, alt, className = '', eager = false) {
-  if (!src) return `<span class="image-placeholder ${esc(className)}" role="img" aria-label="${esc(alt)}">${esc((CONFIG.brand.shortName || CONFIG.brand.name || '').charAt(0))}</span>`;
+  if (!src) return `<span class="image-placeholder ${esc(className)}" role="img" aria-label="${esc(alt)}">${esc((CONFIG.brand.name || '').charAt(0))}</span>`;
   return `<img class="${esc(className)}" src="${esc(src)}" alt="${esc(alt)}" ${eager ? '' : 'loading="lazy"'} decoding="async">`;
 }
 function brandMarkup() {
   const mark = CONFIG.brand.mark ? `<img class="brand-mark" src="${esc(CONFIG.brand.mark)}" alt="">` : '';
-  return `${mark}<span class="brand-text">${esc(CONFIG.brand.shortName || CONFIG.brand.name)}</span>`;
+  return `${mark}<span class="brand-text">${esc(CONFIG.brand.name)}</span>`;
 }
 function renderHeader() {
   const route = currentHashRoute();
@@ -697,15 +1156,8 @@ function renderStats() {
   }).join('');
   return `<section class="track-record" id="track-record" aria-labelledby="track-title"><div class="container"><div class="section-heading"><h2 id="track-title">${esc(CONFIG.home.trackTitle)}</h2><span class="as-of">${esc(CONFIG.home.asOf)}</span></div><div class="stats-grid">${cards}</div><p class="stats-note">${esc(CONFIG.home.statsNote)}</p></div></section>`;
 }
-function fallbackIcon(icon) {
-  if (icon === 'portfolio') return `<svg class="value-icon" viewBox="0 0 64 64" role="img" aria-label="Portfolio illustration" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 52h46M13 47V27h12v20M29 47V15h12v32M45 47V34h8v13"/><path d="M13 20l10-8 10 5 12-10 7 4"/><path d="M45 11h7v7"/></svg>`;
-  if (icon === 'money') return `<svg class="value-icon" viewBox="0 0 64 64" role="img" aria-label="Growing value illustration" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 55V29M32 39c-9 0-14-5-14-13 9 0 14 5 14 13ZM32 31c9 0 14-5 14-13-9 0-14 5-14 13Z"/><path d="M20 55h24M25 49h14"/><circle cx="32" cy="15" r="7"/><path d="M32 11v8M28 15h8"/></svg>`;
-  return `<svg class="value-icon" viewBox="0 0 64 64" role="img" aria-label="Building illustration" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 54V20l22-10 22 10v34M6 54h52M20 54V32h10v22M36 32h10v22M20 25h24"/></svg>`;
-}
 function valueIcon(icon) {
-  const src = CONFIG.images[icon];
-  if (src) return imageTag(src, '', 'value-icon');
-  return fallbackIcon(icon);
+  return imageTag(CONFIG.images[icon] || '', '', 'value-icon');
 }
 function renderValues() {
   const cards = CONFIG.home.values.map(value => `<article class="value-card">${valueIcon(value.icon)}<h3>${esc(value.title)}</h3><ul>${value.bullets.map(bullet => `<li>${esc(bullet)}</li>`).join('')}</ul></article>`).join('');
@@ -733,19 +1185,19 @@ function renderPortfolio() {
 }
 function renderAbout() {
   const page = pageById('about');
-  return innerHero(page) + `<section class="inner-content"><div class="container legal-page"><h2>${esc(CONFIG.about.title)}</h2>${CONFIG.about.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div></section>`;
+  return innerHero({...page, eyebrow: CONFIG.about.eyebrow || page.eyebrow, title: CONFIG.about.title || page.title, description: CONFIG.about.description || page.description}) + `<section class="inner-content"><div class="container legal-page">${CONFIG.about.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div></section>` + renderTeamAndPartners();
 }
 function renderContact() {
   const page = pageById('contact');
   const locations = CONFIG.contact.locations.map(location => `<a href="${esc(location.url)}">${esc(location.label)}</a>`).join('');
   const social = CONFIG.contact.social.map(link => `<a href="${esc(link.url)}" rel="noopener noreferrer">${esc(link.label)}</a>`).join('');
   const form = CONFIG.contact.form;
-  return innerHero(page) + `<section class="inner-content"><div class="container contact-layout"><div class="contact-card"><h2>${esc(CONFIG.brand.tagline)}</h2><p>${esc(CONFIG.contact.description)}</p><a href="tel:${esc(CONFIG.contact.phone.replace(/[^+\d]/g, ''))}">${esc(CONFIG.contact.phone)}</a><a href="mailto:${esc(CONFIG.contact.email)}">${esc(CONFIG.contact.email)}</a>${locations}${social}</div><form class="contact-form" id="contact-form"><div class="form-grid"><div class="form-field"><label for="contact-name">${esc(form.nameLabel)}</label><input id="contact-name" name="name" required></div><div class="form-field"><label for="contact-email">${esc(form.emailLabel)}</label><input id="contact-email" name="email" type="email" required></div><div class="form-field form-field-full"><label for="contact-message">${esc(form.messageLabel)}</label><textarea id="contact-message" name="message" required></textarea></div></div><button class="button button-dark" type="submit">${esc(form.submitLabel)}</button><div class="confirmation" id="contact-confirmation" hidden></div></form></div></section>`;
+  return innerHero({...page, eyebrow: CONFIG.contact.eyebrow || page.eyebrow, title: CONFIG.contact.title || page.title, description: CONFIG.contact.description || page.description}) + `<section class="inner-content"><div class="container contact-layout"><div class="contact-card"><h2>${esc(CONFIG.brand.tagline)}</h2><p>${esc(CONFIG.contact.description)}</p><a href="tel:${esc(CONFIG.contact.phone.replace(/[^+\d]/g, ''))}">${esc(CONFIG.contact.phone)}</a><a href="mailto:${esc(CONFIG.contact.email)}">${esc(CONFIG.contact.email)}</a>${locations}${social}</div><form class="contact-form" id="contact-form"><div class="form-grid"><div class="form-field"><label for="contact-name">${esc(form.nameLabel)}</label><input id="contact-name" name="name" required></div><div class="form-field"><label for="contact-email">${esc(form.emailLabel)}</label><input id="contact-email" name="email" type="email" required></div><div class="form-field form-field-full"><label for="contact-message">${esc(form.messageLabel)}</label><textarea id="contact-message" name="message" required></textarea></div></div><button class="button button-dark" type="submit">${esc(form.submitLabel)}</button><div class="confirmation" id="contact-confirmation" hidden></div></form></div></section>`;
 }
 function renderLegal(id) {
   const page = pageById(id);
   const legal = CONFIG.legal[id];
-  return innerHero(page) + `<section class="inner-content"><div class="container legal-page">${legal.updated ? `<p class="updated">${esc(legal.updated)}</p>` : ''}${legal.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div></section>`;
+  return innerHero({...page, title: legal.title || page.title}) + `<section class="inner-content"><div class="container legal-page">${legal.updated ? `<p class="updated">${esc(legal.updated)}</p>` : ''}${legal.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div></section>`;
 }
 function renderPropertyDetail(route, prefix = '/portfolio/') {
   let id = route.slice(prefix.length);
@@ -759,20 +1211,183 @@ function renderPropertyDetail(route, prefix = '/portfolio/') {
 function renderNotFound() {
   return `<section class="not-found"><div class="container"><h1>${esc(CONFIG.notFound.title)}</h1><p>${esc(CONFIG.notFound.text)}</p><a class="button button-dark" href="#${esc(homeRoute())}">${esc(CONFIG.notFound.linkLabel)}</a></div></section>`;
 }
+function offeringBounds(offering) {
+  const low = Math.max(0, Number(offering.irrLow) || 0);
+  const high = Math.max(low, Number(offering.irrHigh) || low);
+  return { low: low / 100, high: high / 100 };
+}
+function offeringIrrLabel(offering) {
+  if (Number.isFinite(Number(offering.irrLow)) && Number.isFinite(Number(offering.irrHigh))) return `${offering.irrLow}–${offering.irrHigh}%`;
+  return offering.irr || '';
+}
+function formatCurrency(value) {
+  const number = Number(value) || 0;
+  const currency = CONFIG.calculator.currency || '$';
+  return (number < 0 ? '-' : '') + currency + Math.abs(number).toLocaleString('en-US', { maximumFractionDigits: 0 });
+}
+function formatCompactCurrency(value) {
+  const number = Number(value) || 0;
+  const absolute = Math.abs(number);
+  const sign = number < 0 ? '-' : '';
+  const currency = CONFIG.calculator.currency || '$';
+  if (absolute >= 1000000) return sign + currency + (absolute / 1000000).toFixed(1) + 'M';
+  if (absolute >= 1000) return sign + currency + Math.round(absolute / 1000) + 'k';
+  return sign + currency + Math.round(absolute);
+}
+function renderOfferings() {
+  const page = pageById('offerings'); const intro = CONFIG.offeringsIntro;
+  const cards = CONFIG.offerings.map(offering => `<article class="plan-card"><div class="plan-card-top"><span class="property-type">${esc(offering.type)}<strong>${esc(offering.location)}</strong></span><span class="plan-irr">${esc(offeringIrrLabel(offering))}</span></div><h2>${esc(offering.name)}</h2><p>${esc(offering.description)}</p><div class="plan-meta"><span>${esc(CONFIG.offeringsIntro.holdLabel || 'Target hold')}<strong>${esc(offering.years)} years</strong></span><span>${esc(CONFIG.offeringsIntro.minimumLabel || 'Minimum')}<strong>${esc(formatCurrency(offering.minimum))}</strong></span></div>${offering.url ? `<a class="text-link" href="${esc(offering.url)}">${esc(offering.urlLabel || CONFIG.offeringsIntro.learnMoreLabel || 'Learn more')} <span aria-hidden="true">↗</span></a>` : ''}</article>`).join('');
+  return innerHero({...page, eyebrow: intro.eyebrow, title: intro.title, description: intro.description}) + `<section class="inner-content"><div class="container">${CONFIG.offerings.length ? `<div class="plan-grid">${cards}</div>` : `<p>${esc(CONFIG.offeringsIntro.emptyMessage || CONFIG.offeringsIntro.description)}</p>`}<p class="grid-disclaimer">${esc(CONFIG.offeringsDisclaimer)}</p></div></section>`;
+}
+function formatPlanDate(value) {
+  if (!value) return CONFIG.calculator.dateNotSet || 'Date not set';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function dateInputValue(date) {
+  const pad = number => String(number).padStart(2, '0');
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+}
+function selectedCalculatorOffering() {
+  const select = document.getElementById('calc-vehicle');
+  return CONFIG.offerings[Number(select ? select.value : 0)] || CONFIG.offerings[0];
+}
+function syncYearsFromDates() {
+  const start = document.getElementById('calc-start');
+  const end = document.getElementById('calc-end');
+  const years = document.getElementById('calc-years');
+  if (!start || !end || !years) return;
+  const startDate = new Date(start.value); const endDate = new Date(end.value);
+  if (!Number.isNaN(startDate.getTime()) && !Number.isNaN(endDate.getTime()) && endDate > startDate) {
+    const value = Math.round((endDate.getTime() - startDate.getTime()) / 31557600000);
+    years.value = Math.min(10, Math.max(1, value || 1));
+  }
+}
+function setCalculatorPlanDates() {
+  const offering = selectedCalculatorOffering(); if (!offering) return;
+  const start = document.getElementById('calc-start'); const end = document.getElementById('calc-end');
+  if (start) start.value = offering.startDate || '';
+  const years = document.getElementById('calc-years'); if (years) years.value = offering.years || CONFIG.calculator.yearsDefault;
+  if (end) end.value = offering.endDate || '';
+  syncYearsFromDates();
+}
+function syncEndFromYears() {
+  const start = document.getElementById('calc-start'); const end = document.getElementById('calc-end'); const years = document.getElementById('calc-years');
+  const offering = selectedCalculatorOffering(); if (!start || !end || !years || !offering) return;
+  const startDate = new Date(start.value || offering.startDate); if (Number.isNaN(startDate.getTime())) return;
+  const endDate = new Date(startDate.getTime()); endDate.setFullYear(endDate.getFullYear() + (Number(years.value) || CONFIG.calculator.yearsDefault));
+  end.value = dateInputValue(endDate);
+}
+function lineChart(rows) {
+  const width = 720, height = 260, left = 62, right = 20, top = 18, bottom = 42;
+  const maximum = Math.max(1, ...rows.map(row => row.high));
+  const x = index => left + (rows.length === 1 ? 0 : index * (width - left - right) / (rows.length - 1));
+  const y = value => top + (height - top - bottom) * (1 - value / maximum);
+  const path = key => rows.map((row, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)} ${y(row[key]).toFixed(1)}`).join(' ');
+  const grid = [0, .5, 1].map(fraction => `<line x1="${left}" y1="${top + (height - top - bottom) * fraction}" x2="${width - right}" y2="${top + (height - top - bottom) * fraction}" stroke="var(--line)"/><text x="8" y="${top + (height - top - bottom) * fraction + 4}" fill="var(--muted)" font-size="11">${esc(formatCompactCurrency(maximum * (1 - fraction)))}</text>`).join('');
+  const labels = rows.map((row, index) => index === 0 || index === rows.length - 1 || index === Math.floor(rows.length / 2) ? `<text x="${x(index)}" y="${height - 12}" text-anchor="middle" fill="var(--muted)" font-size="11">Year ${row.year}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Illustrative projected value line chart"><title>Illustrative projected value</title>${grid}<path d="${path('low')}" fill="none" stroke="var(--muted)" stroke-width="3"/><path d="${path('high')}" fill="none" stroke="var(--gold)" stroke-width="4"/>${labels}</svg>`;
+}
+function barChart(rows, amount) {
+  const data = rows.slice(1).map(row => ({ year: row.year, low: Math.max(0, row.low - amount), high: Math.max(0, row.high - amount) }));
+  const width = 720, height = 260, left = 62, right = 20, top = 18, bottom = 42;
+  const maximum = Math.max(1, ...data.map(row => row.high));
+  const group = (width - left - right) / Math.max(1, data.length); const barWidth = Math.min(22, group / 3);
+  const y = value => top + (height - top - bottom) * (1 - value / maximum);
+  const bars = data.map((row, index) => {
+    const center = left + group * index + group / 2; const lowHeight = height - bottom - y(row.low); const highHeight = height - bottom - y(row.high);
+    return `<rect x="${center - barWidth - 2}" y="${y(row.low)}" width="${barWidth}" height="${lowHeight}" rx="3" fill="var(--muted)"/><rect x="${center + 2}" y="${y(row.high)}" width="${barWidth}" height="${highHeight}" rx="3" fill="var(--gold)"/><text x="${center}" y="${height - 12}" text-anchor="middle" fill="var(--muted)" font-size="11">Y${row.year}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Illustrative annual profit bar chart"><title>Illustrative annual profit</title>${bars}</svg>`;
+}
+function updateCalculatorCharts(rows, amount) {
+  const line = document.getElementById('calc-line-chart'); const bars = document.getElementById('calc-bar-chart');
+  if (line) line.innerHTML = lineChart(rows); if (bars) bars.innerHTML = barChart(rows, amount);
+}
+function updateCalculator() {
+  const amountInput = document.getElementById('calc-amount'); const vehicleInput = document.getElementById('calc-vehicle'); const yearsInput = document.getElementById('calc-years');
+  if (!amountInput || !vehicleInput || !yearsInput) return;
+  const amount = Math.max(0, Number(amountInput.value) || 0); const years = Math.min(10, Math.max(1, Number(yearsInput.value) || CONFIG.calculator.yearsDefault));
+  const offering = CONFIG.offerings[Number(vehicleInput.value)] || CONFIG.offerings[0];
+  if (!offering) { document.getElementById('calc-result').innerHTML = `<p>${esc(CONFIG.calculator.note)}</p>`; return; }
+  const bounds = offeringBounds(offering); const lowExit = amount * Math.pow(1 + bounds.low, years); const highExit = amount * Math.pow(1 + bounds.high, years);
+  const start = document.getElementById('calc-start'); const end = document.getElementById('calc-end');
+  const startValue = start ? start.value : offering.startDate; const endValue = end ? end.value : offering.endDate;
+  document.getElementById('calc-years-value').textContent = years + (years === 1 ? ' year' : ' years');
+  const window = document.getElementById('calc-plan-window'); if (window) window.textContent = `${CONFIG.calculator.planWindowLabel}: ${formatPlanDate(startValue)} → ${formatPlanDate(endValue)}`;
+  document.getElementById('calc-result').innerHTML = `<div class="calc-result-label">${esc(CONFIG.calculator.exitLabel)}</div><div class="calc-result-value" data-testid="calc-exit">${esc(formatCurrency(lowExit))} – ${esc(formatCurrency(highExit))}</div><p class="calc-result-meta">${esc(offering.name)} · ${years} ${years === 1 ? 'year' : 'years'} · ${esc(offeringIrrLabel(offering))} ${esc(CONFIG.offeringsIntro.returnLabel || 'target yearly return').toLowerCase()}</p><div class="calc-profit-row"><span>${esc(CONFIG.calculator.profitLabel || 'Illustrative profit')}</span><strong>${esc(formatCurrency(lowExit - amount))} – ${esc(formatCurrency(highExit - amount))}</strong></div><div class="calc-plan-end">${esc(CONFIG.calculator.planEndLabel || 'Plan ends')} ${esc(formatPlanDate(endValue))}</div>`;
+  const rows = []; const chartRows = [];
+  for (let year = 0; year <= years; year += 1) {
+    const low = amount * Math.pow(1 + bounds.low, year); const high = amount * Math.pow(1 + bounds.high, year);
+    chartRows.push({ year, low, high }); rows.push(`<tr data-year="${year}"><td>${year}</td><td>${esc(formatCurrency(low))}</td><td>${esc(formatCurrency(high))}</td></tr>`);
+  }
+  const table = document.querySelector('#calc-table tbody'); if (table) table.innerHTML = rows.join('');
+  updateCalculatorCharts(chartRows, amount);
+}
+function renderDashboard() {
+  const page = pageById('dashboard'); const calc = CONFIG.calculator; const first = CONFIG.offerings[0] || {}; const intro = CONFIG.dashboard;
+  const options = CONFIG.offerings.map((offering, index) => `<option value="${index}">${esc(offering.name)} · ${esc(offeringIrrLabel(offering))}</option>`).join('');
+  const stats = CONFIG.home.stats.map(stat => `<article class="dashboard-stat"><span>${esc(stat.label)}</span><strong>${esc(stat.value)}</strong></article>`).join('');
+  const counts = `<div class="dashboard-counts"><span>${esc(intro.propertiesLabel)} <strong>${CONFIG.properties.length}</strong></span><span>${esc(intro.offeringsLabel)} <strong>${CONFIG.offerings.length}</strong></span></div>`;
+  const types = [...new Set(CONFIG.properties.map(property => property.type).filter(Boolean))];
+  const typeBars = types.map(type => { const count = CONFIG.properties.filter(property => property.type === type).length; return `<div class="type-bar"><span>${esc(type)}</span><div><i style="width:${Math.max(8, count / Math.max(1, CONFIG.properties.length) * 100)}%"></i></div><strong>${count}</strong></div>`; }).join('');
+  return innerHero({...page, eyebrow: intro.eyebrow, title: intro.title, description: intro.description}) + `<section class="inner-content dashboard-page"><div class="container"><h2>${esc(CONFIG.dashboard.statsTitle)}</h2><div class="dashboard-stats">${stats}</div>${counts}<div class="dashboard-overview"><div class="dashboard-panel"><h3>${esc(CONFIG.dashboard.chartTitle)}</h3><p>${esc(CONFIG.dashboard.chartNote)}</p>${typeBars}</div><div class="dashboard-panel"><h3>${esc(calc.lineChartTitle)}</h3><p>${esc(calc.chartNote)}</p><div id="calc-line-chart"></div></div></div><div class="calculator-heading"><p class="eyebrow">${esc(calc.eyebrow)}</p><h2>${esc(calc.title)}</h2><p>${esc(calc.description)}</p></div><div class="calculator-shell" id="calculator"><div class="calculator-grid"><div class="calculator-controls"><div class="form-field"><label for="calc-amount">${esc(calc.amountLabel)}</label><input id="calc-amount" type="number" min="0" step="1000" value="${esc(calc.amountDefault)}" inputmode="numeric"></div><div class="form-field"><label for="calc-vehicle">${esc(calc.vehicleLabel)}</label><select id="calc-vehicle">${options}</select></div><div class="form-grid"><div class="form-field"><label for="calc-start">${esc(calc.startLabel)}</label><input id="calc-start" type="datetime-local" value="${esc(first.startDate || '')}"></div><div class="form-field"><label for="calc-end">${esc(calc.endLabel)}</label><input id="calc-end" type="datetime-local" value="${esc(first.endDate || '')}"></div></div><div class="plan-window-output" id="calc-plan-window">${esc(calc.planWindowLabel)}</div><div class="form-field"><label for="calc-years">${esc(calc.yearsLabel)}</label><input id="calc-years" type="range" min="1" max="10" step="1" value="${esc(calc.yearsDefault)}"><output id="calc-years-value" for="calc-years">${esc(calc.yearsDefault)} years</output></div></div><div class="calc-result" id="calc-result" aria-live="polite"></div></div><div class="calc-stamp">${esc(calc.stamp)}</div><p class="calc-note">${esc(calc.note)}</p></div><div class="chart-grid"><div class="chart-card"><h3>${esc(calc.barChartTitle)}</h3><p>${esc(calc.chartNote)}</p><div id="calc-bar-chart"></div></div><div class="chart-card"><h3>${esc(calc.tableTitle)}</h3><div class="table-wrap"><table id="calc-table"><thead><tr>${calc.tableHeaders.map(header => `<th scope="col">${esc(header)}</th>`).join('')}</tr></thead><tbody></tbody></table></div></div></div></div></section>`;
+}
+function renderInvestors() {
+  const page = pageById('investors'); const data = CONFIG.investors;
+  const cards = data.items.map(item => `<article class="testimonial-card">${item.image ? imageTag(item.image, item.name, 'investor-photo') : ''}<h3>${esc(item.name)}</h3><p class="testimonial-role">${esc(item.role)}</p><blockquote>${esc(item.quote)}</blockquote></article>`).join('');
+  return innerHero({...page, eyebrow: data.eyebrow, title: data.title, description: data.description}) + `<section class="inner-content"><div class="container"><p class="investor-intro">${esc(data.description)}</p>${cards ? `<div class="testimonial-grid">${cards}</div>` : `<a class="button button-dark" href="${esc(CONFIG.brand.clientPortalUrl)}">${esc(CONFIG.brand.clientPortalLabel)} <span aria-hidden="true">↗</span></a>`}<p class="publishing-caveat">${esc(data.caveat)}</p></div></section>`;
+}
+function renderFaq() {
+  const page = pageById('faq'); const intro = CONFIG.faq;
+  const items = CONFIG.faq.items.map((item, index) => `<div class="faq-item"><button class="faq-question" type="button" data-action="toggle-faq" data-index="${index}" aria-expanded="false" aria-controls="faq-answer-${index}">${esc(item.question)}<span aria-hidden="true">+</span></button><div class="faq-answer" id="faq-answer-${index}" hidden><p>${esc(item.answer)}</p></div></div>`).join('');
+  return innerHero({...page, eyebrow: intro.eyebrow, title: intro.title, description: intro.description}) + `<section class="inner-content"><div class="container legal-page">${items}</div></section>`;
+}
+function renderTeamAndPartners() {
+  const team = CONFIG.team.items.length ? `<section class="inner-content"><div class="container"><p class="eyebrow">${esc(CONFIG.team.eyebrow)}</p><h2>${esc(CONFIG.team.title)}</h2><p>${esc(CONFIG.team.description)}</p><div class="team-grid">${CONFIG.team.items.map(member => `<article class="team-card">${member.image ? imageTag(member.image, member.name, 'team-photo') : ''}<h3>${esc(member.name)}</h3><p>${esc(member.role)}</p><p>${esc(member.bio)}</p></article>`).join('')}</div></div></section>` : '';
+  const partners = CONFIG.partners.items.length ? `<section class="inner-content partners-section"><div class="container"><p class="eyebrow">${esc(CONFIG.partners.eyebrow)}</p><h2>${esc(CONFIG.partners.title)}</h2><p>${esc(CONFIG.partners.description)}</p><div class="partner-grid">${CONFIG.partners.items.map(partner => `<a class="partner-card" href="${esc(partner.url || '#')}">${partner.logo ? imageTag(partner.logo, partner.name, 'partner-logo') : `<strong>${esc(partner.name)}</strong>`}</a>`).join('')}</div></div></section>` : '';
+  return team + partners;
+}
+
 function renderPublic(route) {
   const page = pageByRoute(route);
   const portfolio = pageById('portfolio');
   const detailPrefix = portfolio ? portfolio.route.replace(/\/$/, '') + '/' : '/portfolio/';
   let content;
   if (page && page.id === 'home') content = renderHome();
+  else if (page && page.id === 'offerings') content = renderOfferings();
+  else if (page && page.id === 'dashboard') content = renderDashboard();
   else if (page && page.id === 'portfolio') content = renderPortfolio();
   else if (page && page.id === 'about') content = renderAbout();
   else if (page && page.id === 'contact') content = renderContact();
+  else if (page && page.id === 'investors') content = renderInvestors();
+  else if (page && page.id === 'faq') content = renderFaq();
   else if (page && ['privacy', 'terms', 'disclosure'].includes(page.id)) content = renderLegal(page.id);
   else if (portfolio && route.startsWith(detailPrefix)) content = renderPropertyDetail(route, detailPrefix);
   else content = renderNotFound();
-  document.title = page && page.id !== 'home' && page.title ? `${page.title} | ${CONFIG.brand.name}` : (CONFIG.seo.title || CONFIG.brand.name);
+  const titles = {
+    offerings: CONFIG.offeringsIntro.title, dashboard: CONFIG.dashboard.title, about: CONFIG.about.title,
+    contact: CONFIG.contact.title, investors: CONFIG.investors.title, faq: CONFIG.faq.title,
+    privacy: CONFIG.legal.privacy.title, terms: CONFIG.legal.terms.title, disclosure: CONFIG.legal.disclosure.title
+  };
+  const descriptions = {
+    offerings: CONFIG.offeringsIntro.description, dashboard: CONFIG.dashboard.description, about: CONFIG.about.description,
+    contact: CONFIG.contact.description, investors: CONFIG.investors.description, faq: CONFIG.faq.description
+  };
+  let detailProperty = null;
+  if (!page && portfolio && route.startsWith(detailPrefix)) {
+    let id = route.slice(detailPrefix.length);
+    try { id = decodeURIComponent(id); } catch (error) {}
+    detailProperty = CONFIG.properties.find(item => item.id === id) || null;
+  }
+  const routeTitle = page ? (titles[page.id] || page.title) : detailProperty ? detailProperty.name : '';
+  const routeDescription = page ? (descriptions[page.id] || page.description) : detailProperty ? detailProperty.description : '';
+  document.title = page && page.id !== 'home' && routeTitle ? `${resolveTokens(routeTitle)} | ${resolveTokens(CONFIG.brand.name)}` : detailProperty ? `${resolveTokens(detailProperty.name)} | ${resolveTokens(CONFIG.brand.name)}` : resolveTokens(CONFIG.seo.title || CONFIG.brand.name);
+  const metaDescription = document.querySelector('meta[name="description"]');
+  if (metaDescription) metaDescription.setAttribute('content', resolveTokens(routeDescription || CONFIG.seo.description || ''));
   siteRoot.innerHTML = renderHeader() + `<main id="main">${content}</main>` + renderFooter();
+  if (page && page.id === 'dashboard') updateCalculator();
 }
 function renderSite(route) {
   currentRoute = route;
@@ -797,45 +1412,34 @@ function adminField(label, path, value, options = {}) {
   const number = options.number ? ' data-admin-type="number"' : '';
   const json = options.json ? ' data-admin-type="json"' : '';
   const color = options.color ? ' data-admin-type="color"' : '';
-  const attributes = `data-admin-field="${esc(path)}"${lines}${number}${json}${color}`;
+  const attributes = `data-admin-field="${escRaw(path)}"${lines}${number}${json}${color}`;
   const displayValue = options.lines && Array.isArray(value) ? value.join('\n') : options.json ? JSON.stringify(value, null, 2) : value;
   const control = type === 'textarea' || options.lines || options.json
-    ? `<textarea ${attributes} rows="${options.rows || 4}">${esc(displayValue)}</textarea>`
-    : `<input type="${type}" ${attributes} value="${esc(displayValue)}">`;
-  return `<div class="admin-field${full}"><label>${esc(label)}</label>${control}${options.help ? `<small>${esc(options.help)}</small>` : ''}</div>`;
+    ? `<textarea ${attributes} rows="${options.rows || 4}">${escRaw(displayValue)}</textarea>`
+    : `<input type="${type}" ${attributes} value="${escRaw(displayValue)}">`;
+  return `<div class="admin-field${full}"><label>${escRaw(label)}</label>${control}${options.help ? `<small>${escRaw(options.help)}</small>` : ''}</div>`;
 }
 function adminCheckbox(label, path, checked) {
-  return `<div class="admin-field"><label>${esc(label)} <input type="checkbox" data-admin-field="${esc(path)}" data-admin-type="checkbox" ${checked ? 'checked' : ''}></label></div>`;
+  return `<div class="admin-field"><label>${escRaw(label)} <input type="checkbox" data-admin-field="${escRaw(path)}" data-admin-type="checkbox" ${checked ? 'checked' : ''}></label></div>`;
 }
 function adminImage(path, label) {
   const value = getPath(adminDraft, path) || '';
   const friendly = value.startsWith('data:') ? '' : value;
   const preview = value ? `<img src="${esc(value)}" alt="">` : '<span>No image selected</span>';
-  return `<div class="admin-field admin-field-full"><label>${esc(label)}</label><div class="admin-image-actions"><input type="text" data-image-url="${esc(path)}" value="${esc(friendly)}" placeholder="https://example.com/image.jpg"><input type="hidden" data-admin-field="${esc(path)}" value="${esc(value)}"><input type="file" accept="image/*" data-image-upload="${esc(path)}"></div><div class="admin-image-preview" data-image-preview="${esc(path)}">${preview}</div><small>Paste an image URL or upload an image up to 1 MB. Uploads stay in this browser.</small></div>`;
+  return `<div class="admin-field admin-field-full"><label>${escRaw(label)}</label><div class="admin-image-actions"><input type="text" data-image-url="${escRaw(path)}" value="${escRaw(friendly)}" placeholder="https://example.com/image.jpg"><input type="hidden" data-admin-field="${escRaw(path)}" value="${escRaw(value)}"><input type="file" accept="image/*" data-image-upload="${escRaw(path)}"></div><div class="admin-image-preview" data-image-preview="${escRaw(path)}">${preview}</div><small>Paste an image URL or upload an image up to 1 MB. Uploads stay in this browser.</small></div>`;
 }
 function collectionControls(path, index, count) {
-  return `<div class="collection-actions"><button type="button" data-action="move-collection" data-collection="${esc(path)}" data-index="${index}" data-direction="-1" ${index === 0 ? 'disabled' : ''}>↑</button><button type="button" data-action="move-collection" data-collection="${esc(path)}" data-index="${index}" data-direction="1" ${index === count - 1 ? 'disabled' : ''}>↓</button><button type="button" data-action="delete-collection" data-collection="${esc(path)}" data-index="${index}">Delete</button></div>`;
-}
-function renderBrandAdmin() {
-  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>Brand & theme</h2><p>These values drive the public header, footer, navigation, and color system.</p></div></div><div class="admin-form-grid">${adminField('Full brand name', 'brand.name', adminDraft.brand.name)}${adminField('Header name', 'brand.shortName', adminDraft.brand.shortName)}${adminField('Tagline', 'brand.tagline', adminDraft.brand.tagline, { full: true })}${adminField('Client Portal label', 'brand.clientPortalLabel', adminDraft.brand.clientPortalLabel)}${adminField('Client Portal URL', 'brand.clientPortalUrl', adminDraft.brand.clientPortalUrl)}${adminField('Admin link label', 'brand.adminLabel', adminDraft.brand.adminLabel)}${adminField('SEO title', 'seo.title', adminDraft.seo.title, { full: true })}${adminField('SEO description', 'seo.description', adminDraft.seo.description, { full: true, type: 'textarea' })}</div>${adminImage('brand.mark', 'Brand mark')}<h3>Theme colors</h3><div class="admin-form-grid">${Object.entries({ navy: 'Navy', navyDeep: 'Deep navy', gold: 'Gold', goldLight: 'Light gold', blue: 'Blue', paper: 'Paper', mist: 'Mist', mistDeep: 'Deep mist', ink: 'Text', muted: 'Muted text', line: 'Lines', white: 'White' }).map(([key, label]) => adminField(label, `theme.${key}`, adminDraft.theme[key], { color: true })).join('')}</div></section>`;
+  return `<div class="collection-actions"><button type="button" data-action="move-collection" data-collection="${escRaw(path)}" data-index="${index}" data-direction="-1" ${index === 0 ? 'disabled' : ''}>↑</button><button type="button" data-action="move-collection" data-collection="${escRaw(path)}" data-index="${index}" data-direction="1" ${index === count - 1 ? 'disabled' : ''}>↓</button><button type="button" data-action="delete-collection" data-collection="${escRaw(path)}" data-index="${index}">Delete</button></div>`;
 }
 function renderHomeAdmin() {
   const home = adminDraft.home;
   const paragraphs = home.introParagraphs.map((paragraph, index) => adminField(`Introduction paragraph ${index + 1}`, `home.introParagraphs.${index}`, paragraph, { full: true, type: 'textarea' })).join('');
   const stats = home.stats.map((stat, index) => `<div class="collection-card"><div class="collection-card-header"><h3>Statistic ${index + 1}</h3>${collectionControls('home.stats', index, home.stats.length)}</div><div class="admin-form-grid">${adminField('Label', `home.stats.${index}.label`, stat.label)}${adminField('Value', `home.stats.${index}.value`, stat.value)}${adminField('Description', `home.stats.${index}.description`, stat.description, { full: true, type: 'textarea' })}${adminField('Footnote', `home.stats.${index}.footnote`, stat.footnote, { full: true, type: 'textarea' })}${adminField('Icon key', `home.stats.${index}.icon`, stat.icon, { help: 'building, portfolio, money, or blank' })}</div></div>`).join('');
   const values = home.values.map((value, index) => `<div class="collection-card"><div class="collection-card-header"><h3>Value card ${index + 1}</h3>${collectionControls('home.values', index, home.values.length)}</div><div class="admin-form-grid">${adminField('Title', `home.values.${index}.title`, value.title, { full: true })}${adminField('Bullets (one per line)', `home.values.${index}.bullets`, value.bullets, { full: true, lines: true })}${adminField('Icon key', `home.values.${index}.icon`, value.icon, { help: 'building, portfolio, money, or blank' })}</div></div>`).join('');
-  return `<section class="admin-panel"><h2>Home content</h2><div class="admin-form-grid">${adminField('Hero title', 'home.heroTitle', home.heroTitle, { full: true })}${adminField('Hero note', 'home.heroNote', home.heroNote, { full: true })}${adminField('Introduction title', 'home.introTitle', home.introTitle, { full: true })}${adminField('Track record title', 'home.trackTitle', home.trackTitle)}${adminField('As of label', 'home.asOf', home.asOf)}${adminField('Statistics note', 'home.statsNote', home.statsNote, { full: true, type: 'textarea' })}${adminField('Properties title', 'home.propertiesTitle', home.propertiesTitle, { full: true })}${adminField('Empty properties message', 'home.emptyProperties', home.emptyProperties, { full: true })}${adminField('Approach title', 'home.approachTitle', home.approachTitle, { full: true })}${adminField('Approach text', 'home.approachText', home.approachText, { full: true, type: 'textarea' })}${adminField('Approach link label', 'home.approachCta', home.approachCta)}</div><h3>Introduction paragraphs</h3>${paragraphs}<div class="admin-actions"><button class="button" type="button" data-action="add-paragraph" data-path="home.introParagraphs">Add paragraph</button></div></section><section class="admin-panel"><div class="admin-panel-header"><h2>Statistics</h2><button class="button" type="button" data-action="add-collection" data-collection="home.stats">Add statistic</button></div>${stats}</section><section class="admin-panel"><div class="admin-panel-header"><h2>Value cards</h2><button class="button" type="button" data-action="add-collection" data-collection="home.values">Add value card</button></div>${values}</section>`;
-}
-function renderPagesAdmin() {
-  const pages = adminDraft.pages.map((page, index) => `<div class="collection-card"><div class="collection-card-header"><h3>${esc(page.label || page.id)}</h3></div><div class="admin-form-grid">${adminField('Label', `pages.${index}.label`, page.label)}${adminField('Route', `pages.${index}.route`, page.route)}${adminField('Eyebrow', `pages.${index}.eyebrow`, page.eyebrow)}${adminField('Page title', `pages.${index}.title`, page.title)}${adminField('Description', `pages.${index}.description`, page.description, { full: true, type: 'textarea' })}${adminCheckbox('Visible', `pages.${index}.visible`, page.visible)}${adminCheckbox('Show in navigation', `pages.${index}.nav`, page.nav)}${adminCheckbox('Show in footer', `pages.${index}.footer`, page.footer)}</div></div>`).join('');
-  const legalEditor = key => {
-    const legal = adminDraft.legal[key];
-    return `<section class="admin-panel"><h2>${esc(legal.title)}</h2><div class="admin-form-grid">${adminField('Title', `legal.${key}.title`, legal.title)}${adminField('Updated label', `legal.${key}.updated`, legal.updated)}</div>${legal.paragraphs.map((paragraph, index) => adminField(`Paragraph ${index + 1}`, `legal.${key}.paragraphs.${index}`, paragraph, { full: true, type: 'textarea' })).join('')}<div class="admin-actions"><button class="button" type="button" data-action="add-paragraph" data-path="legal.${key}.paragraphs">Add paragraph</button><button class="button" type="button" data-action="delete-paragraph" data-path="legal.${key}.paragraphs" data-index="${legal.paragraphs.length - 1}">Remove last</button></div></section>`;
-  };
-  return `<section class="admin-panel"><h2>Pages & navigation</h2><p>Visibility and footer settings control the public links.</p>${pages}</section><section class="admin-panel"><h2>About & contact</h2><div class="admin-form-grid">${adminField('About title', 'about.title', adminDraft.about.title, { full: true })}${adminField('About description', 'about.description', adminDraft.about.description, { full: true, type: 'textarea' })}${adminDraft.about.paragraphs.map((paragraph, index) => adminField(`About paragraph ${index + 1}`, `about.paragraphs.${index}`, paragraph, { full: true, type: 'textarea' })).join('')}<div class="admin-actions"><button class="button" type="button" data-action="add-paragraph" data-path="about.paragraphs">Add about paragraph</button><button class="button" type="button" data-action="delete-paragraph" data-path="about.paragraphs" data-index="${adminDraft.about.paragraphs.length - 1}">Remove last</button></div>${adminField('Contact title', 'contact.title', adminDraft.contact.title, { full: true })}${adminField('Contact description', 'contact.description', adminDraft.contact.description, { full: true, type: 'textarea' })}${adminField('Phone', 'contact.phone', adminDraft.contact.phone)}${adminField('Email', 'contact.email', adminDraft.contact.email)}${adminField('Locations (JSON)', 'contact.locations', adminDraft.contact.locations, { full: true, json: true, rows: 6 })}${adminField('Social links (JSON)', 'contact.social', adminDraft.contact.social, { full: true, json: true, rows: 6 })}${adminField('Form name label', 'contact.form.nameLabel', adminDraft.contact.form.nameLabel)}${adminField('Form email label', 'contact.form.emailLabel', adminDraft.contact.form.emailLabel)}${adminField('Form message label', 'contact.form.messageLabel', adminDraft.contact.form.messageLabel)}${adminField('Form submit label', 'contact.form.submitLabel', adminDraft.contact.form.submitLabel)}${adminField('Form confirmation', 'contact.form.confirmation', adminDraft.contact.form.confirmation, { full: true, type: 'textarea' })}</div></section>${legalEditor('privacy')}${legalEditor('terms')}${legalEditor('disclosure')}<section class="admin-panel"><h2>Not found page</h2><div class="admin-form-grid">${adminField('Title', 'notFound.title', adminDraft.notFound.title)}${adminField('Text', 'notFound.text', adminDraft.notFound.text, { full: true, type: 'textarea' })}${adminField('Link label', 'notFound.linkLabel', adminDraft.notFound.linkLabel)}</div></section><section class="admin-panel"><h2>Footer legal</h2><div class="admin-form-grid">${adminField('Copyright', 'legal.copyright', adminDraft.legal.copyright, { full: true })}${adminField('Footer disclaimer', 'legal.disclaimer', adminDraft.legal.disclaimer, { full: true, type: 'textarea' })}${adminField('Powered by', 'legal.poweredBy', adminDraft.legal.poweredBy, { full: true })}</div></section>`;
+  return `<section class="admin-panel"><h2>Home content</h2><div class="admin-form-grid">${adminField('Hero title', 'home.heroTitle', home.heroTitle, { full: true })}${adminField('Hero note', 'home.heroNote', home.heroNote, { full: true })}${adminField('Introduction title', 'home.introTitle', home.introTitle, { full: true })}${adminField('Track record title', 'home.trackTitle', home.trackTitle)}${adminField('As of label', 'home.asOf', home.asOf)}${adminField('Statistics note', 'home.statsNote', home.statsNote, { full: true, type: 'textarea' })}${adminField('Properties title', 'home.propertiesTitle', home.propertiesTitle, { full: true })}${adminField('Property type label', 'home.propertyTypeLabel', home.propertyTypeLabel)}${adminField('Empty properties message', 'home.emptyProperties', home.emptyProperties, { full: true })}${adminField('Approach title', 'home.approachTitle', home.approachTitle, { full: true })}${adminField('Approach text', 'home.approachText', home.approachText, { full: true, type: 'textarea' })}${adminField('Approach link label', 'home.approachCta', home.approachCta)}</div><h3>Introduction paragraphs</h3>${paragraphs}<div class="admin-actions"><button class="button" type="button" data-action="add-paragraph" data-path="home.introParagraphs">Add paragraph</button></div></section><section class="admin-panel"><div class="admin-panel-header"><h2>Statistics</h2><button class="button" type="button" data-action="add-collection" data-collection="home.stats">Add statistic</button></div>${stats}</section><section class="admin-panel"><div class="admin-panel-header"><h2>Value cards</h2><button class="button" type="button" data-action="add-collection" data-collection="home.values">Add value card</button></div>${values}</section>`;
 }
 function renderPropertiesAdmin() {
-  const cards = adminDraft.properties.map((property, index) => `<div class="collection-card"><div class="collection-card-header"><h3>${esc(property.name || 'New property')}</h3>${collectionControls('properties', index, adminDraft.properties.length)}</div><div class="admin-form-grid">${adminField('ID', `properties.${index}.id`, property.id)}${adminField('Name', `properties.${index}.name`, property.name)}${adminField('Location', `properties.${index}.location`, property.location)}${adminField('Property type', `properties.${index}.type`, property.type)}${adminField('Description', `properties.${index}.description`, property.description, { full: true, type: 'textarea' })}${adminField('Details (one per line)', `properties.${index}.details`, property.details, { full: true, lines: true })}${adminField('Original listing URL', `properties.${index}.url`, property.url, { full: true })}${adminField('Original listing label', `properties.${index}.urlLabel`, property.urlLabel || '', { full: true })}</div>${adminImage(`properties.${index}.image`, 'Property image')}</div>`).join('');
+  const cards = adminDraft.properties.map((property, index) => `<div class="collection-card"><div class="collection-card-header"><h3>${escRaw(property.name || 'New property')}</h3>${collectionControls('properties', index, adminDraft.properties.length)}</div><div class="admin-form-grid">${adminField('ID', `properties.${index}.id`, property.id)}${adminField('Name', `properties.${index}.name`, property.name)}${adminField('Location', `properties.${index}.location`, property.location)}${adminField('Property type', `properties.${index}.type`, property.type)}${adminField('Description', `properties.${index}.description`, property.description, { full: true, type: 'textarea' })}${adminField('Details (one per line)', `properties.${index}.details`, property.details, { full: true, lines: true })}${adminField('Original listing URL', `properties.${index}.url`, property.url, { full: true })}${adminField('Original listing label', `properties.${index}.urlLabel`, property.urlLabel || '', { full: true })}</div>${adminImage(`properties.${index}.image`, 'Property image')}</div>`).join('');
   return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>Properties</h2><p>Properties power the home cards, Portfolio page, and detail routes.</p></div><button class="button" type="button" data-action="add-collection" data-collection="properties">Add property</button></div>${cards}</section>`;
 }
 function renderImagesAdmin() {
@@ -847,23 +1451,102 @@ function getLeads() {
 }
 function renderLeadsAdmin() {
   const leads = getLeads();
-  const rows = leads.map(lead => `<tr><td>${esc(lead.name)}</td><td>${esc(lead.email)}</td><td>${esc(lead.message)}</td><td>${esc(lead.date)}</td></tr>`).join('');
-  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>Leads</h2><p>Contact-form submissions are stored only in this browser.</p></div><div class="admin-actions"><button class="button" type="button" data-action="export-leads">Export CSV</button><button class="button" type="button" data-action="clear-leads">Clear leads</button></div></div>${leads.length ? `<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>` : '<p>No leads have been submitted yet.</p>'}</section>`;
+  const rows = leads.map(lead => `<tr><td>${escRaw(lead.name)}</td><td>${escRaw(lead.email)}</td><td>${escRaw(lead.message)}</td><td>${escRaw(lead.date)}</td></tr>`).join('');
+  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>${esc(adminDraft.dashboard.leadsLabel || 'Leads')}</h2><p>Contact-form submissions are stored only in this browser.</p></div><div class="admin-actions"><button class="button" type="button" data-action="export-leads">Export CSV</button><button class="button" type="button" data-action="clear-leads">Clear leads</button></div></div>${leads.length ? `<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>` : '<p>No leads have been submitted yet.</p>'}</section>`;
 }
 function renderDataAdmin() {
-  return `<section class="admin-panel"><h2>Configuration data</h2><p>Export the complete editable configuration, import a JSON backup, or reset to the reference defaults.</p><textarea class="admin-field admin-json" id="admin-json" aria-label="Configuration JSON">${esc(JSON.stringify(adminDraft, null, 2))}</textarea><div class="admin-actions"><button class="button button-dark" type="button" data-action="save-config">Save configuration</button><button class="button" type="button" data-action="export-config">Export JSON</button><button class="button" type="button" data-action="import-config">Import JSON</button><button class="button" type="button" data-action="reset-config">Reset to defaults</button></div></section>`;
+  return `<section class="admin-panel"><h2>Configuration data</h2><p>Export the complete editable configuration, import a JSON backup, or reset to the reference defaults.</p><textarea class="admin-field admin-json" id="admin-json" aria-label="Configuration JSON">${escRaw(JSON.stringify(adminDraft, null, 2))}</textarea><div class="admin-actions"><button class="button button-dark" type="button" data-action="save-config">Save configuration</button><button class="button" type="button" data-action="export-config">Export JSON</button><button class="button" type="button" data-action="import-config">Import JSON</button><button class="button" type="button" data-action="reset-config">Reset to defaults</button></div></section>`;
 }
+function adminCollection(path, title, fields, addLabel) {
+  const collection = getPath(adminDraft, path) || [];
+  const cards = collection.map((item, index) => {
+    const controls = collectionControls(path, index, collection.length);
+    const body = fields.map(field => {
+      const [label, key, options = {}] = field;
+      if (key === 'image' || key === 'photo' || key === 'logo') return adminImage(`${path}.${index}.${key}`, label);
+      return adminField(label, `${path}.${index}.${key}`, item[key] ?? '', options);
+    }).join('');
+    const heading = item.name || item.question || item.label || `${title} ${index + 1}`;
+    return `<div class="collection-card"><div class="collection-card-header"><h3>${escRaw(heading)}</h3>${controls}</div><div class="admin-form-grid">${body}</div></div>`;
+  }).join('');
+  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>${escRaw(title)}</h2><p>Add, reorder, or remove entries. These changes apply to every relevant public view.</p></div><button class="button" type="button" data-action="add-collection" data-collection="${escRaw(path)}">${escRaw(addLabel || `Add ${title.toLowerCase()}`)}</button></div>${cards || '<p>No entries yet. Use the add button to create one.</p>'}</section>`;
+}
+function adminLegalEditor(key) {
+  const legal = adminDraft.legal[key];
+  const paragraphs = legal.paragraphs.map((paragraph, index) => adminField(`Paragraph ${index + 1}`, `legal.${key}.paragraphs.${index}`, paragraph, { full: true, type: 'textarea' })).join('');
+  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>${escRaw(legal.title)}</h2><p>Shared legal content. Use {{brand.name}} or {{brand.legalName}} to propagate the global names.</p></div></div><div class="admin-form-grid">${adminField('Title', `legal.${key}.title`, legal.title)}${adminField('Updated label', `legal.${key}.updated`, legal.updated)}</div>${paragraphs}<div class="admin-actions"><button class="button" type="button" data-action="add-paragraph" data-path="legal.${key}.paragraphs">Add paragraph</button><button class="button" type="button" data-action="delete-paragraph" data-path="legal.${key}.paragraphs" data-index="${Math.max(0, legal.paragraphs.length - 1)}">Remove last</button></div></section>`;
+}
+function renderBrandAdmin() {
+  const colors = Object.entries({ navy: 'Navy', navyDeep: 'Deep navy', gold: 'Gold', goldLight: 'Light gold', blue: 'Blue', paper: 'Paper', mist: 'Mist', mistDeep: 'Deep mist', ink: 'Text', muted: 'Muted text', line: 'Lines', white: 'White' });
+  const form = adminDraft.contact.form;
+  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>Global site settings</h2><p>Change shared identity, contact, legal, and theme values here once. Public pages resolve these values automatically.</p></div></div><div class="admin-form-grid">
+    ${adminField('Site name', 'brand.name', adminDraft.brand.name, { help: 'Used in the header and wherever {{brand.name}} is used.' })}
+    ${adminField('Legal entity name', 'brand.legalName', adminDraft.brand.legalName, { help: 'Used in legal content wherever {{brand.legalName}} is used.' })}
+    ${adminField('Tagline', 'brand.tagline', adminDraft.brand.tagline, { full: true })}
+    ${adminField('Client Portal label', 'brand.clientPortalLabel', adminDraft.brand.clientPortalLabel)}
+    ${adminField('Client Portal URL', 'brand.clientPortalUrl', adminDraft.brand.clientPortalUrl)}
+    ${adminField('Admin link label', 'brand.adminLabel', adminDraft.brand.adminLabel)}
+    ${adminField('SEO title', 'seo.title', adminDraft.seo.title, { full: true })}
+    ${adminField('SEO description', 'seo.description', adminDraft.seo.description, { full: true, type: 'textarea' })}
+  </div>${adminImage('brand.mark', 'Brand mark')}</section>
+  <section class="admin-panel"><h2>Contact & footer</h2><div class="admin-form-grid">${adminField('Contact eyebrow', 'contact.eyebrow', adminDraft.contact.eyebrow)}${adminField('Contact title', 'contact.title', adminDraft.contact.title)}${adminField('Contact description', 'contact.description', adminDraft.contact.description, { full: true, type: 'textarea' })}${adminField('Phone', 'contact.phone', adminDraft.contact.phone)}${adminField('Email', 'contact.email', adminDraft.contact.email)}${adminField('Form name label', 'contact.form.nameLabel', form.nameLabel)}${adminField('Form email label', 'contact.form.emailLabel', form.emailLabel)}${adminField('Form message label', 'contact.form.messageLabel', form.messageLabel)}${adminField('Form submit label', 'contact.form.submitLabel', form.submitLabel)}${adminField('Form confirmation', 'contact.form.confirmation', form.confirmation, { full: true, type: 'textarea' })}${adminField('Copyright', 'legal.copyright', adminDraft.legal.copyright, { full: true })}${adminField('Footer disclaimer', 'legal.disclaimer', adminDraft.legal.disclaimer, { full: true, type: 'textarea' })}${adminField('Powered by', 'legal.poweredBy', adminDraft.legal.poweredBy, { full: true })}</div>${adminCollection('contact.locations', 'Office locations', [['Label', 'label'], ['URL', 'url', { full: true }]], 'Add office location')}${adminCollection('contact.social', 'Social links', [['Label', 'label'], ['URL', 'url', { full: true }]], 'Add social link')}</section>
+  <section class="admin-panel"><h2>Global legal content</h2><p>Privacy, terms, and disclaimer content is edited here, not separately on each page.</p></section>${adminLegalEditor('privacy')}${adminLegalEditor('terms')}${adminLegalEditor('disclosure')}
+  <section class="admin-panel"><h2>Theme colors</h2><p>One palette controls the header, buttons, cards, charts, and admin.</p><div class="admin-form-grid">${colors.map(([key, label]) => adminField(label, `theme.${key}`, adminDraft.theme[key], { color: true })).join('')}</div></section>
+  <section class="admin-panel"><h2>Master configuration</h2><p>For bulk edits, edit the complete JSON below and save. Guided fields above remain available for everyday changes.</p><textarea class="admin-field admin-json" id="admin-json" aria-label="Master configuration JSON">${escRaw(JSON.stringify(adminDraft, null, 2))}</textarea><div class="admin-actions"><button class="button button-dark" type="button" data-action="save-config">Save settings</button><button class="button" type="button" data-action="export-config">Export JSON</button><button class="button" type="button" data-action="import-config">Import JSON</button></div></section>`;
+}
+function renderPagesAdmin() {
+  const pages = adminDraft.pages.map((page, index) => {
+    let contentFields;
+    if (page.id === 'portfolio') {
+      contentFields = `${adminField('Eyebrow', `pages.${index}.eyebrow`, page.eyebrow)}${adminField('Page title', `pages.${index}.title`, page.title)}${adminField('Description', `pages.${index}.description`, page.description, { full: true, type: 'textarea' })}`;
+    } else if (['privacy', 'terms', 'disclosure'].includes(page.id)) {
+      contentFields = `${adminField('Eyebrow', `pages.${index}.eyebrow`, page.eyebrow)}${adminField('Description', `pages.${index}.description`, page.description, { full: true, type: 'textarea' })}<div class="admin-field admin-field-full"><small>The legal page title is edited in Site settings → Global legal content.</small></div>`;
+    } else {
+      contentFields = '<div class="admin-field admin-field-full"><small>Heading and copy are edited in this page’s dedicated admin section, not duplicated here.</small></div>';
+    }
+    return `<div class="collection-card"><div class="collection-card-header"><h3>${escRaw(page.label || page.id)}</h3></div><div class="admin-form-grid">${adminField('Label', `pages.${index}.label`, page.label)}${adminField('Route', `pages.${index}.route`, page.route)}${contentFields}${adminCheckbox('Visible', `pages.${index}.visible`, page.visible)}${adminCheckbox('Show in navigation', `pages.${index}.nav`, page.nav)}${adminCheckbox('Show in footer', `pages.${index}.footer`, page.footer)}</div></div>`;
+  }).join('');
+  const about = adminDraft.about;
+  const paragraphs = about.paragraphs.map((paragraph, index) => adminField(`About paragraph ${index + 1}`, `about.paragraphs.${index}`, paragraph, { full: true, type: 'textarea' })).join('');
+  return `<section class="admin-panel"><h2>Pages & navigation</h2><p>Page labels, routes, visibility, and footer links are managed here. Dedicated content tabs own the remaining page copy.</p>${pages}</section><section class="admin-panel"><h2>About page</h2><div class="admin-form-grid">${adminField('Eyebrow', 'about.eyebrow', about.eyebrow)}${adminField('Title', 'about.title', about.title)}${adminField('Description', 'about.description', about.description, { full: true, type: 'textarea' })}</div>${paragraphs}<div class="admin-actions"><button class="button" type="button" data-action="add-paragraph" data-path="about.paragraphs">Add paragraph</button><button class="button" type="button" data-action="delete-paragraph" data-path="about.paragraphs" data-index="${Math.max(0, about.paragraphs.length - 1)}">Remove last</button></div></section><section class="admin-panel"><h2>Not found page</h2><div class="admin-form-grid">${adminField('Title', 'notFound.title', adminDraft.notFound.title)}${adminField('Text', 'notFound.text', adminDraft.notFound.text, { full: true, type: 'textarea' })}${adminField('Link label', 'notFound.linkLabel', adminDraft.notFound.linkLabel)}</div></section>`;
+}
+function renderOfferingsAdmin() {
+  const intro = adminDraft.offeringsIntro;
+  return `<section class="admin-panel"><h2>Offerings introduction</h2><div class="admin-form-grid">${adminField('Eyebrow', 'offeringsIntro.eyebrow', intro.eyebrow)}${adminField('Title', 'offeringsIntro.title', intro.title)}${adminField('Description', 'offeringsIntro.description', intro.description, { full: true, type: 'textarea' })}${adminField('Return label', 'offeringsIntro.returnLabel', intro.returnLabel)}${adminField('Hold label', 'offeringsIntro.holdLabel', intro.holdLabel)}${adminField('Minimum label', 'offeringsIntro.minimumLabel', intro.minimumLabel)}${adminField('Learn more label', 'offeringsIntro.learnMoreLabel', intro.learnMoreLabel)}${adminField('Disclaimer', 'offeringsDisclaimer', adminDraft.offeringsDisclaimer, { full: true, type: 'textarea' })}</div></section>${adminCollection('offerings', 'Offerings', [['Name', 'name'], ['Location', 'location'], ['Type', 'type'], ['Lower return %', 'irrLow', { number: true }], ['Upper return %', 'irrHigh', { number: true }], ['Hold years', 'years', { number: true }], ['Minimum investment', 'minimum', { number: true }], ['Description', 'description', { full: true, type: 'textarea' }], ['Start date', 'startDate', { type: 'datetime-local' }], ['End date', 'endDate', { type: 'datetime-local' }], ['URL', 'url', { full: true }], ['URL label', 'urlLabel', { full: true }]], 'Add offering')}`;
+}
+function renderDashboardAdmin() {
+  const dashboard = adminDraft.dashboard; const calc = adminDraft.calculator;
+  return `<section class="admin-panel"><h2>Dashboard content</h2><div class="admin-form-grid">${adminField('Eyebrow', 'dashboard.eyebrow', dashboard.eyebrow)}${adminField('Title', 'dashboard.title', dashboard.title)}${adminField('Description', 'dashboard.description', dashboard.description, { full: true, type: 'textarea' })}${adminField('Statistics title', 'dashboard.statsTitle', dashboard.statsTitle, { full: true })}${adminField('Chart title', 'dashboard.chartTitle', dashboard.chartTitle)}${adminField('Chart note', 'dashboard.chartNote', dashboard.chartNote, { full: true, type: 'textarea' })}${adminField('Properties label', 'dashboard.propertiesLabel', dashboard.propertiesLabel)}${adminField('Offerings label', 'dashboard.offeringsLabel', dashboard.offeringsLabel)}${adminField('Leads label', 'dashboard.leadsLabel', dashboard.leadsLabel)}</div></section><section class="admin-panel"><h2>Calculator content</h2><div class="admin-form-grid">${adminField('Eyebrow', 'calculator.eyebrow', calc.eyebrow)}${adminField('Title', 'calculator.title', calc.title)}${adminField('Description', 'calculator.description', calc.description, { full: true, type: 'textarea' })}${adminField('Amount label', 'calculator.amountLabel', calc.amountLabel)}${adminField('Plan label', 'calculator.vehicleLabel', calc.vehicleLabel)}${adminField('Hold period label', 'calculator.yearsLabel', calc.yearsLabel)}${adminField('Start date label', 'calculator.startLabel', calc.startLabel)}${adminField('End date label', 'calculator.endLabel', calc.endLabel)}${adminField('Plan window label', 'calculator.planWindowLabel', calc.planWindowLabel)}${adminField('Default amount', 'calculator.amountDefault', calc.amountDefault, { number: true })}${adminField('Default hold years', 'calculator.yearsDefault', calc.yearsDefault, { number: true })}${adminField('Currency symbol', 'calculator.currency', calc.currency)}${adminField('Date not set label', 'calculator.dateNotSet', calc.dateNotSet)}${adminField('Profit label', 'calculator.profitLabel', calc.profitLabel)}${adminField('Plan end label', 'calculator.planEndLabel', calc.planEndLabel)}${adminField('Exit value label', 'calculator.exitLabel', calc.exitLabel)}${adminField('Line chart title', 'calculator.lineChartTitle', calc.lineChartTitle)}${adminField('Bar chart title', 'calculator.barChartTitle', calc.barChartTitle)}${adminField('Chart note', 'calculator.chartNote', calc.chartNote, { full: true, type: 'textarea' })}${adminField('Table title', 'calculator.tableTitle', calc.tableTitle)}${adminField('Table headers (one per line)', 'calculator.tableHeaders', calc.tableHeaders, { lines: true })}${adminField('Illustration stamp', 'calculator.stamp', calc.stamp, { full: true, type: 'textarea' })}${adminField('Calculator note', 'calculator.note', calc.note, { full: true, type: 'textarea' })}</div></section>`;
+}
+function renderInvestorsAdmin() {
+  const investors = adminDraft.investors;
+  return `<section class="admin-panel"><h2>Investor resources</h2><div class="admin-form-grid">${adminField('Eyebrow', 'investors.eyebrow', investors.eyebrow)}${adminField('Title', 'investors.title', investors.title)}${adminField('Description', 'investors.description', investors.description, { full: true, type: 'textarea' })}${adminField('Publishing caveat', 'investors.caveat', investors.caveat, { full: true, type: 'textarea' })}</div></section>${adminCollection('investors.items', 'Investor comments', [['Name', 'name'], ['Role', 'role'], ['Quote', 'quote', { full: true, type: 'textarea' }], ['Photo', 'image']], 'Add investor comment')}`;
+}
+function renderFaqAdmin() {
+  const faq = adminDraft.faq;
+  return `<section class="admin-panel"><h2>FAQ content</h2><div class="admin-form-grid">${adminField('Eyebrow', 'faq.eyebrow', faq.eyebrow)}${adminField('Title', 'faq.title', faq.title)}${adminField('Description', 'faq.description', faq.description, { full: true, type: 'textarea' })}</div></section>${adminCollection('faq.items', 'Frequently asked questions', [['Question', 'question', { full: true }], ['Answer', 'answer', { full: true, type: 'textarea' }]], 'Add question')}`;
+}
+function renderTeamAdmin() {
+  const team = adminDraft.team; const partners = adminDraft.partners;
+  return `<section class="admin-panel"><h2>Team & partners</h2><div class="admin-form-grid">${adminField('Team eyebrow', 'team.eyebrow', team.eyebrow)}${adminField('Team title', 'team.title', team.title)}${adminField('Team description', 'team.description', team.description, { full: true, type: 'textarea' })}${adminField('Partners eyebrow', 'partners.eyebrow', partners.eyebrow)}${adminField('Partners title', 'partners.title', partners.title)}${adminField('Partners description', 'partners.description', partners.description, { full: true, type: 'textarea' })}</div></section>${adminCollection('team.items', 'Team profiles', [['Name', 'name'], ['Role', 'role'], ['Biography', 'bio', { full: true, type: 'textarea' }], ['Photo', 'image']], 'Add team profile')}${adminCollection('partners.items', 'Partners', [['Name', 'name'], ['URL', 'url', { full: true }], ['Logo', 'logo']], 'Add partner')}`;
+}
+
 function renderAdmin() {
+  masterJsonDirty = false;
   if (!isAdminUnlocked()) {
     adminRoot.innerHTML = `<div class="admin-topbar"><div class="admin-topbar-inner"><a class="brand" href="#/">${brandMarkup()}</a><a href="#/">Back to site</a></div></div><div class="container"><div class="admin-gate"><h1>Previewer access</h1><p>Enter the preview password to edit this browser’s site configuration.</p><form id="admin-login"><div class="field"><label for="admin-password">Password</label><input id="admin-password" type="password" required></div><button class="button button-dark" type="submit">Unlock</button></form></div></div>`;
     return;
   }
   if (!adminDraft) adminDraft = deepClone(CONFIG);
-  const tabs = [{ key: 'brand', label: 'Brand & theme' }, { key: 'home', label: 'Home content' }, { key: 'pages', label: 'Pages & legal' }, { key: 'properties', label: 'Properties' }, { key: 'images', label: 'Images' }, { key: 'leads', label: 'Leads' }, { key: 'data', label: 'Data' }];
+  const tabs = [{ key: 'brand', label: 'Site settings' }, { key: 'home', label: 'Home content' }, { key: 'pages', label: 'Pages' }, { key: 'properties', label: 'Properties' }, { key: 'offerings', label: 'Offerings' }, { key: 'dashboard', label: 'Dashboard' }, { key: 'investors', label: 'Investors & FAQ' }, { key: 'team', label: 'Team & partners' }, { key: 'images', label: 'Images' }, { key: 'leads', label: 'Leads' }, { key: 'data', label: 'Data' }];
   let content = renderBrandAdmin();
   if (adminTab === 'home') content = renderHomeAdmin();
   else if (adminTab === 'pages') content = renderPagesAdmin();
   else if (adminTab === 'properties') content = renderPropertiesAdmin();
+  else if (adminTab === 'offerings') content = renderOfferingsAdmin();
+  else if (adminTab === 'dashboard') content = renderDashboardAdmin();
+  else if (adminTab === 'investors') content = renderInvestorsAdmin() + renderFaqAdmin();
+  else if (adminTab === 'team') content = renderTeamAdmin();
   else if (adminTab === 'images') content = renderImagesAdmin();
   else if (adminTab === 'leads') content = renderLeadsAdmin();
   else if (adminTab === 'data') content = renderDataAdmin();
@@ -885,6 +1568,15 @@ function route() {
 }
 function saveConfig() {
   if (!adminDraft) return;
+  if (masterJsonDirty) {
+    const editor = document.getElementById('admin-json');
+    try {
+      const imported = JSON.parse(editor ? editor.value : '{}');
+      if (!imported || typeof imported !== 'object' || Array.isArray(imported)) throw new Error('Configuration must be an object.');
+      adminDraft = mergeConfig(DEFAULT_CONFIG, imported);
+      masterJsonDirty = false;
+    } catch (error) { showToast('Invalid JSON configuration. Check the master configuration and try again.'); return; }
+  }
   if (!writeStore(CONFIG.admin.overrideKey, JSON.stringify(adminDraft))) { showToast('Could not save to this browser.'); return; }
   CONFIG = mergeConfig(DEFAULT_CONFIG, adminDraft);
   applyTheme();
@@ -911,6 +1603,13 @@ function updateImagePreview(path) {
 function blankCollection(path) {
   if (path === 'properties') return { id: 'new-property', name: 'New property', location: '', type: '', image: '', description: '', details: [], url: '', urlLabel: 'View original listing' };
   if (path === 'home.stats') return { label: 'New statistic', value: '', description: '', footnote: '', icon: '' };
+  if (path === 'home.values') return { title: 'New value card', bullets: [], icon: 'building' };
+  if (path === 'offerings') return { id: 'new-offering', name: 'New offering', location: '', type: '', irrLow: 0, irrHigh: 0, years: 5, minimum: 0, description: '', startDate: '', endDate: '', url: '', urlLabel: 'Learn more' };
+  if (path === 'contact.locations' || path === 'contact.social') return { label: '', url: '' };
+  if (path === 'investors.items') return { name: '', role: '', quote: '', image: '' };
+  if (path === 'faq.items') return { question: '', answer: '' };
+  if (path === 'team.items') return { name: '', role: '', bio: '', image: '' };
+  if (path === 'partners.items') return { name: '', url: '', logo: '' };
   return { title: 'New value card', bullets: [], icon: 'building' };
 }
 function downloadFile(name, content, type) {
@@ -924,11 +1623,27 @@ function downloadFile(name, content, type) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+function syncMasterJson() {
+  masterJsonDirty = false;
+  const editor = document.getElementById('admin-json');
+  if (editor && adminDraft) editor.value = JSON.stringify(adminDraft, null, 2);
+}
+function handleCalculatorEvent(target, isChange = false) {
+  if (!target.closest('#calculator')) return false;
+  const id = target.id;
+  if (!['calc-amount', 'calc-vehicle', 'calc-years', 'calc-start', 'calc-end'].includes(id)) return false;
+  if (id === 'calc-vehicle' && isChange) setCalculatorPlanDates();
+  if (id === 'calc-start') syncEndFromYears();
+  if (id === 'calc-end') syncYearsFromDates();
+  if (id === 'calc-years') syncEndFromYears();
+  updateCalculator();
+  return true;
+}
 function exportLeads() {
   const leads = getLeads();
   const quote = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
   const rows = [['Name', 'Email', 'Message', 'Date'], ...leads.map(lead => [lead.name, lead.email, lead.message, lead.date])];
-  downloadFile('midloch-leads.csv', rows.map(row => row.map(quote).join(',')).join('\n'), 'text/csv');
+  downloadFile((CONFIG.brand.name || 'site').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-leads.csv', rows.map(row => row.map(quote).join(',')).join('\n'), 'text/csv');
 }
 
 document.addEventListener('click', event => {
@@ -939,6 +1654,12 @@ document.addEventListener('click', event => {
     const nav = document.getElementById('primary-nav');
     const open = nav.classList.toggle('is-open');
     trigger.setAttribute('aria-expanded', String(open));
+  } else if (action === 'toggle-faq') {
+    const answer = document.getElementById(trigger.getAttribute('aria-controls'));
+    if (answer) {
+      answer.hidden = !answer.hidden;
+      trigger.setAttribute('aria-expanded', String(!answer.hidden));
+    }
   } else if (action === 'admin-tab') {
     adminTab = trigger.dataset.tab;
     renderAdmin();
@@ -967,11 +1688,16 @@ document.addEventListener('click', event => {
   } else if (action === 'delete-paragraph') {
     getPath(adminDraft, trigger.dataset.path).splice(Number(trigger.dataset.index), 1);
     renderAdmin();
-  } else if (action === 'export-config') downloadFile('midloch-config.json', JSON.stringify(adminDraft, null, 2), 'application/json');
+  } else if (action === 'export-config') {
+    const editor = document.getElementById('admin-json');
+    const content = masterJsonDirty && editor ? editor.value : JSON.stringify(adminDraft, null, 2);
+    downloadFile('site-config.json', content, 'application/json');
+  }
   else if (action === 'import-config') {
     try {
       const imported = JSON.parse(document.getElementById('admin-json').value);
       adminDraft = mergeConfig(DEFAULT_CONFIG, imported);
+      masterJsonDirty = false;
       saveConfig();
     } catch (error) { showToast('Invalid JSON configuration.'); }
   } else if (action === 'reset-config') {
@@ -991,12 +1717,15 @@ document.addEventListener('click', event => {
 
 document.addEventListener('input', event => {
   const target = event.target;
+  if (handleCalculatorEvent(target)) return;
+  if (target.id === 'admin-json' && adminDraft) { masterJsonDirty = true; return; }
   if (target.dataset.imageUrl && adminDraft) {
     const path = target.dataset.imageUrl;
     setPath(adminDraft, path, target.value);
     const hidden = [...document.querySelectorAll('[data-admin-field]')].find(input => input.dataset.adminField === path);
     if (hidden) hidden.value = target.value;
     updateImagePreview(path);
+    syncMasterJson();
     schedulePreview();
     return;
   }
@@ -1012,10 +1741,12 @@ document.addEventListener('input', event => {
   }
   setPath(adminDraft, field.dataset.adminField, value);
   if (field.dataset.adminField.startsWith('theme.')) applyTheme();
+  syncMasterJson();
   schedulePreview();
 });
 
 document.addEventListener('change', event => {
+  if (handleCalculatorEvent(event.target, true)) return;
   const upload = event.target.closest('[data-image-upload]');
   if (!upload || !adminDraft) return;
   const file = upload.files && upload.files[0];
@@ -1030,6 +1761,7 @@ document.addEventListener('change', event => {
     const friendly = document.querySelector(`[data-image-url="${path}"]`);
     if (friendly) friendly.value = '';
     updateImagePreview(path);
+    syncMasterJson();
     schedulePreview();
   };
   reader.readAsDataURL(file);
@@ -1054,7 +1786,7 @@ document.addEventListener('submit', event => {
     writeStore(CONFIG.admin.leadsKey, JSON.stringify(leads));
     event.target.reset();
     const confirmation = document.getElementById('contact-confirmation');
-    if (confirmation) { confirmation.textContent = CONFIG.contact.form.confirmation; confirmation.hidden = false; }
+    if (confirmation) { confirmation.textContent = resolveTokens(CONFIG.contact.form.confirmation); confirmation.hidden = false; }
   }
 });
 
