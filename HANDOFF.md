@@ -2,16 +2,19 @@
 
 ## Current status
 
-- Branch `arena/649bc793-housing` contains the neutral property site and server-backed administration implementation in PR #6. The pull request is open; production has not been promoted for this revision.
-- The recovery implementation includes a one-time recovery code and optional email recovery. Local automated tests and a real-browser mobile recovery probe cover the flow, including replay and concurrent-use protection.
-- Hosted Neon connectivity and schema initialization were verified by a one-off preview build that successfully ran `SELECT 1`. Hosted admin recovery and the recovery forms still require verification on a preview accessible past Vercel Deployment Protection. Email delivery is not configured yet.
+- The rebuild is implemented on `arena/649bc793-housing`.
+- The old recovery-code/email-recovery routes and UI have been removed.
+- Local automated tests and real-browser probes cover the new public site, admin setup/content editor, and client account flow.
+- Hosted production behavior is not verified by this source change. Vercel Deployment Protection was left unchanged; a protected hosted URL can still show a Vercel login page.
 
 ## Architecture
 
 - `index.html`, `styles.css`, and `app.js` are a dependency-free browser application. Hash routes keep navigation working on static hosting.
-- `site-defaults.json` is the neutral starting configuration. It contains no sample listings, statistics, business claims, or third-party branding.
-- `api/` contains Vercel-compatible Node request handlers. `server.js` exposes the same handlers locally and serves only the public static files.
-- `api/_lib/database.js` supports PostgreSQL in production and SQLite for local development and tests. Both adapters use the same schema and transactional inquiry workflow.
+- `site-defaults.json` is the Midloch content source. The browser loads `/api/config` first and falls back to this file when the API is unavailable.
+- `assets/` contains the local Midloch hero, property, brand, and icon assets.
+- `api/index.js` is the single Vercel serverless function. It dispatches to the route modules in `handlers/`; `vercel.json` rewrites `/api/(.*)` to that function with the original path. This keeps the deployment within the Hobby plan's 12-function limit.
+- `api/_lib/` contains shared database, authentication, configuration, security, and HTTP helpers. `server.js` uses the same dispatcher locally and serves public static files and assets.
+- `api/_lib/database.js` supports PostgreSQL in production and SQLite for local development and tests. Both adapters use parameterized queries and transactional workflows where required.
 - `pg` is the only runtime npm dependency. There is no front-end build step.
 
 ## Database
@@ -20,79 +23,69 @@ The schema creates these tables on first use:
 
 - `site_config`: one saved JSON configuration document
 - `inquiries`: server-side contact messages and inbox status
-- `admin_account`: the current password hash and recovery contact
-- `admin_recovery_tokens`: hashed, expiring email recovery tokens
-- `admin_sessions`: hashed session tokens, CSRF tokens, and expiration times
+- `admin_account`: the administrator password hash
+- `admin_setup_tokens`: temporary single-use setup credentials
+- `admin_sessions`: hashed admin session tokens, CSRF tokens, and expiration times
+- `user_accounts`: registered client profiles and password hashes
+- `user_sessions`: hashed client session tokens and expiration times
+- `investments`: client investment requests and review status
 - `rate_limits`: fixed-window counters keyed by scope, subject, and window
-- `idempotency_keys`: original response bodies and request hashes for safe retries
+- `idempotency_keys`: original inquiry responses and request hashes for safe retries
 
 PostgreSQL is selected with `POSTGRES_URL` or `DATABASE_URL`. Local development uses `SQLITE_PATH`, defaulting to `.data/housing.sqlite`. Production does not silently fall back to an ephemeral SQLite file.
 
-Use a current Postgres provider such as Neon through the Vercel Marketplace. Vercel Postgres is not available for new projects; do not add that obsolete setup step.
-
 ## Public and admin API
 
-- `GET /api/config` returns the public configuration, falling back to neutral defaults if storage is unavailable.
+- `GET /api/config` returns public configuration, falling back to Midloch defaults if storage is unavailable.
 - `POST /api/inquiries` validates and stores an inquiry. It requires an `Idempotency-Key` header.
-- `GET /api/health` reports whether a database adapter is configured and initializes the schema. A hosted response with `database: "postgres"` verifies the hosted connection and schema initialization.
-- `POST /api/admin/login` verifies the configured password hash and creates an HTTP-only session cookie.
-- `GET /api/admin/session` reports the current session and returns its CSRF token when signed in.
-- `POST /api/admin/logout` removes the session.
-- `POST /api/admin/recover` accepts either the one-time recovery code or an email token and a new password.
-- `POST /api/admin/recover-email` requests an email recovery link when email delivery is configured.
+- `GET /api/health` reports whether a database adapter is configured and initializes the schema.
+- `GET /api/admin/setup-status` and `POST /api/admin/setup` provide the one-time password setup flow. The setup token is deleted after successful use and existing admin sessions are revoked.
+- `POST /api/admin/login` verifies the admin password and creates an HTTP-only session cookie.
+- `GET /api/admin/session` reports the current admin session and returns its CSRF token when signed in.
+- `POST /api/admin/logout` removes the admin session.
 - `GET /api/admin/config` reads saved settings; `PUT` validates and saves them.
-- `GET /api/admin/inquiries` reads the inbox. `PATCH` changes `new`, `read`, or `archived` status. `DELETE` removes an inquiry.
+- `GET /api/admin/inquiries` reads the inbox. `PATCH` changes inquiry status. `DELETE` removes an inquiry.
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage client accounts.
+- `GET|PATCH /api/profile` reads or updates the authenticated profile.
+- `GET /api/dashboard` returns the authenticated profile and investment requests.
+- `POST /api/investments` creates an authenticated investment request for a configured offering.
 
-Admin mutations require the session cookie, `X-CSRF-Token`, and a matching request origin when an Origin header is present. Session tokens are hashed before storage. Cookies use `HttpOnly`, `SameSite=Strict`, and `Secure` in production.
-
-## Recovery behavior
-
-- The initial recovery code is single-use. A successful reset stores the new password hash, revokes existing admin sessions, and prevents the code from being used again.
-- Email recovery tokens are stored only as hashes, expire after 30 minutes, and are single-use. A successful token reset also revokes existing sessions.
-- Recovery attempts have database-backed IP rate limits. Email recovery also avoids revealing whether an email address is registered.
-- Recovery links keep the token in the URL fragment so it is not sent in ordinary page requests. Production links use `PUBLIC_SITE_URL` or Vercel's deployment URL, never an arbitrary request Host header.
-- Email recovery requires a provider, `RESEND_API_KEY`, and `EMAIL_FROM`. Set `PUBLIC_SITE_URL` to the public HTTPS site origin when configuring email recovery. Until then, use the one-time recovery code; the application does not claim that email was delivered.
+Admin mutations require the session cookie, `X-CSRF-Token`, and a matching request origin when an Origin header is present. Session tokens are hashed before storage. Cookies use `HttpOnly`, same-site attributes, and `Secure` in production when appropriate.
 
 ## Security behavior
 
-- Inquiry fields have server-side type and length checks; email addresses are normalized.
-- The honeypot, minimum submission time, URL/keyword scoring, and repeated-content checks reduce automated submissions.
+- Inquiry, registration, profile, and investment fields have server-side type and length checks.
+- Passwords use scrypt hashes; plaintext passwords and session tokens are not stored.
+- The honeypot, minimum submission time, URL/keyword scoring, repeated-content checks, and rate limits reduce automated submissions.
 - Default inquiry limits are 8 per IP per hour and 3 per email per hour. They can be adjusted with `RATE_LIMIT_INQUIRY_IP` and `RATE_LIMIT_INQUIRY_EMAIL`.
-- Login defaults to 5 attempts per IP per 15 minutes.
+- Admin login defaults to 5 attempts per IP per 15 minutes; client login defaults to 10 attempts per email per 15 minutes.
 - Idempotency records expire after 24 hours. A repeated key with the same validated content returns the original response; a different payload returns HTTP 409.
 - Public output escapes text and attributes. Image, external-link, color, and map URL allowlists prevent active-content URLs.
-- Uploaded images are limited to PNG, JPEG, WebP, and GIF. SVG uploads are not accepted.
+- The old recovery endpoints are not registered in `server.js` and their implementation files have been removed.
 
 ## Content rules
 
-The administrator must supply the business name, contact information, properties, statistics, legal text, social icons, and map location. The initial empty state is deliberate; do not add invented statistics or listings to make the site look complete.
+The Midloch reference content, property images, offerings, and legal text are configurable through `site-defaults.json` and the admin configuration API. Review business claims, legal language, and offering terms before using them for a live client publication. Offering figures are labeled as illustrative and are not forecasts or guarantees.
 
-For the map, open Google Maps, choose Share, then Embed a map, and paste the resulting HTTPS embed URL into **Contact & map → Google Maps embed URL**. No country is hard-coded.
-
-For footer social icons, add each link under **Contact & map → Footer social icons** and upload its original icon. The footer has no administration link.
+The authenticated admin content form supports brand name, hero title, hero text, and hero image. The wider configuration API also supports properties, offerings, about/contact content, legal pages, navigation, and other nested settings while preserving safe local assets.
 
 ## Verification
 
-Run `npm test` for the automated suite. The current local suite covers neutral content, configuration sanitization, password hashing, inquiry storage, idempotency, rate limits, HTTP security, recovery-code replay, concurrent recovery attempts, email-token expiration, session revocation, and safe recovery-link generation. A separate real-browser probe passed the recovery UI at 375px and 320px, including generated-password sign-in, code reset, new-password sign-in, and fragment-token handling.
+Run `npm test` for the automated suite. The current suite covers Midloch defaults, configuration sanitization, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, registration, sessions, profiles, investments, dashboards, and logout.
 
-On a deployed preview, check:
+Real-browser probes passed:
 
-- Hosted Neon connectivity and schema initialization: verified by a one-off preview build that ran `SELECT 1` successfully. The normal `/api/health` browser check remains blocked by Vercel Deployment Protection.
-- Public routes and property detail routes work at phone widths down to 320px without horizontal overflow.
-- Contact submission, duplicate retry, rate limiting, and spam rejection work with persistent server storage.
-- Admin login, CSRF rejection, configuration save, inbox read, status update, and logout work.
-- The one-time code resets the password once, a replay is rejected, and old sessions are revoked.
-- Google Maps embed and original social icon rendering work after admin save.
+- public routes at 320, 375, 768, and 1440 pixels without horizontal overflow;
+- mobile navigation and no preloader element;
+- registration, investment submission, profile editing, logout, and same-hash login;
+- first-run admin password setup, setup replay rejection, admin login, content editing, live hero updates, and restored-session logout.
 
-## Phone-friendly dashboard checklist
+On a deployed preview, additionally verify:
 
-No npm command or terminal is needed for the hosted setup.
+- `/api/health` reports the intended PostgreSQL adapter;
+- persistent PostgreSQL storage works for inquiries, users, sessions, and investments;
+- admin setup/login, CSRF rejection, content save, inbox access, and logout;
+- public hero/property images and all hash routes at phone widths;
+- contact submission and duplicate retry against persistent storage.
 
-1. In Vercel, open the `housing` project and use **Marketplace → Neon** for Postgres. Confirm the database variables are available to Preview and Production. Do not enable Vercel Postgres.
-2. In **Project → Settings → Environment Variables**, confirm `ADMIN_PASSWORD_HASH`, `ADMIN_RECOVERY_CODE_HASH`, `ADMIN_EMAIL`, and a separate `RATE_LIMIT_SECRET` are configured for Preview and Production. Use the privately generated credentials; do not put them in chat or commit them.
-3. Deploy the current branch as a preview from Vercel. If Vercel Deployment Protection shows a login page, use the dashboard's preview protection setting or an authorized Vercel bypass so the preview can be checked.
-4. Open `/api/health` on the preview and confirm it reports `postgres`. Then open `#admin`, sign in with the generated password, and test the recovery-code form if needed.
-5. Submit a real inquiry and confirm it appears in **#admin → Inquiries**.
-6. Add the approved business content and original assets through the admin area. Confirm the public footer has no administration link and the old reference content is absent.
-7. Later, when an email provider is connected, configure `RESEND_API_KEY`, `EMAIL_FROM`, and `PUBLIC_SITE_URL` in Vercel and test **Email a recovery link**. Email recovery is not available before that setup.
-8. Promote to Production only after the preview checks pass and the user explicitly requests production promotion. PR #6 must be merged separately if requested.
+Do not promote to production or claim hosted verification until those checks pass and the user requests promotion. Vercel Deployment Protection should remain unchanged unless the user explicitly asks for a different setting.

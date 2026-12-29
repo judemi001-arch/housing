@@ -3,150 +3,91 @@ const adminRoot = document.getElementById('admin-root');
 const toast = document.getElementById('toast');
 
 const state = {
-  defaults: null,
   config: null,
-  adminDraft: null,
-  adminTab: 'site',
-  adminCsrf: sessionStorage.getItem('site_admin_csrf') || '',
-  inquiries: [],
-  inquiriesLoaded: false,
-  inquiriesError: '',
-  recoveryMode: '',
+  user: null,
+  dashboard: null,
+  dashboardError: '',
+  authMessage: '',
+  adminMessage: '',
+  adminSetupRequired: false,
+  adminCsrf: sessionStorage.getItem('midloch_admin_csrf') || '',
+  renderId: 0,
   toastTimer: null
 };
 
-// Keep a complete, safe configuration available even when the JSON file or
-// API is unavailable. This is also the last line of defence against a white
-// screen caused by an old or incomplete saved configuration.
-const FALLBACK_DEFAULTS = {
-  brand: { name: 'Housing', legalName: '', tagline: '', logo: '' },
-  seo: { title: '', description: '' },
-  theme: {
-    accent: '#28566b', accentDark: '#173b4b', ink: '#17242b', muted: '#5d6a70',
-    paper: '#ffffff', mist: '#f3f6f7', line: '#dce3e6'
-  },
-  home: {
-    heroTitle: 'Property investment opportunities', heroText: 'Explore property opportunities and get in touch with our team.',
-    heroImage: '', introTitle: '', introText: '', propertiesTitle: 'Properties', statsTitle: '', statsNote: '',
-    stats: [], emptyProperties: 'No properties have been added.', emptyState: 'No content has been added.'
-  },
+const FALLBACK_CONFIG = {
+  brand: { name: 'Midloch', tagline: 'Find New Value in Real Estate', legalName: 'Midloch, LLC', mark: 'assets/griffin.png', clientPortalLabel: 'Client Portal' },
+  seo: { title: 'Midloch | Chicago Real Estate Investments', description: 'Value-driven real estate investments in Chicago and beyond.' },
+  theme: { navy: '#081c33', navyDeep: '#05131f', gold: '#c58a2c', goldLight: '#e2b765', paper: '#ffffff', mist: '#f3f6f9', mistDeep: '#e9eff4', ink: '#102a43', muted: '#5c6b7a', line: '#dce4eb', white: '#ffffff' },
+  images: { hero: 'assets/hero.jpg', building: 'assets/building.png', portfolio: 'assets/portfolio.svg', money: 'assets/money.svg' },
+  home: { heroTitle: 'Looking for Chicago Investment Real Estate?', heroNote: 'Midloch Investment Partners', introTitle: 'Value-driven real estate investing.', introParagraphs: ['Midloch makes and manages real estate investments in Chicago, the Midwest, and across the United States.'], stats: [], values: [], propertiesTitle: 'Selected Investment Properties', propertyTypeLabel: 'Property Type', emptyProperties: 'No properties have been published yet.', approachTitle: 'Let’s talk about real estate.', approachText: 'Contact us to learn more about our approach.', approachCta: 'Contact us' },
   pages: [
     { id: 'home', label: 'Home', route: '/', visible: true, nav: true, footer: false },
-    { id: 'properties', label: 'Properties', route: '/properties', visible: true, nav: true, footer: false },
-    { id: 'about', label: 'About', route: '/about', visible: true, nav: true, footer: false },
-    { id: 'contact', label: 'Contact', route: '/contact', visible: true, nav: true, footer: false },
-    { id: 'privacy', label: 'Privacy', route: '/privacy', visible: true, nav: false, footer: true },
-    { id: 'terms', label: 'Terms', route: '/terms', visible: true, nav: false, footer: true }
+    { id: 'offerings', label: 'Offerings', route: '/offerings', visible: true, nav: true, footer: true },
+    { id: 'portfolio', label: 'Portfolio', route: '/portfolio', visible: true, nav: true, footer: true },
+    { id: 'about', label: 'About', route: '/about', visible: true, nav: true, footer: true },
+    { id: 'contact', label: 'Contact', route: '/contact', visible: true, nav: true, footer: true }
   ],
-  properties: [],
-  about: { title: 'About', description: '', paragraphs: [], emptyMessage: 'No about content has been added.' },
-  contact: {
-    title: 'Contact', description: '', phone: '', email: '', locations: [], social: [],
-    form: {
-      nameLabel: 'Name', emailLabel: 'Email', phoneLabel: 'Phone (optional)', countryLabel: 'Country (optional)',
-      messageLabel: 'Message', submitLabel: 'Send inquiry', confirmation: 'Thank you. Your inquiry has been received.'
-    }
-  },
-  map: { enabled: false, title: '', location: '', embedUrl: '', emptyMessage: 'No map location has been added.' },
-  legal: {
-    privacy: { title: 'Privacy', updated: '', paragraphs: [] },
-    terms: { title: 'Terms', updated: '', paragraphs: [] },
-    copyright: '', disclaimer: '', emptyMessage: 'No legal content has been added.'
-  },
-  notFound: { title: 'Page not found', text: '', linkLabel: 'Back to home' },
-  admin: { maxImageBytes: 524288, maxConfigBytes: 3500000 }
+  properties: [], offerings: [], about: { paragraphs: [] }, contact: { locations: [], social: [], form: { nameLabel: 'Name', emailLabel: 'Email', messageLabel: 'How can we help?', submitLabel: 'Send inquiry' } },
+  legal: { privacy: { paragraphs: [] }, terms: { paragraphs: [] }, disclosure: { paragraphs: [] }, copyright: '', disclaimer: '' },
+  notFound: { title: 'Page not found', text: '', linkLabel: 'Back to home' }, investors: { items: [] }, faq: { items: [] }, team: { items: [] }, partners: { items: [] }
 };
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
-function isObject(value) { return value && typeof value === 'object' && !Array.isArray(value); }
-function merge(base, override) {
-  const result = clone(base);
-  if (!isObject(override)) return result;
-  for (const [key, value] of Object.entries(override)) {
-    if (['__proto__', 'prototype', 'constructor'].includes(key)) continue;
-    if (isObject(value) && isObject(result[key])) result[key] = merge(result[key], value);
-    else if (Array.isArray(value)) result[key] = clone(value);
-    else if (['string', 'number', 'boolean'].includes(typeof value) || value === null) result[key] = value;
-  }
-  return result;
-}
-function normalizeConfig(value, base = FALLBACK_DEFAULTS) {
-  const config = merge(base, isObject(value) ? value : {});
-  for (const key of ['brand', 'seo', 'theme', 'home', 'about', 'contact', 'map', 'legal', 'notFound', 'admin']) {
-    if (!isObject(config[key])) config[key] = clone(FALLBACK_DEFAULTS[key]);
-  }
-  for (const key of ['pages', 'properties']) {
-    if (!Array.isArray(config[key])) config[key] = clone(FALLBACK_DEFAULTS[key]);
-  }
-  config.pages = config.pages.filter(isObject).map((page, index) => ({
-    ...clone(FALLBACK_DEFAULTS.pages[index] || FALLBACK_DEFAULTS.pages[0]),
-    ...page,
-    route: typeof page.route === 'string' ? page.route : '/'
-  }));
-  config.properties = config.properties.filter(isObject);
-  if (!Array.isArray(config.home.stats)) config.home.stats = [];
-  config.home.stats = config.home.stats.filter(isObject);
-  if (!isObject(config.contact.form)) config.contact.form = clone(FALLBACK_DEFAULTS.contact.form);
-  for (const key of ['locations', 'social']) {
-    if (!Array.isArray(config.contact[key])) config.contact[key] = [];
-    config.contact[key] = config.contact[key].filter(isObject);
-  }
-  if (!isObject(config.legal.privacy)) config.legal.privacy = clone(FALLBACK_DEFAULTS.legal.privacy);
-  if (!isObject(config.legal.terms)) config.legal.terms = clone(FALLBACK_DEFAULTS.legal.terms);
-  for (const key of ['privacy', 'terms']) {
-    if (!Array.isArray(config.legal[key].paragraphs)) config.legal[key].paragraphs = [];
-  }
-  if (!Array.isArray(config.about.paragraphs)) config.about.paragraphs = [];
-  return config;
-}
-function esc(value) {
-  return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
-}
+function esc(value) { return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character])); }
 function getPath(object, path) { return path.split('.').reduce((value, key) => value == null ? undefined : value[key], object); }
-function setPath(object, path, value) {
-  const keys = path.split('.');
-  let cursor = object;
-  keys.slice(0, -1).forEach((key, index) => {
-    if (cursor[key] == null) cursor[key] = /^\d+$/.test(keys[index + 1]) ? [] : {};
-    cursor = cursor[key];
-  });
-  cursor[keys[keys.length - 1]] = value;
+function resolveTokens(value) {
+  let text = String(value ?? '');
+  for (let pass = 0; pass < 5; pass += 1) {
+    const next = text.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (match, path) => {
+      const resolved = getPath(state.config, path);
+      return resolved == null || typeof resolved === 'object' ? '' : String(resolved);
+    });
+    if (next === text) break;
+    text = next;
+  }
+  return text;
 }
-function safeExternal(value) {
-  if (!String(value || '').trim()) return '';
+function text(value) { return esc(resolveTokens(value)); }
+function safeUrl(value) {
+  const input = String(value || '').trim();
+  if (!input) return '';
+  if (input.startsWith('#/') || input.startsWith('assets/') || input.startsWith('/')) return input;
   try {
-    const url = new URL(String(value || ''), window.location.href);
+    const url = new URL(input, window.location.href);
     return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.toString() : '';
   } catch (error) { return ''; }
 }
-function safeImage(value) {
-  const text = String(value || '');
-  if (/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(text)) return text;
-  return safeExternal(text);
+function imageTag(source, alt, className = '', eager = false) {
+  const url = safeUrl(source);
+  if (!url) return `<span class="image-placeholder ${esc(className)}" role="img" aria-label="${esc(alt)}">${esc((state.config.brand.name || 'M').charAt(0))}</span>`;
+  return `<img class="${esc(className)}" src="${esc(url)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
-function safeMap(value) {
-  try {
-    const url = new URL(String(value || ''));
-    const host = url.hostname.toLowerCase();
-    const googleHost = ['google.com', 'www.google.com', 'maps.google.com'].includes(host)
-      || /^(www\.|maps\.)?google\.(com\.)?[a-z]{2}$/.test(host)
-      || /^(www\.|maps\.)?google\.[a-z]{2}\.[a-z]{2}$/.test(host);
-    const embed = url.pathname.startsWith('/maps/embed') || url.searchParams.get('output') === 'embed' || Boolean(url.searchParams.get('pb'));
-    return url.protocol === 'https:' && googleHost && url.pathname.startsWith('/maps') && embed ? url.toString() : '';
-  } catch (error) { return ''; }
+function currentRoute() {
+  const raw = window.location.hash.replace(/^#/, '') || '/';
+  if (raw === 'admin' || raw === '/admin') return '/admin';
+  return raw.startsWith('/') ? raw : `/${raw}`;
 }
-function safeColor(value) { return /^#[0-9a-f]{3,8}$/i.test(String(value || '')) ? value : ''; }
-function newId() {
-  if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+function pageById(id) { return (state.config.pages || []).find(page => page.id === id); }
+function pageByRoute(route) { return (state.config.pages || []).find(page => page.visible && page.route === route); }
+function routeFor(id, fallback) { const page = pageById(id); return page && page.visible ? page.route : fallback; }
+function homeRoute() { return routeFor('home', '/'); }
+function contactRoute() { return routeFor('contact', '/contact'); }
+function applyTheme() {
+  const map = { navy: '--navy', navyDeep: '--navy-deep', gold: '--gold', goldLight: '--gold-light', blue: '--blue', paper: '--paper', mist: '--mist', mistDeep: '--mist-deep', ink: '--ink', muted: '--muted', line: '--line', white: '--white' };
+  Object.entries(map).forEach(([key, variable]) => { if (state.config.theme?.[key]) document.documentElement.style.setProperty(variable, state.config.theme[key]); });
+  document.title = resolveTokens(state.config.seo?.title || state.config.brand.name);
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.content = resolveTokens(state.config.seo?.description || '');
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = state.config.theme?.navy || '#081c33';
 }
-
 async function api(path, options = {}) {
   const headers = { Accept: 'application/json', ...(options.headers || {}) };
   if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, { ...options, headers });
-  let data;
-  try { data = await response.json(); } catch (error) { data = {}; }
+  let data = {};
+  try { data = await response.json(); } catch (error) {}
   if (!response.ok) {
     const error = new Error(data.error || `Request failed (${response.status}).`);
     error.status = response.status;
@@ -155,571 +96,405 @@ async function api(path, options = {}) {
   }
   return data;
 }
-function adminApi(path, options = {}) {
-  return api(path, { ...options, headers: { ...(options.headers || {}), 'X-CSRF-Token': state.adminCsrf } });
-}
 function showToast(message) {
   toast.textContent = message;
   toast.hidden = false;
   clearTimeout(state.toastTimer);
   state.toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
 }
-function currentRoute() {
-  const raw = window.location.hash.replace(/^#/, '') || '/';
-  if (raw === 'admin' || raw === '/admin') return '/admin';
-  return raw.startsWith('/') ? raw : `/${raw}`;
-}
-function isAdminRoute(route) { return route === '/admin' || route.startsWith('/admin/recover/'); }
-function recoveryTokenFromRoute(route) {
-  const match = route.match(/^\/admin\/recover\/([^/]+)$/);
-  if (!match) return '';
-  try { return decodeURIComponent(match[1]); } catch (error) { return ''; }
-}
-function pageById(id) { return state.config.pages.find(page => page.id === id); }
-function visiblePages(key) { return state.config.pages.filter(page => page.visible && page[key]); }
-function routeFor(id, fallback) { const page = pageById(id); return page && page.visible ? page.route : fallback; }
-function applyTheme() {
-  const map = { accent: '--accent', accentDark: '--accent-dark', ink: '--ink', muted: '--muted', paper: '--paper', mist: '--mist', line: '--line' };
-  Object.entries(map).forEach(([key, variable]) => {
-    const color = safeColor(state.config.theme[key]);
-    if (color) document.documentElement.style.setProperty(variable, color);
-  });
-  const theme = document.querySelector('meta[name="theme-color"]');
-  if (theme) theme.content = safeColor(state.config.theme.accentDark) || '#173b4b';
-}
 function brandMarkup() {
-  const logo = safeImage(state.config.brand.logo);
-  return `${logo ? `<img class="brand-mark" src="${esc(logo)}" alt="">` : ''}<span class="brand-name">${esc(state.config.brand.name)}</span>`;
-}
-function imageTag(source, alt, className) {
-  const sourceSafe = safeImage(source);
-  return sourceSafe ? `<img class="${esc(className)}" src="${esc(sourceSafe)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : `<div class="${esc(className)}-placeholder" role="img" aria-label="${esc(alt)}"></div>`;
+  const markUrl = safeUrl(state.config.brand.mark || state.config.brand.logo);
+  const mark = markUrl ? `<img class="brand-mark" src="${esc(markUrl)}" alt="">` : '';
+  return `${mark}<span class="brand-text">${text(state.config.brand.name)}</span>`;
 }
 function renderHeader() {
   const route = currentRoute();
-  const links = visiblePages('nav').map(page => `<a href="#${esc(page.route)}" class="${route === page.route ? 'is-active' : ''}" ${route === page.route ? 'aria-current="page"' : ''}>${esc(page.label)}</a>`).join('');
-  return `<header class="site-header"><div class="header-inner"><a class="brand" href="#${esc(routeFor('home', '/'))}" aria-label="${esc(state.config.brand.name)} home">${brandMarkup()}</a><button class="menu-toggle" type="button" data-action="toggle-menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button><nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">${links}</nav></div></header>`;
+  const links = (state.config.pages || []).filter(page => page.visible && page.nav && page.id !== 'dashboard').map(page => `<a href="#${esc(page.route)}" class="${route === page.route ? 'is-active' : ''}">${text(page.label)}</a>`).join('');
+  const portalHref = state.user ? '#/dashboard' : '#/login';
+  const portalLabel = state.user ? 'My dashboard' : 'Client Portal';
+  return `<header class="site-header"><div class="header-inner">
+    <a class="brand" href="#${esc(homeRoute())}" aria-label="${text(state.config.brand.name)} home">${brandMarkup()}</a>
+    <button class="menu-toggle" type="button" data-action="toggle-menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">${links}<a class="nav-client-portal" href="${esc(portalHref)}">${esc(portalLabel)}</a></nav>
+    <div class="header-actions"><a class="client-portal" href="${esc(state.user ? '#/profile' : portalHref)}">${esc(state.user ? 'Profile' : 'Client Portal')} <span aria-hidden="true">↗</span></a></div>
+  </div></header>`;
 }
 function renderFooter() {
-  const legal = visiblePages('footer').map(page => `<a href="#${esc(page.route)}">${esc(page.label)}</a>`).join('');
-  const locations = state.config.contact.locations.map(location => `<a href="${esc(safeExternal(location.url))}" rel="noopener noreferrer">${esc(location.label)}</a>`).join('');
-  const phone = state.config.contact.phone ? `<a href="tel:${esc(state.config.contact.phone.replace(/[^+\d]/g, ''))}">${esc(state.config.contact.phone)}</a>` : '';
-  const email = state.config.contact.email ? `<a href="mailto:${esc(state.config.contact.email)}">${esc(state.config.contact.email)}</a>` : '';
-  const social = state.config.contact.social.map(link => {
-    const icon = safeImage(link.icon);
-    return `<a href="${esc(safeExternal(link.url))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(link.label)}">${icon ? `<img src="${esc(icon)}" alt="">` : `<span>${esc(link.label)}</span>`}</a>`;
+  const config = state.config;
+  const footerPages = (config.pages || []).filter(page => page.visible && page.footer);
+  const legalLinks = footerPages.map(page => `<a href="#${esc(page.route)}">${text(page.label)}</a>`).join('<span aria-hidden="true">|</span>');
+  const locations = (config.contact.locations || []).map(location => `<a href="${esc(safeUrl(location.url))}">${text(location.label)}</a>`).join('');
+  const social = (config.contact.social || []).map(link => `<a href="${esc(safeUrl(link.url))}" rel="noopener noreferrer">${text(link.label)}</a>`).join('');
+  const phone = String(config.contact.phone || '');
+  return `<footer class="site-footer"><div class="container">
+    <div class="footer-top"><div class="footer-brand">${imageTag(config.brand.mark || config.brand.logo, '', 'footer-mark')}<p>${text(config.brand.tagline)}</p></div><nav class="footer-locations" aria-label="Office locations">${locations}${phone ? `<a href="tel:${esc(phone.replace(/[^+\d]/g, ''))}">${esc(phone)}</a>` : ''}</nav><div class="footer-social">${social}</div></div>
+    <div class="legal">${legalLinks}<span class="copyright">${text(config.legal.copyright)}</span><a class="footer-admin" href="#admin">Admin</a></div>
+    <p class="disclaimer">${text(config.legal.disclaimer)}</p><p class="powered">${text(config.legal.poweredBy)}</p>
+  </div></footer>`;
+}
+function renderHero() {
+  const heroImage = state.config.home.heroImage || state.config.images.hero;
+  const heroNote = state.config.home.heroNote || state.config.home.heroText || state.config.brand.tagline;
+  return `<section class="hero" aria-labelledby="hero-title">${imageTag(heroImage, '', 'hero-bg', true)}<div class="hero-shade"></div><div class="container hero-inner"><h1 id="hero-title">${text(state.config.home.heroTitle)}</h1><div class="hero-note">${text(heroNote)}</div></div></section>`;
+}
+function renderIntro() {
+  const source = state.config.home.introText ? String(state.config.home.introText).split(/\n+/).filter(Boolean) : (state.config.home.introParagraphs || []);
+  const paragraphs = source.map((paragraph, index) => index === 2 ? `<p><strong>${text(paragraph)}</strong></p>` : `<p>${text(paragraph)}</p>`).join('');
+  return `<section class="intro" aria-labelledby="intro-title"><div class="container intro-inner"><h2 id="intro-title">${text(state.config.home.introTitle)}</h2>${paragraphs}</div></section>`;
+}
+function renderStats() {
+  const cards = (state.config.home.stats || []).map(stat => {
+    const icon = stat.icon && state.config.images[stat.icon] ? imageTag(state.config.images[stat.icon], '', 'stat-icon') : '';
+    return `<article class="stat ${stat.icon === 'building' ? 'stat-volume' : ''}">${icon}<h3>${text(stat.label)}</h3><div class="stat-value">${text(stat.value)}</div><p>${text(stat.description)}</p>${stat.footnote ? `<p class="footnote">${text(stat.footnote)}</p>` : ''}</article>`;
   }).join('');
-  return `<footer class="site-footer"><div class="container"><div class="footer-top"><div class="footer-brand"><a class="brand" href="#${esc(routeFor('home', '/'))}">${brandMarkup()}</a>${state.config.brand.tagline ? `<p>${esc(state.config.brand.tagline)}</p>` : ''}</div><div class="footer-links">${locations}${phone}${email}</div><div class="footer-social">${social}</div></div><div class="footer-bottom"><nav aria-label="Legal">${legal}</nav>${state.config.legal.copyright ? `<span class="footer-copyright">${esc(state.config.legal.copyright)}</span>` : ''}</div>${state.config.legal.disclaimer ? `<p class="footer-disclaimer">${esc(state.config.legal.disclaimer)}</p>` : ''}</div></footer>`;
+  return `<section class="track-record" id="track-record" aria-labelledby="track-title"><div class="container"><div class="section-heading"><h2 id="track-title">${text(state.config.home.trackTitle)}</h2><span class="as-of">${text(state.config.home.asOf)}</span></div><div class="stats-grid">${cards}</div><p class="stats-note">${text(state.config.home.statsNote)}</p></div></section>`;
+}
+function renderValues() {
+  const cards = (state.config.home.values || []).map(value => `<article class="value-card">${imageTag(state.config.images[value.icon] || '', '', 'value-icon')}<h3>${text(value.title)}</h3><ul>${(value.bullets || []).map(bullet => `<li>${text(bullet)}</li>`).join('')}</ul></article>`).join('');
+  return `<section class="values" aria-label="Investment advantages"><div class="container"><h2 class="sr-only">Investment advantages</h2><div class="value-grid">${cards}</div></div></section>`;
 }
 function propertyCard(property) {
-  const base = routeFor('properties', '/properties').replace(/\/$/, '');
-  const href = `#${base}/${encodeURIComponent(property.id)}`;
-  const image = safeImage(property.image) ? imageTag(property.image, property.name, 'property-image') : '<div class="property-image-placeholder" aria-hidden="true"></div>';
-  return `<a class="property-card" href="${esc(href)}">${image}<div class="property-body"><h3 class="property-name">${esc(property.name)}</h3><p class="property-location">${esc([property.location, property.country].filter(Boolean).join(', '))}</p><div class="property-meta"><span>${esc(property.type)}</span><span aria-hidden="true">→</span></div></div></a>`;
+  const base = routeFor('portfolio', '/portfolio').replace(/\/$/, '');
+  return `<a class="property-card" href="#${esc(base)}/${encodeURIComponent(property.id)}">${imageTag(property.image, property.name, 'property-image', true)}<div class="property-body"><div class="property-location">${text(property.name)}</div><div class="property-city">${text(property.location)}</div><div class="property-meta"><span class="property-type">${text(state.config.home.propertyTypeLabel)}<strong>${text(property.type)}</strong></span><span class="property-arrow" aria-hidden="true">↗</span></div></div></a>`;
 }
-function propertiesGrid(properties) { return `<div class="property-grid">${properties.map(propertyCard).join('')}</div>`; }
-function renderHero() {
-  const home = state.config.home;
-  const image = safeImage(home.heroImage);
-  return `<section class="hero${image ? '' : ' hero-without-image'}"><div class="container hero-inner"><div class="hero-copy"><h1>${esc(home.heroTitle || state.config.brand.name)}</h1>${home.heroText ? `<p class="hero-text">${esc(home.heroText)}</p>` : ''}</div>${image ? `<img class="hero-image" src="${esc(image)}" alt="" fetchpriority="high">` : ''}</div></section>`;
-}
-function renderHome() {
-  const home = state.config.home;
-  const intro = home.introTitle || home.introText ? `<section class="section"><div class="container intro"><h2>${esc(home.introTitle)}</h2>${home.introText ? `<p>${esc(home.introText)}</p>` : ''}</div></section>` : '';
-  const stats = home.stats.length ? `<section class="section section-muted"><div class="container">${home.statsTitle ? `<h2>${esc(home.statsTitle)}</h2>` : ''}<div class="stats-grid">${home.stats.map(stat => `<article class="stat"><div class="stat-label">${esc(stat.label)}</div><div class="stat-value">${esc(stat.value)}</div>${stat.description ? `<p>${esc(stat.description)}</p>` : ''}${stat.footnote ? `<p class="stat-footnote">${esc(stat.footnote)}</p>` : ''}</article>`).join('')}</div>${home.statsNote ? `<p class="stats-note">${esc(home.statsNote)}</p>` : ''}</div></section>` : '';
-  const properties = `<section class="section"><div class="container"><div class="section-heading"><h2>${esc(home.propertiesTitle || 'Properties')}</h2></div>${state.config.properties.length ? propertiesGrid(state.config.properties.slice(0, 6)) : `<p class="empty-state">${esc(home.emptyProperties)}</p>`}</div></section>`;
-  return renderHero() + intro + stats + properties;
-}
-function innerHero(title, description) {
-  return `<section class="inner-hero"><div class="container"><h1>${esc(title)}</h1>${description ? `<p>${esc(description)}</p>` : ''}</div></section>`;
-}
+function propertyGrid(properties) { return `<div class="property-grid">${properties.map(propertyCard).join('')}</div>`; }
 function renderProperties() {
-  const page = pageById('properties') || { label: 'Properties' };
-  return innerHero(page.label, page.description || '') + `<section class="inner-content"><div class="container">${state.config.properties.length ? propertiesGrid(state.config.properties) : `<p class="empty-state">${esc(state.config.home.emptyProperties)}</p>`}</div></section>`;
+  const properties = state.config.properties || [];
+  return `<section class="properties" id="properties" aria-labelledby="properties-title"><div class="container"><h2 id="properties-title">${text(state.config.home.propertiesTitle)}</h2>${properties.length ? propertyGrid(properties.slice(0, 3)) : `<p>${text(state.config.home.emptyProperties)}</p>`}</div></section>`;
+}
+function renderApproach() {
+  return `<section class="approach" id="approach" aria-labelledby="approach-title"><div class="container approach-grid"><div class="approach-visual">${imageTag(state.config.brand.mark || state.config.brand.logo, '', 'approach-mark')}<h3>${text(state.config.brand.tagline)}</h3></div><div class="approach-copy"><h2 id="approach-title">${text(state.config.home.approachTitle)}</h2><p>${text(state.config.home.approachText)}</p><a class="text-link" href="#${esc(contactRoute())}">${text(state.config.home.approachCta)} <span aria-hidden="true">→</span></a></div></div></section>`;
+}
+function renderHome() { return renderHero() + renderIntro() + renderStats() + renderValues() + renderProperties() + renderApproach(); }
+function innerHero(page = {}) {
+  return `<section class="inner-hero"><div class="container">${page.eyebrow ? `<p class="eyebrow">${text(page.eyebrow)}</p>` : ''}<h1>${text(page.title || page.label)}</h1>${page.description ? `<p>${text(page.description)}</p>` : ''}</div></section>`;
+}
+function renderPortfolio() {
+  const page = pageById('portfolio') || { label: 'Portfolio', title: 'Our portfolio' };
+  const properties = state.config.properties || [];
+  return innerHero(page) + `<section class="inner-content portfolio-page"><div class="container">${properties.length ? propertyGrid(properties) : `<p>${text(state.config.home.emptyProperties)}</p>`}</div></section>`;
 }
 function renderAbout() {
-  const about = state.config.about;
-  const content = about.paragraphs.length ? about.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('') : `<p class="empty-state">${esc(about.emptyMessage)}</p>`;
-  return innerHero(about.title, about.description) + `<section class="inner-content"><div class="container prose">${content}</div></section>`;
-}
-function renderMap() {
-  const map = state.config.map;
-  if (!map.enabled) return '';
-  const url = safeMap(map.embedUrl);
-  return `<section class="map-section"><h2>${esc(map.title || 'Location')}</h2>${map.location ? `<p>${esc(map.location)}</p>` : ''}${url ? `<iframe class="map-frame" src="${esc(url)}" title="${esc(map.title || map.location || 'Location map')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : `<p class="empty-state">${esc(map.emptyMessage)}</p>`}</section>`;
+  const page = pageById('about') || { label: 'About' };
+  const about = state.config.about || {};
+  return innerHero({ ...page, eyebrow: about.eyebrow || page.eyebrow, title: about.title || page.title, description: about.description || page.description }) + `<section class="inner-content"><div class="container legal-page">${(about.paragraphs || []).map(paragraph => `<p>${text(paragraph)}</p>`).join('')}</div></section>` + renderTeamAndPartners();
 }
 function renderContact() {
+  const page = pageById('contact') || { label: 'Contact' };
   const contact = state.config.contact;
-  const form = contact.form;
-  const locations = contact.locations.map(location => `<a href="${esc(safeExternal(location.url))}" rel="noopener noreferrer">${esc(location.label)}</a>`).join('');
-  const phone = contact.phone ? `<a href="tel:${esc(contact.phone.replace(/[^+\d]/g, ''))}">${esc(contact.phone)}</a>` : '';
-  const email = contact.email ? `<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>` : '';
-  const hasDetails = Boolean(contact.description || phone || email || locations);
-  const details = hasDetails ? `<aside class="contact-details"><h2>${esc(state.config.brand.name)}</h2>${contact.description ? `<p>${esc(contact.description)}</p>` : ''}${phone}${email}${locations}</aside>` : '';
-  const inquiryForm = `<form class="contact-form" id="contact-form"><div class="form-grid"><div class="form-field"><label for="contact-name">${esc(form.nameLabel)}</label><input id="contact-name" name="name" required maxlength="120" autocomplete="name"></div><div class="form-field"><label for="contact-email">${esc(form.emailLabel)}</label><input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email"></div><div class="form-field"><label for="contact-phone">${esc(form.phoneLabel)}</label><input id="contact-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div><div class="form-field"><label for="contact-country">${esc(form.countryLabel)}</label><input id="contact-country" name="country" maxlength="120" autocomplete="country-name"></div><div class="form-field form-field-full"><label for="contact-message">${esc(form.messageLabel)}</label><textarea id="contact-message" name="message" required minlength="5" maxlength="5000"></textarea></div></div><div class="honeypot" aria-hidden="true"><label for="contact-website">Website</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off"></div><input type="hidden" name="formStartedAt" value="${Date.now()}"><input type="hidden" name="idempotencyKey" value="${esc(newId())}"><button class="button" type="submit">${esc(form.submitLabel)}</button><div class="form-message" id="contact-confirmation" role="status" hidden></div><div class="form-message error" id="contact-error" role="alert" hidden></div></form>`;
-  return innerHero(contact.title, '') + `<section class="inner-content"><div class="container"><div class="contact-layout${details ? '' : ' contact-layout-form-only'}">${details}${inquiryForm}</div>${renderMap()}</div></section>`;
+  const form = contact.form || {};
+  const locations = (contact.locations || []).map(location => `<a href="${esc(safeUrl(location.url))}">${text(location.label)}</a>`).join('');
+  const social = (contact.social || []).map(link => `<a href="${esc(safeUrl(link.url))}" rel="noopener noreferrer">${text(link.label)}</a>`).join('');
+  return innerHero({ ...page, eyebrow: contact.eyebrow || page.eyebrow, title: contact.title || page.title, description: contact.description || page.description }) + `<section class="inner-content"><div class="container contact-layout"><div class="contact-card"><h2>${text(state.config.brand.tagline)}</h2><p>${text(contact.description)}</p>${contact.phone ? `<a href="tel:${esc(String(contact.phone).replace(/[^+\d]/g, ''))}">${esc(contact.phone)}</a>` : ''}${contact.email ? `<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>` : ''}${locations}${social}</div><form class="contact-form" id="contact-form"><div class="form-grid"><div class="form-field"><label for="contact-name">${text(form.nameLabel || 'Name')}</label><input id="contact-name" name="name" required maxlength="120" autocomplete="name"></div><div class="form-field"><label for="contact-email">${text(form.emailLabel || 'Email')}</label><input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email"></div><div class="form-field form-field-full"><label for="contact-message">${text(form.messageLabel || 'How can we help?')}</label><textarea id="contact-message" name="message" required minlength="5" maxlength="5000"></textarea></div></div><input type="hidden" name="formStartedAt" value="${Date.now()}"><input type="hidden" name="idempotencyKey" value="${Date.now()}-${Math.random().toString(36).slice(2)}"><button class="button button-dark" type="submit">${text(form.submitLabel || 'Send inquiry')}</button><div class="confirmation" id="contact-confirmation" role="status" hidden></div><div class="form-error" id="contact-error" role="alert" hidden></div></form></div></section>`;
 }
 function renderLegal(id) {
-  const legal = state.config.legal[id];
-  const page = pageById(id) || { label: legal.title };
-  const content = legal.paragraphs.length ? legal.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('') : `<p class="empty-state">${esc(state.config.legal.emptyMessage)}</p>`;
-  return innerHero(legal.title || page.label, '') + `<section class="inner-content"><div class="container prose">${legal.updated ? `<p class="updated">${esc(legal.updated)}</p>` : ''}${content}</div></section>`;
+  const page = pageById(id) || { label: id };
+  const legal = state.config.legal[id] || { paragraphs: [] };
+  return innerHero({ ...page, title: legal.title || page.title }) + `<section class="inner-content"><div class="container legal-page">${legal.updated ? `<p class="updated">${text(legal.updated)}</p>` : ''}${(legal.paragraphs || []).map(paragraph => `<p>${text(paragraph)}</p>`).join('')}</div></section>`;
 }
 function renderPropertyDetail(route) {
-  const base = routeFor('properties', '/properties').replace(/\/$/, '');
+  const base = routeFor('portfolio', '/portfolio').replace(/\/$/, '');
   let id = route.slice(base.length + 1);
   try { id = decodeURIComponent(id); } catch (error) {}
-  const property = state.config.properties.find(item => item.id === id);
+  const property = (state.config.properties || []).find(item => item.id === id);
   if (!property) return renderNotFound();
-  const image = safeImage(property.image) ? imageTag(property.image, property.name, 'detail-image') : '<div class="detail-image-placeholder" aria-hidden="true"></div>';
-  const features = property.features.length ? `<ul class="detail-list">${property.features.map(feature => `<li>${esc(feature)}</li>`).join('')}</ul>` : '';
-  const external = property.url ? `<a class="button button-secondary" href="${esc(safeExternal(property.url))}" target="_blank" rel="noopener noreferrer">${esc(property.urlLabel || 'View listing')}</a>` : '';
-  return innerHero(property.name, [property.location, property.country].filter(Boolean).join(', ')) + `<section class="inner-content"><div class="container property-detail">${image}<div class="detail-copy"><h2>${esc(property.name)}</h2><p>${esc(property.description)}</p>${features}<div class="detail-actions">${external}<a class="button" href="#${esc(routeFor('contact', '/contact'))}">${esc(state.config.contact.form.submitLabel)}</a></div></div></div></section>`;
+  const external = property.url ? `<a class="button" href="${esc(safeUrl(property.url))}" rel="noopener noreferrer">${text(property.urlLabel || 'View original listing')} <span aria-hidden="true">↗</span></a>` : '';
+  return `<section class="inner-hero"><div class="container"><p class="eyebrow">${text(property.type)}</p><h1>${text(property.name)}</h1><p>${text(property.location)}</p></div></section><section class="inner-content"><div class="container property-detail">${imageTag(property.image, property.name, 'detail-image')}<div class="detail-copy"><div class="detail-location">${text(property.location)}</div><h2>${text(property.name)}</h2><p>${text(property.description)}</p><ul class="detail-list">${(property.details || property.features || []).map(detail => `<li>${text(detail)}</li>`).join('')}</ul><div class="detail-actions">${external}<a class="button button-dark" href="#${esc(contactRoute())}">${text(state.config.home.approachCta)}</a></div></div></div></section>`;
 }
 function renderNotFound() {
-  return `<section class="not-found"><div class="container"><h1>${esc(state.config.notFound.title)}</h1>${state.config.notFound.text ? `<p>${esc(state.config.notFound.text)}</p>` : ''}<a class="button" href="#${esc(routeFor('home', '/'))}">${esc(state.config.notFound.linkLabel)}</a></div></section>`;
+  return `<section class="not-found"><div class="container"><h1>${text(state.config.notFound.title)}</h1><p>${text(state.config.notFound.text)}</p><a class="button button-dark" href="#${esc(homeRoute())}">${text(state.config.notFound.linkLabel)}</a></div></section>`;
 }
-function renderPublic(route) {
-  const page = state.config.pages.find(item => item.visible && item.route === route);
-  const propertyBase = routeFor('properties', '/properties').replace(/\/$/, '');
-  let content;
-  let title;
-  let description;
-  if (page?.id === 'home') { content = renderHome(); title = state.config.seo.title || state.config.brand.name; description = state.config.seo.description; }
-  else if (page?.id === 'properties') { content = renderProperties(); title = page.label; description = page.description || ''; }
-  else if (page?.id === 'about') { content = renderAbout(); title = state.config.about.title; description = state.config.about.description; }
-  else if (page?.id === 'contact') { content = renderContact(); title = state.config.contact.title; description = state.config.contact.description; }
-  else if (page && ['privacy', 'terms'].includes(page.id)) { content = renderLegal(page.id); title = state.config.legal[page.id].title; description = ''; }
-  else if (route.startsWith(`${propertyBase}/`)) {
-    content = renderPropertyDetail(route);
-    let property = null;
-    try { const id = decodeURIComponent(route.slice(propertyBase.length + 1)); property = state.config.properties.find(item => item.id === id) || null; } catch (error) {}
-    title = property?.name || state.config.notFound.title;
-    description = property?.description || '';
-  }
-  else { content = renderNotFound(); title = state.config.notFound.title; description = ''; }
-  document.title = page?.id === 'home' || !page && !route.startsWith(`${propertyBase}/`) ? title : `${title} | ${state.config.brand.name}`;
-  const meta = document.querySelector('meta[name="description"]');
-  if (meta) meta.content = description || state.config.seo.description || '';
-  siteRoot.innerHTML = renderHeader() + `<main id="main">${content}</main>` + renderFooter();
+function formatCurrency(value) {
+  const number = Number(value) || 0;
+  return (state.config.calculator?.currency || '$') + Math.abs(number).toLocaleString('en-US', { maximumFractionDigits: 0 });
 }
-function renderSite(route) {
+function offeringIrrLabel(offering) {
+  if (Number.isFinite(Number(offering.irrLow)) && Number.isFinite(Number(offering.irrHigh))) return `${offering.irrLow}–${offering.irrHigh}%`;
+  return offering.irr || '';
+}
+function renderOfferings() {
+  const page = pageById('offerings') || { label: 'Offerings', title: 'Investment offerings' };
+  const intro = state.config.offeringsIntro || {};
+  const cards = (state.config.offerings || []).map(offering => `<article class="plan-card"><div class="plan-card-top"><span class="property-type">${text(offering.type)}<strong>${text(offering.location)}</strong></span><span class="plan-irr">${text(offeringIrrLabel(offering))}</span></div><h2>${text(offering.name)}</h2><p>${text(offering.description)}</p><div class="plan-meta"><span>${text(intro.holdLabel || 'Target hold')}<strong>${esc(offering.years)} years</strong></span><span>${text(intro.minimumLabel || 'Minimum')}<strong>${esc(formatCurrency(offering.minimum))}</strong></span></div><a class="text-link" href="${state.user ? '#/dashboard' : '#/register'}">${state.user ? 'View in dashboard' : 'Create an account'} <span aria-hidden="true">→</span></a></article>`).join('');
+  return innerHero(page) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(intro.description)}</p><div class="plan-grid">${cards || '<p>No offerings have been published yet.</p>'}</div><p class="grid-disclaimer">${text(state.config.offeringsDisclaimer)}</p></div></section>`;
+}
+function renderInvestors() {
+  const page = pageById('investors') || { label: 'Investors' };
+  const data = state.config.investors || {};
+  const cards = (data.items || []).map(item => `<article class="testimonial-card">${item.image ? imageTag(item.image, item.name, 'investor-photo') : ''}<h3>${text(item.name)}</h3><p class="testimonial-role">${text(item.role)}</p><blockquote>${text(item.quote)}</blockquote></article>`).join('');
+  return innerHero(page) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(data.description)}</p>${cards ? `<div class="testimonial-grid">${cards}</div>` : `<a class="button button-dark" href="${state.user ? '#/dashboard' : '#/register'}">${state.user ? 'Open my dashboard' : 'Create an account'}</a>`}<p class="publishing-caveat">${text(data.caveat)}</p></div></section>`;
+}
+function renderFaq() {
+  const page = pageById('faq') || { label: 'FAQ' };
+  const data = state.config.faq || {};
+  const items = (data.items || []).map((item, index) => `<div class="faq-item"><button class="faq-question" type="button" data-action="toggle-faq" aria-expanded="false" aria-controls="faq-answer-${index}">${text(item.question)}<span aria-hidden="true">+</span></button><div class="faq-answer" id="faq-answer-${index}" hidden><p>${text(item.answer)}</p></div></div>`).join('');
+  return innerHero(page) + `<section class="inner-content"><div class="container legal-page"><p>${text(data.description)}</p>${items}</div></section>`;
+}
+function renderTeamAndPartners() {
+  const team = state.config.team || {}; const partners = state.config.partners || {};
+  const teamCards = (team.items || []).map(item => `<article class="team-card">${item.image ? imageTag(item.image, item.name, 'team-photo') : ''}<h3>${text(item.name)}</h3><p>${text(item.role)}</p><p>${text(item.bio)}</p></article>`).join('');
+  const partnerCards = (partners.items || []).map(item => `<a class="partner-card" href="${esc(safeUrl(item.url))}" rel="noopener noreferrer">${item.logo ? imageTag(item.logo, item.name, 'partner-logo') : `<strong>${text(item.name)}</strong>`}</a>`).join('');
+  return `${teamCards ? `<section class="inner-content partners-section"><div class="container"><p class="eyebrow">${text(team.eyebrow)}</p><h2>${text(team.title)}</h2><p>${text(team.description)}</p><div class="team-grid">${teamCards}</div></div></section>` : ''}${partnerCards ? `<section class="inner-content"><div class="container"><p class="eyebrow">${text(partners.eyebrow)}</p><h2>${text(partners.title)}</h2><div class="partner-grid">${partnerCards}</div></div></section>` : ''}`;
+}
+function renderAuth(mode = 'login', message = '') {
+  const register = mode === 'register';
+  return `<section class="auth-shell"><div class="container"><div class="auth-card"><p class="eyebrow">Client portal</p><h1>${register ? 'Create your account' : 'Welcome back'}</h1><p>${register ? 'Create an account to view your profile and investment dashboard.' : 'Sign in to view your profile and investment dashboard.'}</p><form id="${register ? 'register-form' : 'login-form'}">${register ? `<div class="form-field"><label for="auth-name">Full name</label><input id="auth-name" name="name" required maxlength="120" autocomplete="name"></div>` : ''}<div class="form-field"><label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" required maxlength="254" autocomplete="email"></div><div class="form-field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" required minlength="12" maxlength="200" autocomplete="${register ? 'new-password' : 'current-password'}"></div><button class="button button-dark" type="submit">${register ? 'Create account' : 'Sign in'}</button><div class="${message ? 'form-success' : 'form-error'}" id="auth-message" role="status" ${message ? '' : 'hidden'}>${esc(message)}</div></form><p class="auth-switch">${register ? 'Already have an account?' : 'New to Midloch?'} <a href="#${register ? '#/login' : '#/register'}">${register ? 'Sign in' : 'Create an account'}</a></p></div></div></section>`;
+}
+function renderDashboard() {
+  const data = state.dashboard || { user: state.user, investments: [] };
+  const user = data.user || state.user || {};
+  const investments = data.investments || [];
+  const total = investments.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  const active = investments.filter(item => item.status !== 'rejected').length;
+  const rows = investments.map(item => `<div class="investment-row"><div><strong>${text(item.offering_name)}</strong><span>${esc(item.created_at || '')}</span></div><span>${esc(formatCurrency(item.amount))}</span><span class="status-pill">${text(item.status)}</span></div>`).join('');
+  const offerings = state.config.offerings || [];
+  return `<section class="dashboard-page"><div class="container inner-content"><div class="dashboard-header"><div><p class="eyebrow">Client portal</p><h1>Good to see you, ${text((user.name || 'investor').split(' ')[0])}.</h1><p>Your profile, investment requests, and account activity in one place.</p></div><div class="dashboard-actions"><a class="button button-dark" href="#/profile">Edit profile</a><button class="button" type="button" data-action="user-logout">Log out</button></div></div><div class="dashboard-stats"><div class="dashboard-stat"><span>Investment requests</span><strong>${investments.length}</strong></div><div class="dashboard-stat"><span>Requested amount</span><strong>${esc(formatCurrency(total))}</strong></div><div class="dashboard-stat"><span>Active requests</span><strong>${active}</strong></div></div><div class="dashboard-overview"><div class="dashboard-panel"><h3>Your profile</h3><p><strong>${text(user.name)}</strong><br>${text(user.email)}${user.phone ? `<br>${text(user.phone)}` : ''}${user.country ? `<br>${text(user.country)}` : ''}</p><a class="text-link" href="#/profile">Update profile →</a></div><div class="chart-card"><h3>Account activity</h3><p>Your latest investment requests appear below. Requests are reviewed by the team and are not payments.</p><span class="status-pill">${investments.length ? 'Up to date' : 'Ready to begin'}</span></div></div><h2>Your investments</h2>${rows ? `<div class="investment-list">${rows}</div>` : `<div class="empty-dashboard">You have not requested an investment yet. Choose an offering below to get started.</div>`}<form class="investment-form" id="investment-form"><h2>Request an investment</h2><p>Tell us which offering you are interested in. This submits a request for review, not a payment or a guaranteed investment.</p><div class="form-grid"><div class="form-field"><label for="investment-offering">Offering</label><select id="investment-offering" name="offeringId" required><option value="">Choose an offering</option>${offerings.map(offering => `<option value="${esc(offering.id || offering.name)}">${text(offering.name)}</option>`).join('')}</select></div><div class="form-field"><label for="investment-amount">Amount (USD)</label><input id="investment-amount" name="amount" type="number" min="1000" max="100000000" step="1000" required placeholder="100000"></div></div><button class="button button-dark" type="submit">Submit request</button><div class="form-error" id="investment-error" role="alert" hidden></div><div class="form-success" id="investment-success" role="status" hidden></div></form></div></section>`;
+}
+function renderProfile() {
+  const user = state.user || {};
+  return `<section class="inner-content"><div class="container"><div class="dashboard-header"><div><p class="eyebrow">Client portal</p><h1>Your profile</h1><p>Keep your contact details up to date.</p></div><a class="button button-dark" href="#/dashboard">Back to dashboard</a></div><div class="profile-grid"><form class="profile-card" id="profile-form"><h3>Contact details</h3><div class="form-field"><label for="profile-name">Full name</label><input id="profile-name" name="name" required maxlength="120" value="${esc(user.name || '')}" autocomplete="name"></div><div class="form-field"><label for="profile-email">Email address</label><input id="profile-email" type="email" value="${esc(user.email || '')}" readonly></div><div class="form-field"><label for="profile-phone">Phone</label><input id="profile-phone" name="phone" maxlength="40" value="${esc(user.phone || '')}" autocomplete="tel"></div><div class="form-field"><label for="profile-country">Country</label><input id="profile-country" name="country" maxlength="120" value="${esc(user.country || '')}" autocomplete="country-name"></div><button class="button button-dark" type="submit">Save profile</button><div class="form-error" id="profile-error" role="alert" hidden></div><div class="form-success" id="profile-success" role="status" hidden></div></form><div class="profile-card"><h3>Account</h3><p>${text(user.email)}</p><p>Your password is stored securely as a hash. You can log out from the dashboard.</p><button class="button" type="button" data-action="user-logout">Log out</button></div></div></div></section>`;
+}
+function renderShell(content, title) {
   siteRoot.hidden = false;
   adminRoot.hidden = true;
   document.body.classList.remove('admin-mode');
-  renderPublic(route);
-  window.scrollTo(0, 0);
+  document.title = title ? `${title} | ${resolveTokens(state.config.brand.name)}` : resolveTokens(state.config.seo?.title || state.config.brand.name);
+  siteRoot.innerHTML = renderHeader() + `<main id="main">${content}</main>` + renderFooter();
 }
-
-/* Administration */
-function adminField(label, path, value, options = {}) {
-  const type = options.type || 'text';
-  const lines = Boolean(options.lines);
-  const full = options.full ? ' admin-field-full' : '';
-  const display = lines && Array.isArray(value) ? value.join('\n') : value ?? '';
-  const attributes = `data-config-field="${esc(path)}"${lines ? ' data-config-type="lines"' : ''}${options.number ? ' data-config-type="number"' : ''}`;
-  const control = type === 'textarea' || lines
-    ? `<textarea ${attributes} rows="${options.rows || 4}">${esc(display)}</textarea>`
-    : `<input type="${esc(type)}" ${attributes} value="${esc(display)}"${options.number ? ' step="any"' : ''}>`;
-  return `<div class="admin-field${full}"><label>${esc(label)}</label>${control}${options.help ? `<small>${esc(options.help)}</small>` : ''}</div>`;
+async function loadDashboard() {
+  state.dashboardError = '';
+  try {
+    const data = await api('/api/dashboard');
+    state.dashboard = data;
+    state.user = data.user || state.user;
+  } catch (error) {
+    state.dashboardError = error.message;
+    if (error.status === 401) { state.user = null; state.dashboard = null; }
+  }
 }
-function adminCheckbox(label, path, checked) {
-  return `<div class="admin-field"><label><input type="checkbox" data-config-field="${esc(path)}" data-config-type="checkbox" ${checked ? 'checked' : ''}> ${esc(label)}</label></div>`;
+async function renderRoute() {
+  const route = currentRoute();
+  const renderId = ++state.renderId;
+  if (route === '/admin' || route.startsWith('/admin/')) { await showAdmin(); return; }
+  let content;
+  let title = '';
+  if (route === '/login' || route === '/register') {
+    content = state.user ? `<section class="auth-shell"><div class="container"><div class="auth-card"><h1>You’re signed in</h1><p>Your client dashboard is ready.</p><a class="button button-dark" href="#/dashboard">Open dashboard</a></div></div></section>` : renderAuth(route === '/register' ? 'register' : 'login', state.authMessage);
+    state.authMessage = '';
+    title = route === '/register' ? 'Create account' : 'Client login';
+  } else if (route === '/dashboard') {
+    if (!state.user) content = renderAuth('login', 'Sign in to open your dashboard.');
+    else {
+      await loadDashboard();
+      if (renderId !== state.renderId) return;
+      content = !state.user ? renderAuth('login', 'Your session has ended. Sign in again.')
+        : state.dashboardError && !state.dashboard ? `<section class="inner-content"><div class="container"><div class="form-error">${esc(state.dashboardError)}</div></div></section>` : renderDashboard();
+    }
+    title = 'Your dashboard';
+  } else if (route === '/profile') {
+    content = state.user ? renderProfile() : renderAuth('login', 'Sign in to edit your profile.');
+    title = 'Your profile';
+  } else if (route === '/') { content = renderHome(); title = ''; }
+  else if (route === '/portfolio') { content = renderPortfolio(); title = 'Portfolio'; }
+  else if (route.startsWith(`${routeFor('portfolio', '/portfolio').replace(/\/$/, '')}/`)) { content = renderPropertyDetail(route); title = 'Property'; }
+  else if (route === '/offerings') { content = renderOfferings(); title = 'Offerings'; }
+  else if (route === '/about') { content = renderAbout(); title = 'About'; }
+  else if (route === '/contact') { content = renderContact(); title = 'Contact'; }
+  else if (route === '/investors') { content = renderInvestors(); title = 'Investors'; }
+  else if (route === '/faq') { content = renderFaq(); title = 'FAQ'; }
+  else if (['/privacy', '/terms', '/disclosure'].includes(route)) { content = renderLegal(route.slice(1)); title = route.slice(1); }
+  else { content = renderNotFound(); title = 'Page not found'; }
+  if (renderId === state.renderId) renderShell(content, title);
 }
-function adminImage(path, label) {
-  const value = String(getPath(state.adminDraft, path) || '');
-  const friendly = value.startsWith('data:') ? '' : value;
-  const preview = safeImage(value) ? `<img src="${esc(safeImage(value))}" alt="">` : '<span>No image selected</span>';
-  return `<div class="admin-field admin-field-full"><label>${esc(label)}</label><div class="admin-image-actions"><input type="text" data-image-url="${esc(path)}" value="${esc(friendly)}" placeholder="https://example.com/image.png"><input type="hidden" data-config-field="${esc(path)}" value="${esc(value)}"><input type="file" data-image-upload="${esc(path)}" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="admin-image-preview" data-image-preview="${esc(path)}">${preview}</div><small>Paste an image URL or choose a PNG, JPEG, WebP, or GIF up to 512 KB.</small></div>`;
+function adminGate(content, extraClass = '') {
+  return `<div class="admin-topbar"><div class="admin-topbar-inner"><a class="brand" href="#/">${brandMarkup()}</a><a href="#/">Back to site</a></div></div><div class="container"><div class="admin-gate ${esc(extraClass)}">${content}</div></div>`;
 }
-function collectionControls(path, index, count) {
-  return `<div class="collection-actions"><button type="button" data-action="move-collection" data-collection="${esc(path)}" data-index="${index}" data-direction="-1" ${index === 0 ? 'disabled' : ''}>Up</button><button type="button" data-action="move-collection" data-collection="${esc(path)}" data-index="${index}" data-direction="1" ${index === count - 1 ? 'disabled' : ''}>Down</button><button type="button" data-action="delete-collection" data-collection="${esc(path)}" data-index="${index}">Delete</button></div>`;
+function renderAdminLogin(message = '') {
+  adminRoot.innerHTML = adminGate(`<p class="eyebrow">Administration</p><h1>Admin sign in</h1><p>Enter the password you created for this site.</p><form id="admin-login-form"><div class="form-field"><label for="admin-password">Password</label><input id="admin-password" type="password" required maxlength="200" autocomplete="current-password"></div><button class="button button-dark" type="submit">Sign in</button><div class="${message ? 'form-success' : 'form-error'}" id="admin-message" role="status" ${message ? '' : 'hidden'}>${esc(message)}</div></form>`);
 }
-function adminCollection(path, title, fields, addLabel) {
-  const collection = getPath(state.adminDraft, path) || [];
-  const cards = collection.map((item, index) => {
-    item = item && typeof item === 'object' ? item : {};
-    const body = fields.map(([label, key, options = {}]) => key === 'image' || key === 'icon' ? adminImage(`${path}.${index}.${key}`, label) : adminField(label, `${path}.${index}.${key}`, item[key] ?? '', options)).join('');
-    return `<div class="collection-card"><div class="collection-card-header"><h3>${esc(item.name || item.label || `${title} ${index + 1}`)}</h3>${collectionControls(path, index, collection.length)}</div><div class="admin-form-grid">${body}</div></div>`;
-  }).join('');
-  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>${esc(title)}</h2><p>Add or remove entries. Empty entries are not published.</p></div><button class="button button-secondary button-small" type="button" data-action="add-collection" data-collection="${esc(path)}">${esc(addLabel)}</button></div>${cards || '<p>No entries have been added.</p>'}</section>`;
+function renderAdminSetup(token = '') {
+  adminRoot.innerHTML = adminGate(`<p class="eyebrow">One-time setup</p><h1>Create your admin password</h1><p>Choose a password with at least 12 characters. This setup page and its temporary link will be used only once.</p><div class="admin-setup-note">After you save, this page will close and you can sign in with your new password.</div><form id="admin-setup-form" data-token="${esc(token)}"><div class="form-field"><label for="admin-new-password">New admin password</label><input id="admin-new-password" name="password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><div class="form-field"><label for="admin-confirm-password">Confirm password</label><input id="admin-confirm-password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><button class="button button-dark" type="submit">Create password</button><div class="form-error" id="admin-setup-error" role="alert" hidden></div></form>`);
 }
-function paragraphEditor(path, title) {
-  const paragraphs = getPath(state.adminDraft, path) || [];
-  return `<section class="admin-panel"><h2>${esc(title)}</h2>${paragraphs.map((paragraph, index) => adminField(`Paragraph ${index + 1}`, `${path}.${index}`, paragraph, { full: true, type: 'textarea' })).join('')}<div class="admin-actions"><button class="button button-secondary button-small" type="button" data-action="add-paragraph" data-path="${esc(path)}">Add paragraph</button><button class="button button-secondary button-small" type="button" data-action="delete-paragraph" data-path="${esc(path)}" data-index="${Math.max(0, paragraphs.length - 1)}">Remove last</button></div></section>`;
-}
-function renderSiteAdmin() {
-  const c = state.adminDraft;
-  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>Site settings</h2><p>Enter your own business details here. Blank fields stay blank on the public site.</p></div></div><div class="admin-form-grid">${adminField('Site name', 'brand.name', c.brand.name)}${adminField('Legal entity name', 'brand.legalName', c.brand.legalName)}${adminField('Tagline', 'brand.tagline', c.brand.tagline, { full: true })}${adminField('SEO title', 'seo.title', c.seo.title, { full: true })}${adminField('SEO description', 'seo.description', c.seo.description, { full: true, type: 'textarea' })}</div>${adminImage('brand.logo', 'Brand logo')}</section><section class="admin-panel"><h2>Footer and legal</h2><div class="admin-form-grid">${adminField('Copyright', 'legal.copyright', c.legal.copyright, { full: true })}${adminField('Footer disclaimer', 'legal.disclaimer', c.legal.disclaimer, { full: true, type: 'textarea' })}${adminField('Privacy title', 'legal.privacy.title', c.legal.privacy.title)}${adminField('Terms title', 'legal.terms.title', c.legal.terms.title)}</div></section>${paragraphEditor('legal.privacy.paragraphs', 'Privacy content')}${paragraphEditor('legal.terms.paragraphs', 'Terms content')}<section class="admin-panel"><h2>Colors</h2><div class="admin-form-grid">${[['accent', 'Accent'], ['accentDark', 'Dark accent'], ['ink', 'Text'], ['muted', 'Muted text'], ['paper', 'Page background'], ['mist', 'Muted background'], ['line', 'Borders']].map(([key, label]) => adminField(label, `theme.${key}`, c.theme[key], { type: 'color' })).join('')}</div></section>`;
-}
-function renderHomeAdmin() {
-  const c = state.adminDraft;
-  return `<section class="admin-panel"><h2>Home content</h2><div class="admin-form-grid">${adminField('Hero title', 'home.heroTitle', c.home.heroTitle, { full: true })}${adminField('Hero text', 'home.heroText', c.home.heroText, { full: true, type: 'textarea' })}${adminField('Introduction title', 'home.introTitle', c.home.introTitle, { full: true })}${adminField('Introduction text', 'home.introText', c.home.introText, { full: true, type: 'textarea' })}${adminField('Properties heading', 'home.propertiesTitle', c.home.propertiesTitle)}${adminField('Statistics heading', 'home.statsTitle', c.home.statsTitle)}${adminField('Statistics note', 'home.statsNote', c.home.statsNote, { full: true, type: 'textarea' })}${adminField('Empty properties message', 'home.emptyProperties', c.home.emptyProperties, { full: true })}</div>${adminImage('home.heroImage', 'Hero image')}</section>${adminCollection('home.stats', 'Statistics', [['Label', 'label'], ['Value', 'value'], ['Description', 'description', { full: true, type: 'textarea' }], ['Footnote', 'footnote', { full: true, type: 'textarea' }]], 'Add statistic')}`;
-}
-function renderPropertiesAdmin() {
-  return adminCollection('properties', 'Properties', [['ID', 'id'], ['Name', 'name'], ['Location', 'location'], ['Country', 'country'], ['Type', 'type'], ['Description', 'description', { full: true, type: 'textarea' }], ['Features (one per line)', 'features', { full: true, lines: true }], ['Image', 'image'], ['Listing URL', 'url', { full: true }], ['Listing link label', 'urlLabel']], 'Add property');
-}
-function renderContactAdmin() {
-  const c = state.adminDraft;
-  return `<section class="admin-panel"><h2>Contact details</h2><div class="admin-form-grid">${adminField('Contact title', 'contact.title', c.contact.title)}${adminField('Contact description', 'contact.description', c.contact.description, { full: true, type: 'textarea' })}${adminField('Phone', 'contact.phone', c.contact.phone)}${adminField('Email', 'contact.email', c.contact.email)}${adminField('Name label', 'contact.form.nameLabel', c.contact.form.nameLabel)}${adminField('Email label', 'contact.form.emailLabel', c.contact.form.emailLabel)}${adminField('Phone label', 'contact.form.phoneLabel', c.contact.form.phoneLabel)}${adminField('Country label', 'contact.form.countryLabel', c.contact.form.countryLabel)}${adminField('Message label', 'contact.form.messageLabel', c.contact.form.messageLabel)}${adminField('Submit label', 'contact.form.submitLabel', c.contact.form.submitLabel)}${adminField('Confirmation', 'contact.form.confirmation', c.contact.form.confirmation, { full: true, type: 'textarea' })}</div></section>${adminCollection('contact.locations', 'Locations', [['Label', 'label'], ['URL', 'url', { full: true }]], 'Add location')}${adminCollection('contact.social', 'Footer social icons', [['Label', 'label'], ['URL', 'url', { full: true }], ['Original icon', 'icon']], 'Add social icon')}<section class="admin-panel"><h2>Google Maps</h2><p>Use the embed URL from Google Maps → Share → Embed a map. The map works with locations in any country.</p><div class="admin-form-grid">${adminCheckbox('Enable map', 'map.enabled', c.map.enabled)}${adminField('Map title', 'map.title', c.map.title)}${adminField('Location label', 'map.location', c.map.location, { full: true })}${adminField('Google Maps embed URL', 'map.embedUrl', c.map.embedUrl, { full: true })}</div></section>`;
-}
-function renderAboutAdmin() {
-  const about = state.adminDraft.about;
-  return `<section class="admin-panel"><h2>About page</h2><div class="admin-form-grid">${adminField('Title', 'about.title', about.title)}${adminField('Description', 'about.description', about.description, { full: true, type: 'textarea' })}</div></section>${paragraphEditor('about.paragraphs', 'About content')}`;
-}
-function renderInquiriesAdmin() {
-  if (state.inquiriesError) return `<section class="admin-panel"><h2>Inquiry inbox</h2><p class="form-message error">${esc(state.inquiriesError)}</p><button class="button button-secondary button-small" type="button" data-action="retry-inquiries">Try again</button></section>`;
-  if (!state.inquiriesLoaded) return '<section class="admin-panel"><p>Loading inquiries…</p></section>';
-  const cards = state.inquiries.map(inquiry => `<article class="inquiry-card"><div class="admin-panel-header"><div><h3>${esc(inquiry.name)}</h3><div class="inquiry-meta"><a href="mailto:${esc(inquiry.email)}">${esc(inquiry.email)}</a>${inquiry.phone ? ` · ${esc(inquiry.phone)}` : ''}${inquiry.country ? ` · ${esc(inquiry.country)}` : ''}</div></div><span class="status-badge">${esc(inquiry.status)}</span></div><p class="inquiry-message">${esc(inquiry.message)}</p><div class="inquiry-meta">Received ${esc(inquiry.created_at)}</div><div class="inquiry-actions">${inquiry.status !== 'read' ? `<button class="button button-secondary button-small" type="button" data-action="inquiry-status" data-id="${esc(inquiry.id)}" data-status="read">Mark read</button>` : ''}${inquiry.status !== 'archived' ? `<button class="button button-secondary button-small" type="button" data-action="inquiry-status" data-id="${esc(inquiry.id)}" data-status="archived">Archive</button>` : ''}<button class="button button-danger button-small" type="button" data-action="inquiry-delete" data-id="${esc(inquiry.id)}">Delete</button></div></article>`).join('');
-  return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>Inquiry inbox</h2><p>Messages are stored on the server. Newest messages appear first.</p></div><button class="button button-secondary button-small" type="button" data-action="export-inquiries">Export CSV</button></div><div class="inquiry-list">${cards || '<p>No inquiries have been received.</p>'}</div></section>`;
-}
-function adminGate(content) {
-  return `<div class="admin-topbar"><div class="admin-topbar-inner"><a class="brand" href="#/">${brandMarkup()}</a><a href="#/">Back to site</a></div></div><div class="container"><div class="admin-gate">${content}</div></div>`;
-}
-function renderLogin(message = '', messageType = 'error') {
-  let recovery = `<div class="recovery-links"><button type="button" data-action="recovery-mode" data-mode="code">Use a recovery code</button><button type="button" data-action="recovery-mode" data-mode="email">Email a recovery link</button></div>`;
-  if (state.recoveryMode === 'code') recovery = `<form id="recovery-code-form"><h2>Use a recovery code</h2><p>Enter the one-time code and choose a new password.</p><div class="form-field"><label for="recovery-code">Recovery code</label><input id="recovery-code" name="recoveryCode" required maxlength="64" autocomplete="off"></div><div class="form-field"><label for="recovery-new-password">New password</label><input id="recovery-new-password" name="newPassword" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><button class="button" type="submit">Reset password</button><div class="form-message error" id="recovery-code-message" role="alert" hidden></div><button class="recovery-back" type="button" data-action="recovery-mode" data-mode="">Back to sign in</button></form>`;
-  else if (state.recoveryMode === 'email') recovery = `<form id="recovery-email-form"><h2>Email a recovery link</h2><p>If email recovery is configured, a single-use link will be sent to the recovery contact.</p><div class="form-field"><label for="recovery-email">Recovery email</label><input id="recovery-email" name="email" type="email" required maxlength="254" autocomplete="email"></div><button class="button" type="submit">Send recovery link</button><div class="form-message" id="recovery-email-message" role="status" hidden></div><div class="form-message error" id="recovery-email-error" role="alert" hidden></div><button class="recovery-back" type="button" data-action="recovery-mode" data-mode="">Back to sign in</button></form>`;
-  adminRoot.innerHTML = adminGate(`<h1>Site administration</h1><p>Enter the administrator password configured for this site.</p><form id="admin-login"><div class="form-field"><label for="admin-password">Password</label><input id="admin-password" type="password" required maxlength="200" autocomplete="current-password"></div><button class="button" type="submit">Sign in</button><div class="form-message ${messageType === 'success' ? '' : 'error'}" id="admin-login-message" role="alert" ${message ? '' : 'hidden'}>${esc(message)}</div></form>${recovery}`);
-}
-function renderRecoveryReset(token) {
-  adminRoot.innerHTML = adminGate(`<h1>Choose a new password</h1><p>This recovery link can be used once. Choose a password with at least 12 characters.</p><form id="token-recovery-form" data-token="${esc(token)}"><div class="form-field"><label for="token-new-password">New password</label><input id="token-new-password" name="newPassword" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><button class="button" type="submit">Reset password</button><div class="form-message error" id="token-recovery-message" role="alert" hidden></div></form>`);
-}
-function renderAdminShell() {
-  const tabs = [{ key: 'site', label: 'Site settings' }, { key: 'home', label: 'Home' }, { key: 'properties', label: 'Properties' }, { key: 'about', label: 'About' }, { key: 'contact', label: 'Contact & map' }, { key: 'inquiries', label: 'Inquiries' }];
-  let content = renderSiteAdmin();
-  if (state.adminTab === 'home') content = renderHomeAdmin();
-  else if (state.adminTab === 'properties') content = renderPropertiesAdmin();
-  else if (state.adminTab === 'about') content = renderAboutAdmin();
-  else if (state.adminTab === 'contact') content = renderContactAdmin();
-  else if (state.adminTab === 'inquiries') content = renderInquiriesAdmin();
-  const configTab = state.adminTab !== 'inquiries';
-  adminRoot.innerHTML = `<div class="admin-topbar"><div class="admin-topbar-inner"><a class="brand" href="#/">${brandMarkup()}</a><div class="admin-topbar-actions"><a href="#/">Back to site</a><button class="admin-small-button" type="button" data-action="admin-logout">Log out</button></div></div></div><div class="container"><div class="admin-header"><div><h1>Site administration</h1><p>Changes are saved to the site database when you select Save changes.</p></div>${configTab ? '<button class="button" type="button" data-action="save-config">Save changes</button>' : ''}</div><div class="admin-layout"><nav class="admin-nav" aria-label="Administration sections">${tabs.map(tab => `<button type="button" data-action="admin-tab" data-tab="${tab.key}" class="${state.adminTab === tab.key ? 'is-active' : ''}">${esc(tab.label)}</button>`).join('')}</nav><div class="admin-content">${content}</div></div></div></div>`;
+function renderAdminActive(message = '') {
+  const brand = state.config.brand || {};
+  const home = state.config.home || {};
+  const heroText = home.heroText || home.heroNote || '';
+  const heroImage = home.heroImage || state.config.images?.hero || '';
+  adminRoot.innerHTML = adminGate(`<div class="admin-header"><div><p class="eyebrow">Administration</p><h1>Site content</h1><p>Update the home hero and brand details. Changes are saved securely and appear when you visit the site.</p></div><div class="admin-actions"><a class="button" href="#/">View site</a><button class="button" type="button" data-action="admin-logout">Log out</button></div></div><form id="admin-content-form" class="admin-panel"><div class="admin-form-grid"><div class="admin-field admin-field-full"><label for="admin-brand-name">Brand name</label><input id="admin-brand-name" name="brandName" required maxlength="120" value="${esc(brand.name || '')}"></div><div class="admin-field admin-field-full"><label for="admin-hero-title">Hero title</label><input id="admin-hero-title" name="heroTitle" required maxlength="240" value="${esc(home.heroTitle || '')}"></div><div class="admin-field admin-field-full"><label for="admin-hero-text">Hero text</label><textarea id="admin-hero-text" name="heroText" maxlength="2000">${esc(heroText)}</textarea></div><div class="admin-field admin-field-full"><label for="admin-hero-image">Hero image</label><input id="admin-hero-image" name="heroImage" maxlength="1000" value="${esc(heroImage)}"><small>Use a local assets/ path or a secure https:// image URL.</small></div></div><div class="admin-actions"><button class="button button-dark" type="submit">Save content</button></div><div class="${message ? 'form-success' : 'form-error'}" id="admin-content-message" role="status" ${message ? '' : 'hidden'}>${esc(message)}</div></form>`, 'admin-gate-wide');
 }
 async function showAdmin() {
   siteRoot.hidden = true;
   adminRoot.hidden = false;
   document.body.classList.add('admin-mode');
-  const recoveryToken = recoveryTokenFromRoute(currentRoute());
-  if (recoveryToken) { state.recoveryMode = ''; renderRecoveryReset(recoveryToken); return; }
-  if (currentRoute().startsWith('/admin/recover/')) { renderLogin(); return; }
-  if (!state.adminCsrf) {
-    try {
-      const session = await api('/api/admin/session');
-      if (session.authenticated && session.csrfToken) {
-        state.adminCsrf = session.csrfToken;
-        sessionStorage.setItem('site_admin_csrf', state.adminCsrf);
-      } else {
-        state.adminCsrf = '';
-        sessionStorage.removeItem('site_admin_csrf');
-      }
-    } catch (error) { state.adminCsrf = ''; }
+  const route = currentRoute();
+  const match = route.match(/^\/admin\/setup\/([^/]+)$/);
+  if (match) {
+    let token = '';
+    try { token = decodeURIComponent(match[1]); } catch (error) {}
+    renderAdminSetup(token);
+    return;
   }
-  if (!isAdminRoute(currentRoute())) return;
-  if (!state.adminCsrf) { renderLogin(); return; }
-  if (!state.adminDraft) {
-    try { state.adminDraft = normalizeConfig(await api('/api/admin/config', { headers: { 'X-CSRF-Token': state.adminCsrf } }), state.defaults); }
-    catch (error) {
-      if (error.status === 401) { state.adminCsrf = ''; sessionStorage.removeItem('site_admin_csrf'); renderLogin('Your session has expired. Please sign in again.'); }
-      else renderLogin(error.message);
+  if (route !== '/admin') { renderAdminLogin(); return; }
+  try {
+    const session = await api('/api/admin/session');
+    if (session.authenticated) {
+      state.adminCsrf = session.csrfToken || '';
+      if (state.adminCsrf) sessionStorage.setItem('midloch_admin_csrf', state.adminCsrf);
+      renderAdminActive();
       return;
     }
-  }
-  if (!isAdminRoute(currentRoute())) return;
-  renderAdminShell();
-  if (state.adminTab === 'inquiries' && !state.inquiriesLoaded) loadInquiries();
-}
-async function saveAdminConfig() {
-  if (!state.adminDraft) return;
-  toast.hidden = true;
+  } catch (error) {}
   try {
-    const result = await adminApi('/api/admin/config', { method: 'PUT', body: JSON.stringify({ config: state.adminDraft }) });
-    state.adminDraft = result.config;
-    state.config = normalizeConfig(result.config, state.defaults);
+    const status = await api('/api/admin/setup-status');
+    state.adminSetupRequired = Boolean(status.setupRequired);
+  } catch (error) { state.adminSetupRequired = false; }
+  if (state.adminSetupRequired) renderAdminSetup('');
+  else renderAdminLogin(state.adminMessage);
+  state.adminMessage = '';
+}
+async function submitAdminSetup(form) {
+  const password = new FormData(form).get('password');
+  const confirm = document.getElementById('admin-confirm-password').value;
+  const error = document.getElementById('admin-setup-error');
+  if (password !== confirm) { error.textContent = 'The passwords do not match.'; error.hidden = false; return; }
+  const button = form.querySelector('button[type="submit"]'); button.disabled = true; error.hidden = true;
+  try {
+    await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ token: form.dataset.token || '', password }) });
+    state.adminSetupRequired = false;
+    state.adminMessage = 'Password created. Sign in with your new password.';
+    history.replaceState(null, '', '#/admin');
+    renderAdminLogin(state.adminMessage);
+  } catch (err) { error.textContent = err.message; error.hidden = false; }
+  finally { if (button.isConnected) button.disabled = false; }
+}
+async function submitAdminLogin(form) {
+  const button = form.querySelector('button[type="submit"]'); const message = document.getElementById('admin-message');
+  button.disabled = true; message.hidden = true;
+  try {
+    const result = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('admin-password').value }) });
+    state.adminCsrf = result.csrfToken;
+    sessionStorage.setItem('midloch_admin_csrf', state.adminCsrf);
+    renderAdminActive();
+  } catch (error) { message.textContent = error.message; message.className = 'form-error'; message.hidden = false; }
+  finally { if (button.isConnected) button.disabled = false; }
+}
+async function submitAdminContent(form) {
+  const data = new FormData(form);
+  const button = form.querySelector('button[type="submit"]');
+  const message = document.getElementById('admin-content-message');
+  button.disabled = true; message.hidden = true;
+  try {
+    const config = clone(state.config);
+    config.brand = { ...(config.brand || {}), name: String(data.get('brandName') || '').trim() };
+    config.home = { ...(config.home || {}), heroTitle: String(data.get('heroTitle') || '').trim(), heroText: String(data.get('heroText') || '').trim(), heroNote: String(data.get('heroText') || '').trim(), heroImage: String(data.get('heroImage') || '').trim() };
+    config.images = { ...(config.images || {}), hero: config.home.heroImage };
+    const result = await api('/api/admin/config', { method: 'PUT', headers: { 'X-CSRF-Token': state.adminCsrf }, body: JSON.stringify({ config }) });
+    state.config = result.config;
     applyTheme();
-    if (currentRoute() === '/admin') renderAdminShell();
-    else renderSite(currentRoute());
-    showToast('Changes saved.');
-  } catch (error) {
-    if (error.status === 401) { state.adminCsrf = ''; sessionStorage.removeItem('site_admin_csrf'); renderLogin('Your session has expired. Please sign in again.'); }
-    else showToast(error.message);
-  }
+    renderAdminActive('Content saved. Visit the site to see your changes.');
+    showToast('Site content saved.');
+  } catch (error) { message.textContent = error.message; message.className = 'form-error'; message.hidden = false; }
+  finally { if (button.isConnected) button.disabled = false; }
 }
-async function loadInquiries() {
-  state.inquiriesError = '';
+async function submitAuth(form, mode) {
+  const data = new FormData(form); const button = form.querySelector('button[type="submit"]'); const message = document.getElementById('auth-message');
+  button.disabled = true; message.hidden = true;
+  const payload = mode === 'register' ? { name: data.get('name'), email: data.get('email'), password: data.get('password') } : { email: data.get('email'), password: data.get('password') };
   try {
-    const result = await adminApi('/api/admin/inquiries');
-    state.inquiries = result.inquiries;
-    state.inquiriesLoaded = true;
-    if (currentRoute() === '/admin') renderAdminShell();
-  } catch (error) {
-    state.inquiriesError = error.message;
-    state.inquiriesLoaded = true;
-    if (currentRoute() === '/admin') renderAdminShell();
-  }
+    const result = await api(mode === 'register' ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+    state.user = result.user;
+    state.dashboard = null;
+    state.authMessage = '';
+    if (location.hash === '#/dashboard') await renderRoute();
+    else location.hash = '#/dashboard';
+  } catch (error) { message.textContent = error.message; message.className = 'form-error'; message.hidden = false; }
+  finally { if (button.isConnected) button.disabled = false; }
 }
-function blankCollection(path) {
-  if (path === 'properties') return { id: `property-${Date.now()}`, name: '', location: '', country: '', type: '', description: '', features: [], image: '', url: '', urlLabel: 'View listing' };
-  if (path === 'home.stats') return { label: '', value: '', description: '', footnote: '' };
-  if (path === 'contact.locations') return { label: '', url: '' };
-  if (path === 'contact.social') return { label: '', url: '', icon: '' };
-  return {};
+async function submitContact(form) {
+  const data = new FormData(form); const button = form.querySelector('button[type="submit"]');
+  const confirmation = document.getElementById('contact-confirmation'); const errorMessage = document.getElementById('contact-error');
+  confirmation.hidden = true; errorMessage.hidden = true; button.disabled = true;
+  const key = String(data.get('idempotencyKey') || `${Date.now()}-${Math.random()}`);
+  try {
+    await api('/api/inquiries', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify({ name: data.get('name'), email: data.get('email'), phone: '', country: '', message: data.get('message'), website: '', formStartedAt: Number(data.get('formStartedAt')) }) });
+    form.reset(); confirmation.textContent = state.config.contact.form.confirmation || 'Thank you. Your inquiry has been received.'; confirmation.hidden = false;
+  } catch (error) { errorMessage.textContent = error.message; errorMessage.hidden = false; }
+  finally { if (button.isConnected) button.disabled = false; }
 }
-function updateImagePreview(path) {
-  const value = getPath(state.adminDraft, path) || '';
-  document.querySelectorAll('[data-image-preview]').forEach(preview => {
-    if (preview.dataset.imagePreview !== path) return;
-    const source = safeImage(value);
-    preview.innerHTML = source ? `<img src="${esc(source)}" alt="">` : '<span>No image selected</span>';
-  });
+async function submitInvestment(form) {
+  const data = new FormData(form); const button = form.querySelector('button[type="submit"]');
+  const error = document.getElementById('investment-error'); const success = document.getElementById('investment-success');
+  error.hidden = true; success.hidden = true; button.disabled = true;
+  try {
+    await api('/api/investments', { method: 'POST', body: JSON.stringify({ offeringId: data.get('offeringId'), amount: Number(data.get('amount')) }) });
+    await loadDashboard(); renderShell(renderDashboard(), 'Your dashboard'); showToast('Investment request submitted.');
+  } catch (err) { error.textContent = err.message; error.hidden = false; }
+  finally { if (button.isConnected) button.disabled = false; }
 }
-function downloadCsv(filename, rows) {
-  const cell = value => {
-    let text = String(value ?? '');
-    if (/^[=+\-@]/.test(text)) text = `'${text}`;
-    return `"${text.replace(/"/g, '""')}"`;
-  };
-  const blob = new Blob([rows.map(row => row.map(cell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a'); link.href = url; link.download = filename; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+async function submitProfile(form) {
+  const data = new FormData(form); const button = form.querySelector('button[type="submit"]');
+  const error = document.getElementById('profile-error'); const success = document.getElementById('profile-success');
+  error.hidden = true; success.hidden = true; button.disabled = true;
+  try {
+    const result = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ name: data.get('name'), phone: data.get('phone'), country: data.get('country') }) });
+    state.user = result.user; success.textContent = 'Profile saved.'; success.hidden = false;
+  } catch (err) { error.textContent = err.message; error.hidden = false; }
+  finally { if (button.isConnected) button.disabled = false; }
 }
 
-/* Events */
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
   const trigger = event.target.closest('[data-action]');
   if (!trigger) return;
   const action = trigger.dataset.action;
   if (action === 'toggle-menu') {
-    const nav = document.getElementById('primary-nav');
-    const open = nav?.classList.toggle('is-open');
+    const nav = document.getElementById('primary-nav'); const open = nav?.classList.toggle('is-open');
     trigger.setAttribute('aria-expanded', String(Boolean(open)));
-  } else if (action === 'recovery-mode') {
-    state.recoveryMode = trigger.dataset.mode || '';
-    renderLogin();
-  } else if (action === 'admin-tab') {
-    state.adminTab = trigger.dataset.tab;
-    renderAdminShell();
-    if (state.adminTab === 'inquiries' && !state.inquiriesLoaded) loadInquiries();
-  } else if (action === 'save-config') saveAdminConfig();
-  else if (action === 'admin-logout') {
-    adminApi('/api/admin/logout', { method: 'POST' }).catch(() => {}).finally(() => {
-      state.adminCsrf = ''; state.adminDraft = null; state.inquiriesLoaded = false; state.recoveryMode = '';
-      sessionStorage.removeItem('site_admin_csrf'); renderLogin();
-    });
-  } else if (action === 'add-collection') {
-    const path = trigger.dataset.collection;
-    getPath(state.adminDraft, path).push(blankCollection(path));
-    renderAdminShell();
-  } else if (action === 'delete-collection') {
-    const path = trigger.dataset.collection;
-    getPath(state.adminDraft, path).splice(Number(trigger.dataset.index), 1);
-    renderAdminShell();
-  } else if (action === 'move-collection') {
-    const path = trigger.dataset.collection; const collection = getPath(state.adminDraft, path);
-    const index = Number(trigger.dataset.index); const target = index + Number(trigger.dataset.direction);
-    if (target >= 0 && target < collection.length) [collection[index], collection[target]] = [collection[target], collection[index]];
-    renderAdminShell();
-  } else if (action === 'add-paragraph') {
-    getPath(state.adminDraft, trigger.dataset.path).push(''); renderAdminShell();
-  } else if (action === 'delete-paragraph') {
-    const path = trigger.dataset.path; const paragraphs = getPath(state.adminDraft, path);
-    if (paragraphs.length) paragraphs.splice(Number(trigger.dataset.index), 1); renderAdminShell();
-  } else if (action === 'retry-inquiries') {
-    state.inquiriesLoaded = false; loadInquiries();
-  } else if (action === 'inquiry-status') {
-    adminApi('/api/admin/inquiries', { method: 'PATCH', body: JSON.stringify({ id: trigger.dataset.id, status: trigger.dataset.status }) }).then(() => { state.inquiriesLoaded = false; return loadInquiries(); }).catch(error => showToast(error.message));
-  } else if (action === 'inquiry-delete') {
-    if (!window.confirm('Delete this inquiry?')) return;
-    adminApi('/api/admin/inquiries', { method: 'DELETE', body: JSON.stringify({ id: trigger.dataset.id }) }).then(() => { state.inquiriesLoaded = false; return loadInquiries(); }).catch(error => showToast(error.message));
-  } else if (action === 'export-inquiries') {
-    downloadCsv('inquiries.csv', [['Name', 'Email', 'Phone', 'Country', 'Message', 'Status', 'Received'], ...state.inquiries.map(item => [item.name, item.email, item.phone, item.country, item.message, item.status, item.created_at])]);
+  } else if (action === 'toggle-faq') {
+    const answer = document.getElementById(trigger.getAttribute('aria-controls'));
+    const open = trigger.getAttribute('aria-expanded') === 'true';
+    trigger.setAttribute('aria-expanded', String(!open)); if (answer) answer.hidden = open;
+  } else if (action === 'user-logout') {
+    try { await api('/api/auth/logout', { method: 'POST' }); } catch (error) {}
+    state.user = null; state.dashboard = null; location.hash = '#/login';
+  } else if (action === 'admin-logout') {
+    try { await api('/api/admin/logout', { method: 'POST', headers: { 'X-CSRF-Token': state.adminCsrf } }); } catch (error) {}
+    state.adminCsrf = ''; sessionStorage.removeItem('midloch_admin_csrf'); renderAdminLogin();
   }
 });
-
-document.addEventListener('input', event => {
-  const target = event.target;
-  if (target.dataset.imageUrl && state.adminDraft) {
-    const path = target.dataset.imageUrl;
-    setPath(state.adminDraft, path, target.value);
-    const hidden = [...document.querySelectorAll('[data-config-field]')].find(input => input.dataset.configField === path);
-    if (hidden) hidden.value = target.value;
-    updateImagePreview(path);
-    return;
-  }
-  const field = target.closest('[data-config-field]');
-  if (!field || !state.adminDraft) return;
-  let value = field.value;
-  if (field.dataset.configType === 'checkbox') value = field.checked;
-  else if (field.dataset.configType === 'number') value = Number(value);
-  else if (field.dataset.configType === 'lines') value = value.split('\n').map(line => line.trim()).filter(Boolean);
-  setPath(state.adminDraft, field.dataset.configField, value);
-});
-
-document.addEventListener('change', event => {
-  const upload = event.target.closest('[data-image-upload]');
-  if (!upload || !state.adminDraft) return;
-  const file = upload.files?.[0];
-  if (!file) return;
-  const max = state.config.admin?.maxImageBytes || 524288;
-  if (file.size > max || !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) {
-    showToast('Choose a PNG, JPEG, WebP, or GIF up to 512 KB.'); upload.value = ''; return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const path = upload.dataset.imageUpload;
-    setPath(state.adminDraft, path, reader.result);
-    const hidden = [...document.querySelectorAll('[data-config-field]')].find(input => input.dataset.configField === path);
-    if (hidden) hidden.value = reader.result;
-    const friendly = document.querySelector(`[data-image-url="${path}"]`);
-    if (friendly) friendly.value = '';
-    updateImagePreview(path);
-  };
-  reader.readAsDataURL(file);
-});
-
-function recoveryComplete(message) {
-  state.recoveryMode = '';
-  state.adminCsrf = '';
-  state.adminDraft = null;
-  state.inquiriesLoaded = false;
-  sessionStorage.removeItem('site_admin_csrf');
-  if (currentRoute().startsWith('/admin/recover/')) history.replaceState(null, '', '#admin');
-  renderLogin(message, 'success');
-}
-async function submitPasswordRecovery(form, payload, messageElement) {
-  const button = form.querySelector('button[type="submit"]');
-  button.disabled = true;
-  messageElement.hidden = true;
-  try {
-    await api('/api/admin/recover', { method: 'POST', body: JSON.stringify(payload) });
-    recoveryComplete('Password reset successfully. Sign in with your new password.');
-  } catch (error) {
-    messageElement.textContent = error.message;
-    messageElement.hidden = false;
-  } finally {
-    if (button.isConnected) button.disabled = false;
-  }
-}
-
 document.addEventListener('submit', event => {
-  if (event.target.id === 'recovery-code-form') {
-    event.preventDefault();
-    const data = new FormData(event.target);
-    submitPasswordRecovery(event.target, { recoveryCode: data.get('recoveryCode'), newPassword: data.get('newPassword') }, document.getElementById('recovery-code-message'));
-    return;
-  }
-  if (event.target.id === 'token-recovery-form') {
-    event.preventDefault();
-    const data = new FormData(event.target);
-    submitPasswordRecovery(event.target, { token: event.target.dataset.token, newPassword: data.get('newPassword') }, document.getElementById('token-recovery-message'));
-    return;
-  }
-  if (event.target.id === 'recovery-email-form') {
-    event.preventDefault();
-    const form = event.target;
-    const button = form.querySelector('button[type="submit"]');
-    const message = document.getElementById('recovery-email-message');
-    const errorMessage = document.getElementById('recovery-email-error');
-    const data = new FormData(form);
-    button.disabled = true; message.hidden = true; errorMessage.hidden = true;
-    api('/api/admin/recover-email', { method: 'POST', body: JSON.stringify({ email: data.get('email') }) })
-      .then(() => { message.textContent = 'If the address matches the recovery contact, a recovery link has been sent.'; message.hidden = false; })
-      .catch(error => { errorMessage.textContent = error.message; errorMessage.hidden = false; })
-      .finally(() => { button.disabled = false; });
-    return;
-  }
-  if (event.target.id === 'admin-login') {
-    event.preventDefault();
-    const button = event.target.querySelector('button[type="submit"]');
-    const message = document.getElementById('admin-login-message');
-    button.disabled = true;
-    api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('admin-password').value }) })
-      .then(result => {
-        state.recoveryMode = '';
-        state.adminCsrf = result.csrfToken;
-        sessionStorage.setItem('site_admin_csrf', state.adminCsrf);
-        state.adminDraft = null; state.inquiriesLoaded = false;
-        return showAdmin();
-      })
-      .catch(error => { message.textContent = error.message; message.hidden = false; })
-      .finally(() => { button.disabled = false; });
-    return;
-  }
-  if (event.target.id === 'contact-form') {
-    event.preventDefault();
-    const form = event.target;
-    const button = form.querySelector('button[type="submit"]');
-    const confirmation = document.getElementById('contact-confirmation');
-    const errorMessage = document.getElementById('contact-error');
-    confirmation.hidden = true; errorMessage.hidden = true;
-    const data = new FormData(form);
-    const key = String(data.get('idempotencyKey') || newId());
-    const payload = { name: data.get('name'), email: data.get('email'), phone: data.get('phone'), country: data.get('country'), message: data.get('message'), website: data.get('website'), formStartedAt: Number(data.get('formStartedAt')) };
-    button.disabled = true;
-    api('/api/inquiries', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify(payload) })
-      .then(result => {
-        form.reset();
-        form.elements.formStartedAt.value = Date.now();
-        form.elements.idempotencyKey.value = newId();
-        confirmation.textContent = state.config.contact.form.confirmation;
-        confirmation.hidden = false;
-      })
-      .catch(error => {
-        if (error.status === 409) form.elements.idempotencyKey.value = newId();
-        errorMessage.textContent = error.message;
-        errorMessage.hidden = false;
-      })
-      .finally(() => { button.disabled = false; });
-  }
+  const form = event.target;
+  if (!['login-form', 'register-form', 'contact-form', 'investment-form', 'profile-form', 'admin-login-form', 'admin-setup-form', 'admin-content-form'].includes(form.id)) return;
+  event.preventDefault();
+  if (form.id === 'login-form') submitAuth(form, 'login');
+  else if (form.id === 'register-form') submitAuth(form, 'register');
+  else if (form.id === 'contact-form') submitContact(form);
+  else if (form.id === 'investment-form') submitInvestment(form);
+  else if (form.id === 'profile-form') submitProfile(form);
+  else if (form.id === 'admin-login-form') submitAdminLogin(form);
+  else if (form.id === 'admin-setup-form') submitAdminSetup(form);
+  else if (form.id === 'admin-content-form') submitAdminContent(form);
 });
-
-document.addEventListener('click', event => {
-  if (event.target.closest('.primary-nav a')) {
-    document.getElementById('primary-nav')?.classList.remove('is-open');
-    document.querySelector('[data-action="toggle-menu"]')?.setAttribute('aria-expanded', 'false');
-  }
-  if (event.target.closest('.skip-link')) {
-    event.preventDefault();
-    const main = document.getElementById('main') || adminRoot;
-    main?.setAttribute('tabindex', '-1'); main?.focus();
-  }
-});
-window.addEventListener('hashchange', () => { if (isAdminRoute(currentRoute())) showAdmin(); else renderSite(currentRoute()); });
-
-function renderFallbackPage() {
-  state.defaults = normalizeConfig(state.defaults);
-  state.config = normalizeConfig(state.config, state.defaults);
-  siteRoot.hidden = false;
-  adminRoot.hidden = true;
-  document.body.classList.remove('admin-mode');
-  try {
-    renderSite(currentRoute());
-  } catch (error) {
-    // If saved content is unexpectedly malformed, keep a useful page visible
-    // rather than leaving the browser on a blank white screen.
-    console.error('Unable to render saved site content:', error);
-    siteRoot.innerHTML = `<header class="site-header"><div class="header-inner"><span class="brand-name">Housing</span></div></header><main id="main"><section class="hero hero-without-image"><div class="container hero-inner"><div class="hero-copy"><h1>Property investment opportunities</h1><p class="hero-text">The site is temporarily showing basic content. Please refresh to try again.</p></div></div></section></main>`;
-  }
-}
+window.addEventListener('hashchange', renderRoute);
 
 async function init() {
-  let defaults = clone(FALLBACK_DEFAULTS);
   try {
-    const response = await fetch('/site-defaults.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Defaults request failed (${response.status}).`);
-    defaults = normalizeConfig(await response.json());
+    const response = await fetch('/api/config', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Configuration unavailable');
+    state.config = await response.json();
   } catch (error) {
-    // The complete fallback above keeps the public shell available.
+    try {
+      const response = await fetch('/site-defaults.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Configuration unavailable');
+      state.config = await response.json();
+    } catch (fallbackError) { state.config = clone(FALLBACK_CONFIG); }
   }
-  state.defaults = defaults;
-  let config = defaults;
-  try { config = normalizeConfig(await api('/api/config'), defaults); } catch (error) {}
-  state.config = config;
+  try { const session = await api('/api/auth/session'); state.user = session.user || null; } catch (error) { state.user = null; }
   applyTheme();
-  if (isAdminRoute(currentRoute())) await showAdmin(); else renderSite(currentRoute());
+  await renderRoute();
 }
 init().catch(error => {
   console.error('Site initialization failed:', error);
-  renderFallbackPage();
+  state.config = clone(FALLBACK_CONFIG); applyTheme();
+  siteRoot.hidden = false; adminRoot.hidden = true;
+  siteRoot.innerHTML = renderHeader() + `<main id="main">${renderHero()}</main>` + renderFooter();
 });

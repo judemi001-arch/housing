@@ -21,16 +21,38 @@ const schemaStatements = [
   `CREATE TABLE IF NOT EXISTS admin_account (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     password_hash TEXT,
-    recovery_email TEXT,
-    recovery_code_hash TEXT,
-    recovery_code_used_at TEXT,
     updated_at TEXT NOT NULL
   )`,
-  `CREATE TABLE IF NOT EXISTS admin_recovery_tokens (
-    token_hash TEXT PRIMARY KEY,
-    email TEXT NOT NULL,
+  `CREATE TABLE IF NOT EXISTS admin_setup_tokens (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    token_hash TEXT NOT NULL,
     expires_at TEXT NOT NULL,
     used_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_accounts (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL DEFAULT '',
+    country TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS investments (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    offering_id TEXT NOT NULL,
+    offering_name TEXT NOT NULL,
+    amount TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'requested',
     created_at TEXT NOT NULL
   )`,
   `CREATE TABLE IF NOT EXISTS admin_sessions (
@@ -59,7 +81,8 @@ const schemaStatements = [
   `CREATE INDEX IF NOT EXISTS inquiries_created_at_idx ON inquiries (created_at)`,
   `CREATE INDEX IF NOT EXISTS admin_sessions_expires_idx ON admin_sessions (expires_at)`,
   `CREATE INDEX IF NOT EXISTS idempotency_expires_idx ON idempotency_keys (expires_at)`,
-  `CREATE INDEX IF NOT EXISTS recovery_tokens_expires_idx ON admin_recovery_tokens (expires_at)`
+  `CREATE INDEX IF NOT EXISTS user_sessions_expires_idx ON user_sessions (expires_at)`,
+  `CREATE INDEX IF NOT EXISTS investments_user_idx ON investments (user_id, created_at)`
 ];
 
 function sqliteParameters(sql, params) {
@@ -417,87 +440,124 @@ const accountMethods = {
     return result.rows[0] || null;
   },
 
-  async getRecoveryEmail() {
+  async getSetupStatus() {
     const account = await this.getAccount();
-    return account?.recovery_email || process.env.ADMIN_EMAIL || '';
+    return { setupRequired: !account?.password_hash && !process.env.ADMIN_PASSWORD_HASH };
   },
 
-  async resetPasswordWithCode({ codeHash, newPasswordHash, expectedEnvHash }) {
-    return this.transaction(async query => {
-      const currentResult = await query('SELECT * FROM admin_account WHERE id = $1', [1]);
-      const current = currentResult.rows[0] || null;
-      const currentCodeHash = current?.recovery_code_hash || '';
-      const envCodeHash = expectedEnvHash || '';
-      // A newly configured environment hash may replace an already-used code.
-      // The database hash remains authoritative until that rotation occurs.
-      const rotatingEnvCode = Boolean(envCodeHash && currentCodeHash && envCodeHash !== currentCodeHash);
-      if (current?.recovery_code_used_at && !rotatingEnvCode) return { error: 'used' };
-      const expected = rotatingEnvCode ? envCodeHash : (currentCodeHash || envCodeHash);
-      if (!expected || expected !== codeHash) return { error: 'invalid' };
-      const now = new Date().toISOString();
-      const email = current?.recovery_email || process.env.ADMIN_EMAIL || '';
-      const rotationHash = rotatingEnvCode ? envCodeHash : null;
-      // The conditional upsert makes each code single-use, including during
-      // concurrent attempts and while rotating an expired/used code.
-      const result = await query(
-        `INSERT INTO admin_account
-          (id, password_hash, recovery_email, recovery_code_hash, recovery_code_used_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (id) DO UPDATE SET
-           password_hash = excluded.password_hash,
-           recovery_email = COALESCE(admin_account.recovery_email, excluded.recovery_email),
-           recovery_code_hash = excluded.recovery_code_hash,
-           recovery_code_used_at = excluded.recovery_code_used_at,
-           updated_at = excluded.updated_at
-         WHERE (
-           admin_account.recovery_code_used_at IS NULL
-           AND (admin_account.recovery_code_hash IS NULL OR admin_account.recovery_code_hash = excluded.recovery_code_hash)
-         ) OR (
-           $7 IS NOT NULL
-           AND (admin_account.recovery_code_hash IS NULL OR admin_account.recovery_code_hash <> $7)
-         )
-         RETURNING id`,
-        [1, newPasswordHash, email, codeHash, now, now, rotationHash]
-      );
-      if (!result.rows.length) return { error: 'invalid' };
-      await query('DELETE FROM admin_sessions');
-      return { ok: true };
-    });
-  },
-
-  async createRecoveryToken({ tokenHash, email, expiresAt }) {
+  async createSetupToken({ tokenHash, expiresAt }) {
     await this.query(
-      'INSERT INTO admin_recovery_tokens (token_hash, email, expires_at, used_at, created_at) VALUES ($1, $2, $3, NULL, $4)',
-      [tokenHash, email, expiresAt, new Date().toISOString()]
+      `INSERT INTO admin_setup_tokens (id, token_hash, expires_at, used_at, created_at)
+       VALUES ($1, $2, $3, NULL, $4)
+       ON CONFLICT (id) DO UPDATE SET token_hash = excluded.token_hash,
+         expires_at = excluded.expires_at, used_at = NULL, created_at = excluded.created_at`,
+      [1, tokenHash, expiresAt, new Date().toISOString()]
     );
   },
 
-  async resetPasswordWithToken({ tokenHash, newPasswordHash }) {
+  async setupAdminPassword({ tokenHash = '', newPasswordHash, expectedEnvTokenHash = '' }) {
     return this.transaction(async query => {
       const now = new Date().toISOString();
+      const currentResult = await query('SELECT * FROM admin_account WHERE id = $1', [1]);
+      const current = currentResult.rows[0] || null;
+      const configured = Boolean(current?.password_hash || process.env.ADMIN_PASSWORD_HASH);
+      let tokenValid = false;
+      if (tokenHash) {
+        const expectedToken = expectedEnvTokenHash && expectedEnvTokenHash === tokenHash;
+        if (expectedToken) tokenValid = true;
+        else {
+          const tokenResult = await query(
+            'SELECT token_hash FROM admin_setup_tokens WHERE token_hash = $1 AND used_at IS NULL AND expires_at > $2',
+            [tokenHash, now]
+          );
+          tokenValid = tokenResult.rows.length > 0;
+        }
+      }
+      // With no administrator configured, the first visit performs the one-time
+      // setup. Once configured, only a valid, unused setup token can replace it.
+      if (configured && !tokenValid) return { error: 'invalid' };
+      if (tokenHash && !tokenValid) return { error: 'invalid' };
       const result = await query(
-        `UPDATE admin_recovery_tokens SET used_at = $1
-         WHERE token_hash = $2 AND used_at IS NULL AND expires_at > $3
-         RETURNING email`,
-        [now, tokenHash, now]
-      );
-      if (!result.rows.length) return { error: 'invalid' };
-      const email = result.rows[0].email;
-      await query(
-        `INSERT INTO admin_account (id, password_hash, recovery_email, updated_at) VALUES ($1, $2, $3, $4)
+        `INSERT INTO admin_account (id, password_hash, updated_at)
+         VALUES ($1, $2, $3)
          ON CONFLICT (id) DO UPDATE SET
            password_hash = excluded.password_hash,
-           recovery_email = excluded.recovery_email,
-           updated_at = excluded.updated_at`,
-        [1, newPasswordHash, email, now]
+           updated_at = excluded.updated_at
+         WHERE admin_account.password_hash IS NULL OR CAST($4 AS INTEGER) = 1
+         RETURNING id`,
+        [1, newPasswordHash, now, tokenValid ? 1 : 0]
       );
+      if (!result.rows.length) return { error: 'invalid' };
+      // The setup credential is deliberately deleted, not merely marked used.
+      await query('DELETE FROM admin_setup_tokens');
       await query('DELETE FROM admin_sessions');
       return { ok: true };
     });
   },
 
-  async deleteRecoveryToken(tokenHash) {
-    await this.query('DELETE FROM admin_recovery_tokens WHERE token_hash = $1', [tokenHash]);
+  async createUser({ id, email, passwordHash, name, phone = '', country = '' }) {
+    const now = new Date().toISOString();
+    await this.query(
+      `INSERT INTO user_accounts (id, email, password_hash, name, phone, country, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $7)`,
+      [id, email, passwordHash, name, phone, country, now]
+    );
+    return this.getUserById(id);
+  },
+
+  async getUserByEmail(email) {
+    const result = await this.query('SELECT * FROM user_accounts WHERE email = $1', [String(email || '').toLowerCase()]);
+    return result.rows[0] || null;
+  },
+
+  async getUserById(id) {
+    const result = await this.query('SELECT * FROM user_accounts WHERE id = $1', [id]);
+    return result.rows[0] || null;
+  },
+
+  async updateUserProfile({ id, name, phone = '', country = '' }) {
+    const result = await this.query(
+      'UPDATE user_accounts SET name = $1, phone = $2, country = $3, updated_at = $4 WHERE id = $5 RETURNING *',
+      [name, phone, country, new Date().toISOString(), id]
+    );
+    return result.rows[0] || null;
+  },
+
+  async createUserSession({ tokenHash, userId, expiresAt }) {
+    await this.query(
+      'INSERT INTO user_sessions (token_hash, user_id, expires_at, created_at) VALUES ($1, $2, $3, $4)',
+      [tokenHash, userId, expiresAt, new Date().toISOString()]
+    );
+  },
+
+  async getUserSession(tokenHash) {
+    const result = await this.query(
+      `SELECT s.token_hash, s.user_id, s.expires_at, u.*
+       FROM user_sessions s JOIN user_accounts u ON u.id = s.user_id
+       WHERE s.token_hash = $1 AND s.expires_at > $2`,
+      [tokenHash, new Date().toISOString()]
+    );
+    return result.rows[0] || null;
+  },
+
+  async deleteUserSession(tokenHash) {
+    await this.query('DELETE FROM user_sessions WHERE token_hash = $1', [tokenHash]);
+  },
+
+  async createInvestment({ id, userId, offeringId, offeringName, amount }) {
+    await this.query(
+      `INSERT INTO investments (id, user_id, offering_id, offering_name, amount, status, created_at)
+       VALUES ($1, $2, $3, $4, $5, 'requested', $6)`,
+      [id, userId, offeringId, offeringName, String(amount), new Date().toISOString()]
+    );
+  },
+
+  async listInvestments(userId) {
+    const result = await this.query(
+      'SELECT id, offering_id, offering_name, amount, status, created_at FROM investments WHERE user_id = $1 ORDER BY created_at DESC',
+      [userId]
+    );
+    return result.rows;
   }
 };
 

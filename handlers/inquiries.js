@@ -1,6 +1,6 @@
-const { sendJson, readJson, requireMethod, clientIp, originAllowed, handleError, HttpError } = require('./_lib/http');
-const { getDatabase } = require('./_lib/database');
-const { requestHash, rateSubject } = require('./_lib/security');
+const { sendJson, readJson, requireMethod, clientIp, originAllowed, handleError, HttpError } = require('../api/_lib/http');
+const { getDatabase } = require('../api/_lib/database');
+const { requestHash, rateSubject } = require('../api/_lib/security');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9._~-]{16,128}$/;

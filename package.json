@@ -2,7 +2,7 @@
   "name": "housing-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Professional property website with a server-backed inquiry inbox and site administration.",
+  "description": "Responsive Midloch real estate website with client accounts, investment dashboard, and site administration.",
   "scripts": {
     "dev": "NODE_ENV=development node server.js",
     "start": "node server.js",

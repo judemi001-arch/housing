@@ -1,5 +1,5 @@
-const { sendJson, requireMethod, handleError } = require('./_lib/http');
-const { loadPublicConfig } = require('./_lib/config');
+const { sendJson, requireMethod, handleError } = require('../api/_lib/http');
+const { loadPublicConfig } = require('../api/_lib/config');
 
 module.exports = async (req, res) => {
   if (!requireMethod(req, res, 'GET')) return;

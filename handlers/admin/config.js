@@ -1,6 +1,6 @@
-const { sendJson, readJson, requireMethod, handleError, HttpError } = require('../_lib/http');
-const { requireAdmin, requireCsrf } = require('../_lib/auth');
-const { loadAdminConfig, saveAdminConfig } = require('../_lib/config');
+const { sendJson, readJson, requireMethod, handleError, HttpError } = require('../../api/_lib/http');
+const { requireAdmin, requireCsrf } = require('../../api/_lib/auth');
+const { loadAdminConfig, saveAdminConfig } = require('../../api/_lib/config');
 
 module.exports = async (req, res) => {
   if (!['GET', 'PUT'].includes(req.method)) {

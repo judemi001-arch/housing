@@ -1,89 +1,493 @@
 {
   "brand": {
-    "name": "Site name",
-    "legalName": "",
-    "tagline": "",
-    "logo": ""
+    "name": "Midloch",
+    "tagline": "Find New Value in Real Estate",
+    "clientPortalLabel": "Client Portal",
+    "clientPortalUrl": "#/dashboard",
+    "adminLabel": "Admin",
+    "mark": "assets/griffin.png",
+    "legalName": "Midloch, LLC"
   },
   "seo": {
-    "title": "",
-    "description": ""
+    "title": "Chicago Real Estate Investments | {{brand.name}}",
+    "description": "{{brand.name}} Investment Partners makes and manages value-driven private real estate investments in Chicago, the Midwest, and across the United States."
   },
   "theme": {
-    "accent": "#28566b",
-    "accentDark": "#173b4b",
-    "ink": "#17242b",
-    "muted": "#5d6a70",
+    "navy": "#081c33",
+    "navyDeep": "#05131f",
+    "gold": "#c58a2c",
+    "goldLight": "#e2b765",
+    "blue": "#1678b8",
     "paper": "#ffffff",
-    "mist": "#f3f6f7",
-    "line": "#dce3e6"
+    "mist": "#f3f6f9",
+    "mistDeep": "#e9eff4",
+    "ink": "#102a43",
+    "muted": "#5c6b7a",
+    "line": "#dce4eb",
+    "white": "#ffffff"
+  },
+  "images": {
+    "hero": "assets/hero.jpg",
+    "building": "assets/building.png",
+    "portfolio": "assets/portfolio.svg",
+    "money": "assets/money.svg"
   },
   "home": {
-    "heroTitle": "",
-    "heroText": "",
-    "heroImage": "",
-    "introTitle": "",
-    "introText": "",
-    "propertiesTitle": "Properties",
-    "statsTitle": "",
-    "statsNote": "",
-    "stats": [],
-    "emptyProperties": "No properties have been added.",
-    "emptyState": "No content has been added."
+    "heroTitle": "Looking for Chicago Investment Real Estate?",
+    "heroNote": "{{brand.name}} Investment Partners",
+    "introTitle": "{{brand.name}} invests in properties in the Midwest and beyond.",
+    "introParagraphs": [
+      "If you're looking for Chicago investment real estate, including investment properties for sale, we'd like to hear from you. Our firm, {{brand.name}} Investment Partners, makes and manages real estate investments in Chicago, the Midwest region, and across the U.S.",
+      "In fact, {{brand.name}}'s headquarters is in Chicago, and our CEO resides here. We are one of the largest private equity real estate firms based in Chicago.",
+      "You can invest with us.",
+      "We are trusted by over 1,000 investors who seek to diversify their portfolios with alternative investments in commercial and multifamily properties in Chicago, the Midwest, and beyond. Our firm takes a value-add approach to real estate investing, often finding new value in real estate that others miss."
+    ],
+    "trackTitle": "Our Track Record",
+    "asOf": "As of 12/31/2025",
+    "statsNote": "As of 12/31/2025 · Weighted average based on total {{brand.name}} equity investment amount",
+    "stats": [
+      {
+        "label": "Transaction Volume",
+        "value": "$1 Billion",
+        "description": "Historical transaction volume",
+        "footnote": "* Transaction volume is based on the whole asset value at the time of investment or acquisition. Does not include any gain on sale.",
+        "icon": "building"
+      },
+      {
+        "label": "Weighted Average Realized Project IRR",
+        "value": "41%",
+        "description": "Weighted average based on total {{brand.name}} equity investment amount",
+        "footnote": "",
+        "icon": ""
+      },
+      {
+        "label": "Weighted Average Realized Project Equity Multiple",
+        "value": "1.88x",
+        "description": "Weighted average based on total {{brand.name}} equity investment amount",
+        "footnote": "",
+        "icon": ""
+      }
+    ],
+    "values": [
+      {
+        "title": "Boutique Investments",
+        "bullets": [
+          "Target property values of $5M to $50M",
+          "Limited competition in small to middle market segment"
+        ],
+        "icon": "building"
+      },
+      {
+        "title": "Diverse Approach",
+        "bullets": [
+          "Investing across property types",
+          "Partnering with local experts nationwide"
+        ],
+        "icon": "portfolio"
+      },
+      {
+        "title": "Proven Process",
+        "bullets": [
+          "Multiple avenues to create value",
+          "Transparent communications to investors"
+        ],
+        "icon": "money"
+      }
+    ],
+    "propertiesTitle": "Selected Investment Properties",
+    "propertyTypeLabel": "Property Type",
+    "emptyProperties": "No properties have been published yet.",
+    "approachTitle": "Learn more about our unique approach.",
+    "approachText": "Contact us to learn more about {{brand.name}}’s approach to Chicago investment real estate and opportunities to invest in the Midwest and other U.S. markets. A representative will get back to you quickly!",
+    "approachCta": "Contact us"
   },
-  "pages": [
-    { "id": "home", "label": "Home", "route": "/", "visible": true, "nav": true, "footer": false },
-    { "id": "properties", "label": "Properties", "route": "/properties", "visible": true, "nav": true, "footer": false },
-    { "id": "about", "label": "About", "route": "/about", "visible": true, "nav": true, "footer": false },
-    { "id": "contact", "label": "Contact", "route": "/contact", "visible": true, "nav": true, "footer": false },
-    { "id": "privacy", "label": "Privacy", "route": "/privacy", "visible": true, "nav": false, "footer": true },
-    { "id": "terms", "label": "Terms", "route": "/terms", "visible": true, "nav": false, "footer": true }
+  "properties": [
+    {
+      "id": "hub13-apartments",
+      "name": "HUB13 Apartments",
+      "location": "Oak Creek, WI",
+      "type": "Multifamily",
+      "image": "assets/hub13.jpg",
+      "description": "{{brand.name}} Investment Partners is recapitalizing HUB13, a 300-unit Class A apartment and townhome community in Oak Creek, Wisconsin, one of Milwaukee’s fastest-growing suburbs.",
+      "details": [
+        "Year Built: 2022",
+        "Number of Units: 300",
+        "Average Unit Size: 960 SF"
+      ],
+      "url": "https://midloch.com/case-studies/portfolio/hub-13-apartments",
+      "urlLabel": "View original listing"
+    },
+    {
+      "id": "6422-n-sheridan",
+      "name": "6422 N Sheridan",
+      "location": "Chicago, IL",
+      "type": "Retail",
+      "image": "assets/sheridan.jpg",
+      "description": "28,678 square foot, multi-tenant Class A retail asset located in the Edgewood neighborhood of Chicago, Illinois, anchored by Target Corporation.",
+      "details": [
+        "Year Built: 2021",
+        "Property Size: 28,678 SF",
+        "Number of Buildings: 1"
+      ],
+      "url": "https://midloch.com/case-studies/portfolio/6422-n-sheridan",
+      "urlLabel": "View original listing"
+    },
+    {
+      "id": "jackson-run-townhomes",
+      "name": "Jackson Run Townhomes",
+      "location": "Whitestown, IN",
+      "type": "Multifamily",
+      "image": "assets/jackson.jpg",
+      "description": "An 84-unit multifamily community of built-to-rent townhomes located in the Indianapolis MSA. The property, constructed in 2023, provides tenants with spacious three- and four-bedroom units with in-unit laundry and individual, attached two-car garages.",
+      "details": [
+        "Year Built: 2023",
+        "Number of Units: 84",
+        "Average Unit Size: 1,897 SF"
+      ],
+      "url": "https://midloch.com/case-studies/portfolio/jackson-run-townhomes",
+      "urlLabel": "View original listing"
+    }
   ],
-  "properties": [],
   "about": {
-    "title": "About",
-    "description": "",
-    "paragraphs": [],
-    "emptyMessage": "No about content has been added."
+    "eyebrow": "About {{brand.name}}",
+    "title": "Value-driven real estate investing.",
+    "description": "A Chicago-based private equity real estate firm investing across the Midwest and beyond.",
+    "paragraphs": [
+      "{{brand.name}} Investment Partners makes and manages real estate investments in Chicago, the Midwest region, and across the U.S.",
+      "Our firm takes a value-add approach to real estate investing, often finding new value in real estate that others miss.",
+      "We partner with local experts nationwide and invest across commercial and multifamily property types."
+    ]
   },
   "contact": {
-    "title": "Contact",
-    "description": "",
-    "phone": "",
-    "email": "",
-    "locations": [],
-    "social": [],
+    "eyebrow": "Contact",
+    "title": "Let’s talk about real estate.",
+    "description": "Contact {{brand.name}} to learn more about our approach and opportunities in the Midwest and other U.S. markets.",
+    "phone": "+1 414 644 0353",
+    "email": "investors@midloch.com",
+    "locations": [
+      {
+        "label": "CHICAGO",
+        "url": "https://midloch.com/contact"
+      },
+      {
+        "label": "MILWAUKEE",
+        "url": "https://midloch.com/contact"
+      },
+      {
+        "label": "MINNEAPOLIS",
+        "url": "https://midloch.com/contact"
+      }
+    ],
+    "social": [
+      {
+        "label": "Youtube",
+        "url": "https://www.youtube.com/channel/UCiumyglsZgw3Gb5zcW2Vggw"
+      },
+      {
+        "label": "Linkedin",
+        "url": "https://www.linkedin.com/company/midloch-investment-partners/"
+      }
+    ],
     "form": {
       "nameLabel": "Name",
       "emailLabel": "Email",
-      "phoneLabel": "Phone (optional)",
-      "countryLabel": "Country (optional)",
-      "messageLabel": "Message",
+      "messageLabel": "How can we help?",
       "submitLabel": "Send inquiry",
       "confirmation": "Thank you. Your inquiry has been received."
     }
   },
-  "map": {
-    "enabled": false,
-    "title": "",
-    "location": "",
-    "embedUrl": "",
-    "emptyMessage": "No map location has been added."
-  },
   "legal": {
-    "privacy": { "title": "Privacy", "updated": "", "paragraphs": [] },
-    "terms": { "title": "Terms", "updated": "", "paragraphs": [] },
-    "copyright": "",
-    "disclaimer": "",
-    "emptyMessage": "No legal content has been added."
+    "privacy": {
+      "title": "Privacy Policy",
+      "updated": "Effective as of: Sept 12, 2022",
+      "paragraphs": [
+        "{{brand.legalName}} (“{{brand.name}},” “Company,” or “We”) respects your privacy and is committed to protecting it through our compliance with this policy.",
+        "This policy describes the types of information we may collect from you or that you may provide when you visit the website and our practices for collecting, using, maintaining, protecting, and disclosing that information.",
+        "We collect information directly from you when you provide it to us and automatically as you navigate through the site. Information collected automatically may include usage details, IP addresses, and information collected through cookies and analytics providers.",
+        "We use information that we collect about you or that you provide to us to present our website and its contents, provide requested information or services, fulfill our obligations, and for any other purpose with your consent.",
+        "Our website is not intended for children under 16 years of age. If you believe we might have any information from or about a child under 16, please contact us at investors@midloch.com."
+      ]
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "updated": "Last Modified: September 12, 2022",
+      "paragraphs": [
+        "These terms of use are entered into by and between you and {{brand.legalName}}. The following terms and conditions govern your access to and use of this website, including any content, functionality, and services offered on or through it.",
+        "Please read the Terms of Use carefully before you start to use the website. By using the website, you accept and agree to be bound by these Terms of Use and our Privacy Policy.",
+        "We may revise and update these Terms of Use from time to time in our sole discretion. All changes are effective immediately when we post them. Your continued use of the website following the posting of revised Terms of Use means that you accept and agree to the changes.",
+        "Certain pages of the website that relate to viewing actual investment opportunities or making investments are available only to certain qualified, registered and authorized users. Such portions of the website may not be available in all jurisdictions or to all users.",
+        "The website and information contained thereon is provided for informational and discussion purposes only and is not investment, legal, business, financial, or tax advice or an offer to sell or a solicitation of an offer to buy an interest in any opportunity."
+      ]
+    },
+    "disclosure": {
+      "title": "Disclaimer",
+      "updated": "Important information",
+      "paragraphs": [
+        "DISCLAIMER: This website is for informational and discussion purposes only and is not, and may not be relied on in any manner as, legal, business, financial, tax or investment advice or as an offer to sell or a solicitation of an offer to buy an interest in any fund or other opportunity sponsored by {{brand.legalName}}, or its affiliates (each, an “Opportunity”) or to participate in any investment strategy and may not be used or relied upon in connection with any offer or sale of securities. A private placement of interests in an Opportunity will only be made pursuant to a definitive confidential private placement memorandum, term sheet or similar offering document (as such may be amended and/or restated from time to time, a “Memorandum”), an Opportunity’s subscription documents, and a Opportunity’s limited liability company agreement or limited partnership agreement, as applicable, as it may be amended and/or restated from time to time, which will be furnished to qualified prospective investors on a confidential basis at their request and should be reviewed in connection with any consideration of an investment in an Opportunity. No assurance can be given that any Opportunity’s investment objectives will be achieved. This website does not contain all of the information and risk factors that would be important to an investor in making an investment decision and is not an offer to sell a security or the solicitation of an offer to buy a security. A discussion of material risks involved in an investment in an Opportunity is included in the Memorandum related to such Opportunity. By accessing this website and reviewing the information provided herein, you understand, acknowledge and agree that none of {{brand.legalName}}, its affiliates and/or their respective members of management, officers, managers, directors, agents and representatives shall have any liability for any misstatement or omission of information contained herein."
+      ]
+    },
+    "copyright": "© 2025 {{brand.legalName}}.",
+    "disclaimer": "DISCLAIMER: This website is for informational and discussion purposes only and is not investment, legal, business, financial, tax or investment advice or an offer to sell or a solicitation of an offer to buy an interest in any opportunity. Please read the full disclaimer.",
+    "poweredBy": "Powered by MadeDaily® Secure & Compliant™"
   },
+  "pages": [
+    {
+      "id": "home",
+      "label": "Home",
+      "route": "/",
+      "visible": true,
+      "nav": true,
+      "footer": false,
+      "eyebrow": "",
+      "title": "",
+      "description": ""
+    },
+    {
+      "id": "offerings",
+      "label": "Offerings",
+      "route": "/offerings",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Configurable plans",
+      "title": "Explore investment plans.",
+      "description": "Review configurable plan terms and illustrative ranges."
+    },
+    {
+      "id": "dashboard",
+      "label": "Dashboard",
+      "route": "/dashboard",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Dashboard",
+      "title": "Portfolio dashboard.",
+      "description": "Explore portfolio statistics and illustrative planning tools."
+    },
+    {
+      "id": "portfolio",
+      "label": "Portfolio",
+      "route": "/portfolio",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Portfolio",
+      "title": "Value-driven real estate investments to diversify and grow your portfolio",
+      "description": "Explore selected {{brand.name}} investment properties across multifamily, retail, industrial, and other property types."
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "route": "/about",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "About {{brand.name}}",
+      "title": "Value-driven real estate investing.",
+      "description": "A Chicago-based private equity real estate firm investing across the Midwest and beyond."
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "route": "/contact",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Contact",
+      "title": "Let’s talk about real estate.",
+      "description": "Contact {{brand.name}} to learn more about our approach and opportunities."
+    },
+    {
+      "id": "investors",
+      "label": "Investors",
+      "route": "/investors",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Investors",
+      "title": "Investor resources.",
+      "description": "Configurable investor information and approved comments."
+    },
+    {
+      "id": "faq",
+      "label": "FAQ",
+      "route": "/faq",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions.",
+      "description": "Configurable answers about the firm."
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy Policy",
+      "route": "/privacy",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Privacy & Terms",
+      "title": "Privacy Policy",
+      "description": ""
+    },
+    {
+      "id": "terms",
+      "label": "Terms of Use",
+      "route": "/terms",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Privacy & Terms",
+      "title": "Terms of Use",
+      "description": ""
+    },
+    {
+      "id": "disclosure",
+      "label": "Disclaimer",
+      "route": "/disclosure",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Important information",
+      "title": "Disclaimer",
+      "description": ""
+    }
+  ],
   "notFound": {
     "title": "Page not found",
-    "text": "",
+    "text": "The page you requested could not be found.",
     "linkLabel": "Back to home"
   },
-  "admin": {
-    "maxImageBytes": 524288,
-    "maxConfigBytes": 3500000
+  "offerings": [
+    {
+      "id": "core-residential",
+      "name": "Core Residential Income",
+      "location": "Midwest",
+      "type": "Multifamily",
+      "irrLow": 8,
+      "irrHigh": 10,
+      "years": 5,
+      "minimum": 25000,
+      "description": "Illustrative income plan for configurable client-side demonstrations.",
+      "startDate": "2026-01-01T09:00",
+      "endDate": "2031-01-01T09:00",
+      "url": ""
+    },
+    {
+      "id": "value-add-multifamily",
+      "name": "Value-Add Multifamily",
+      "location": "Midwest",
+      "type": "Multifamily",
+      "irrLow": 12,
+      "irrHigh": 15,
+      "years": 5,
+      "minimum": 50000,
+      "description": "Illustrative value-add plan for configurable client-side demonstrations.",
+      "startDate": "2026-01-01T09:00",
+      "endDate": "2031-01-01T09:00",
+      "url": ""
+    },
+    {
+      "id": "development-partnerships",
+      "name": "Development Partnerships",
+      "location": "United States",
+      "type": "Development",
+      "irrLow": 15,
+      "irrHigh": 18,
+      "years": 5,
+      "minimum": 100000,
+      "description": "Illustrative development plan for configurable client-side demonstrations.",
+      "startDate": "2026-01-01T09:00",
+      "endDate": "2031-01-01T09:00",
+      "url": ""
+    }
+  ],
+  "offeringsIntro": {
+    "eyebrow": "Configurable plans",
+    "title": "Explore investment plans.",
+    "description": "Edit these plans and their terms in the admin. All figures are illustrative until approved.",
+    "returnLabel": "Target yearly return",
+    "holdLabel": "Target hold",
+    "minimumLabel": "Minimum",
+    "learnMoreLabel": "Learn more"
+  },
+  "offeringsDisclaimer": "HYPOTHETICAL ILLUSTRATION ONLY — not a forecast; you can lose money. Offering documents and eligibility requirements govern any actual opportunity.",
+  "calculator": {
+    "eyebrow": "Dashboard",
+    "title": "Investment calculator",
+    "description": "Adjust the amount, plan, and hold period to explore an illustrative projection.",
+    "amountLabel": "Investment amount",
+    "vehicleLabel": "Plan",
+    "yearsLabel": "Hold period",
+    "startLabel": "Start date",
+    "endLabel": "End date",
+    "planWindowLabel": "Plan window",
+    "yearsDefault": 5,
+    "amountDefault": 100000,
+    "currency": "$",
+    "dateNotSet": "Date not set",
+    "profitLabel": "Illustrative profit",
+    "planEndLabel": "Plan ends",
+    "exitLabel": "Hypothetical exit value",
+    "stamp": "HYPOTHETICAL ILLUSTRATION ONLY — not a forecast; you can lose money.",
+    "note": "Returns are illustrative and do not represent guaranteed performance.",
+    "lineChartTitle": "Projected value",
+    "barChartTitle": "Illustrative annual profit",
+    "chartNote": "Upper and lower target scenarios.",
+    "tableTitle": "Year-by-year projection",
+    "tableHeaders": [
+      "Year",
+      "Lower value",
+      "Upper value"
+    ]
+  },
+  "dashboard": {
+    "eyebrow": "Dashboard",
+    "title": "Portfolio dashboard",
+    "description": "A configurable overview of the portfolio and illustrative planning tools.",
+    "statsTitle": "Portfolio at a glance",
+    "chartTitle": "Property mix",
+    "chartNote": "Distribution of configured properties by type.",
+    "propertiesLabel": "Properties",
+    "offeringsLabel": "Plans",
+    "leadsLabel": "Local inquiries"
+  },
+  "investors": {
+    "eyebrow": "Investors",
+    "title": "Investor resources",
+    "description": "We are trusted by over 1,000 investors who seek to diversify their portfolios with alternative investments.",
+    "items": [],
+    "caveat": "Add only approved, consented investor comments and photography."
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "description": "Configurable answers about the firm and its investment approach.",
+    "items": [
+      {
+        "question": "What does {{brand.name}} invest in?",
+        "answer": "{{brand.name}} invests in commercial and multifamily real estate across Chicago, the Midwest, and the United States."
+      },
+      {
+        "question": "Where is {{brand.name}} based?",
+        "answer": "{{brand.name}}’s headquarters is in Chicago, and its CEO resides here."
+      },
+      {
+        "question": "How can I contact {{brand.name}}?",
+        "answer": "Use the Contact page or call +1 414 644 0353."
+      }
+    ]
+  },
+  "team": {
+    "eyebrow": "Team",
+    "title": "Our team",
+    "description": "Add approved team profiles in the admin.",
+    "items": []
+  },
+  "partners": {
+    "eyebrow": "Partners",
+    "title": "Our partners",
+    "description": "Add approved partner names and logos in the admin.",
+    "items": []
   }
 }

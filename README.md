@@ -1,6 +1,6 @@
-# Property website
+# Midloch real estate website
 
-A responsive property website with original, neutral page structure and a server-backed administration area. The initial configuration contains no sample properties, statistics, contact details, social links, map location, or legal claims. Add your own content in the administration area.
+A responsive Midloch-style real estate website with a server-backed client portal and administration area. The site includes the Chicago skyline hero, property cards, investment offerings, company content, contact/inquiry storage, registration, login, profiles, and an authenticated investment dashboard.
 
 ## Local development
 
@@ -9,53 +9,51 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:8000`. The local server listens on `0.0.0.0` and uses SQLite at `.data/housing.sqlite` by default. Set `SQLITE_PATH` to use another local database file or `:memory:` for tests.
+Open `http://localhost:8000`. The server listens on `0.0.0.0` and uses SQLite at `.data/housing.sqlite` by default. Set `SQLITE_PATH` to use another local database file or `:memory:` for tests.
 
-- Public routes: `#/`, `#/properties`, `#/about`, `#/contact`, `#/privacy`, and `#/terms`
-- Administration: `#admin` (there is no administration link in the footer)
-- API: `/api/config`, `/api/inquiries`, and `/api/admin/*`
+Public hash routes include:
 
-## Production database and administration setup
+- `#/` — home
+- `#/offerings`, `#/portfolio`, `#/about`, `#/contact`
+- `#/investors`, `#/faq`, `#/privacy`, `#/terms`, `#/disclosure`
+- `#/register`, `#/login`, `#/dashboard`, `#/profile`
+- `#/admin` — one-time password setup and administration
 
-The hosted backend uses PostgreSQL through a current provider such as Neon in the Vercel Marketplace. Vercel Postgres is not available for new projects. The integration can supply `POSTGRES_URL`; `DATABASE_URL` is also accepted when `POSTGRES_URL` is absent.
+## First-run administrator setup
 
-The hosted setup can be completed in the Vercel dashboard on a phone; npm and a terminal are not required.
+The admin area uses a single page for initial password setup. If no administrator password is configured, open `#/admin`, choose a password of at least 12 characters, and confirm it. A successful setup:
 
-1. Connect Neon from **Marketplace** and confirm the database variables are available to Preview and Production.
-2. Configure `ADMIN_PASSWORD_HASH`, `ADMIN_RECOVERY_CODE_HASH`, `ADMIN_EMAIL`, and a separate `RATE_LIMIT_SECRET` in **Project → Settings → Environment Variables**. Use privately generated credentials; do not put passwords or recovery codes in chat or commit them.
-3. Deploy a preview and open `/api/health`. A response with `database: "postgres"` confirms the hosted connection and schema initialization.
-4. Open `#admin` to sign in. The sign-in page also offers a one-time recovery code. After that code is used, use the new password; a replay of the code is rejected.
+- stores only a scrypt password hash;
+- deletes the setup credential/token;
+- revokes existing admin sessions; and
+- returns the page to normal admin login.
 
-For optional email recovery later, connect an email provider and configure `RESEND_API_KEY`, `EMAIL_FROM`, and the public `PUBLIC_SITE_URL` in Vercel. The implementation uses Resend when those values are present. Email links are single-use and expire after 30 minutes. Until email delivery is configured, use the recovery code instead.
+A replay of the setup request is rejected. If `ADMIN_PASSWORD_HASH` is already configured, use the normal admin login instead. There is no recovery-code or email-recovery flow.
 
-The application intentionally does not use a hard-coded administrator password. If the database or password hash is not configured, public neutral content remains available, but inquiries and administration return a temporary-unavailable response rather than pretending to save data.
+After signing in, **Site content** provides fields for the brand name, hero title, hero text, and hero image. Local `assets/` paths and secure HTTPS image URLs are supported. Saved content is returned by `/api/config`, so hero and brand edits appear when the public site is reloaded.
 
-## Content administration
+## Client portal
 
-Sign in at `#admin` to edit:
+Visitors can create an account with a name, email, and password. Authenticated users can:
 
-- Site name, logo, SEO text, footer text, colors, and legal pages
-- Home introduction, hero, and administrator-supplied statistics
-- Properties and their optional images and listing links
-- About content
-- Phone, email, locations, inquiry labels, and confirmation text
-- Footer social links with the original icon uploaded or supplied by URL
-- A Google Maps embed URL for a location in any country
+- view and update their profile;
+- open a dashboard with account activity and investment requests;
+- submit an investment request for a configured offering; and
+- log out and sign back in.
 
-Images uploaded through the admin are limited to PNG, JPEG, WebP, or GIF files up to 512 KB. Map embeds are restricted to Google Maps HTTPS URLs. Social and listing links are restricted to HTTP(S).
+Passwords are hashed, session tokens are stored as hashes in HTTP-only cookies, and private dashboard API routes require an authenticated session. Investment submissions are requests for review, not payments or guaranteed investments.
 
-## Inquiry protections
+## Database configuration
 
-The contact form sends JSON to `/api/inquiries`; it does not store inquiries in the browser. The server provides:
+PostgreSQL is selected with `POSTGRES_URL` or `DATABASE_URL`. Local development and tests use SQLite through `SQLITE_PATH`. Production does not silently fall back to an ephemeral SQLite database.
 
-- Required-field, length, email, and content validation
-- A hidden honeypot and submission-timing check
-- Link and keyword spam scoring
-- Per-IP and per-email database-backed rate limits
-- Idempotency keys so retries do not create duplicate inquiries
-- HTTP-only, same-site admin sessions with expiration
-- CSRF tokens and origin checks for admin mutations
-- Parameterized database queries and escaped public rendering
+The schema includes saved site configuration, inquiries, admin setup/account sessions, user accounts and sessions, investment requests, rate limits, and idempotency records. Table initialization happens on first database use.
+
+## Inquiry and security protections
+
+The contact form sends JSON to `/api/inquiries`; it does not store inquiries only in the browser. The server provides required-field and length validation, honeypot/timing checks, spam scoring, database-backed rate limits, idempotency keys, parameterized queries, escaped public rendering, origin checks, and CSRF protection for admin mutations.
+
+External links and image URLs are restricted to safe schemes. Local Midloch assets are served from `assets/`. Admin and user session cookies are HTTP-only and use `Secure` in production when appropriate.
 
 ## Tests
 
@@ -63,6 +61,8 @@ The contact form sends JSON to `/api/inquiries`; it does not store inquiries in 
 npm test
 ```
 
-Tests use the local SQLite adapter and cover configuration validation, password verification, inquiry storage, idempotency, rate limits, HTTP security behavior, and recovery-code/email-token lifecycle behavior. Browser checks cover public routes, responsive layouts, contact submission, admin access, and mobile recovery forms.
+The automated suite uses the local SQLite adapter and covers Midloch defaults, configuration sanitization, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, registration, sessions, profiles, investments, dashboards, and logout.
 
-See `HANDOFF.md` for the API and deployment checklist.
+Separate real-browser checks cover desktop and mobile rendering at 320, 375, 768, and 1440 pixels, mobile navigation, the complete account flow, admin setup/content editing, and the absence of horizontal overflow or browser errors.
+
+See `HANDOFF.md` for architecture and deployment verification notes.

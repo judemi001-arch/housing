@@ -1,5 +1,5 @@
-const { sendJson, requireMethod, handleError } = require('./_lib/http');
-const { getDatabase } = require('./_lib/database');
+const { sendJson, requireMethod, handleError } = require('../api/_lib/http');
+const { getDatabase } = require('../api/_lib/database');
 
 module.exports = async (req, res) => {
   if (!requireMethod(req, res, 'GET')) return;
