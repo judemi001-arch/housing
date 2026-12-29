@@ -17,12 +17,16 @@ Open `http://localhost:8000`. The local server listens on `0.0.0.0` and uses SQL
 
 ## Production database and administration setup
 
-The hosted backend uses PostgreSQL through Vercel Postgres. Enable the Vercel Postgres integration for the `housing` project in the Vercel dashboard. The integration supplies `POSTGRES_URL`; `DATABASE_URL` is also accepted when `POSTGRES_URL` is absent.
+The hosted backend uses PostgreSQL through a current provider such as Neon in the Vercel Marketplace. Vercel Postgres is not available for new projects. The integration can supply `POSTGRES_URL`; `DATABASE_URL` is also accepted when `POSTGRES_URL` is absent.
 
-1. Create a strong administrator password and run `npm run hash-password`. Enter the password at the prompt, or set `ADMIN_PASSWORD` only in a local shell for this one command. Do not put the password in chat or commit it.
-2. Copy the generated `ADMIN_PASSWORD_HASH` value into the Vercel project environment variables for Production and Preview.
-3. Set `RATE_LIMIT_SECRET` to a separate long random value in Vercel.
-4. Redeploy after the database and environment variables are configured.
+The hosted setup can be completed in the Vercel dashboard on a phone; npm and a terminal are not required.
+
+1. Connect Neon from **Marketplace** and confirm the database variables are available to Preview and Production.
+2. Configure `ADMIN_PASSWORD_HASH`, `ADMIN_RECOVERY_CODE_HASH`, `ADMIN_EMAIL`, and a separate `RATE_LIMIT_SECRET` in **Project → Settings → Environment Variables**. Use privately generated credentials; do not put passwords or recovery codes in chat or commit them.
+3. Deploy a preview and open `/api/health`. A response with `database: "postgres"` confirms the hosted connection and schema initialization.
+4. Open `#admin` to sign in. The sign-in page also offers a one-time recovery code. After that code is used, use the new password; a replay of the code is rejected.
+
+For optional email recovery later, connect an email provider and configure `RESEND_API_KEY`, `EMAIL_FROM`, and the public `PUBLIC_SITE_URL` in Vercel. The implementation uses Resend when those values are present. Email links are single-use and expire after 30 minutes. Until email delivery is configured, use the recovery code instead.
 
 The application intentionally does not use a hard-coded administrator password. If the database or password hash is not configured, public neutral content remains available, but inquiries and administration return a temporary-unavailable response rather than pretending to save data.
 
@@ -59,6 +63,6 @@ The contact form sends JSON to `/api/inquiries`; it does not store inquiries in 
 npm test
 ```
 
-Tests use the local SQLite adapter and cover configuration validation, password verification, inquiry storage, idempotency, rate limits, and HTTP security behavior. Browser checks cover public routes, responsive layouts, contact submission, and admin access.
+Tests use the local SQLite adapter and cover configuration validation, password verification, inquiry storage, idempotency, rate limits, HTTP security behavior, and recovery-code/email-token lifecycle behavior. Browser checks cover public routes, responsive layouts, contact submission, admin access, and mobile recovery forms.
 
 See `HANDOFF.md` for the API and deployment checklist.

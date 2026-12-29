@@ -11,6 +11,7 @@ const state = {
   inquiries: [],
   inquiriesLoaded: false,
   inquiriesError: '',
+  recoveryMode: '',
   toastTimer: null
 };
 
@@ -96,6 +97,12 @@ function currentRoute() {
   const raw = window.location.hash.replace(/^#/, '') || '/';
   if (raw === 'admin' || raw === '/admin') return '/admin';
   return raw.startsWith('/') ? raw : `/${raw}`;
+}
+function isAdminRoute(route) { return route === '/admin' || route.startsWith('/admin/recover/'); }
+function recoveryTokenFromRoute(route) {
+  const match = route.match(/^\/admin\/recover\/([^/]+)$/);
+  if (!match) return '';
+  try { return decodeURIComponent(match[1]); } catch (error) { return ''; }
 }
 function pageById(id) { return state.config.pages.find(page => page.id === id); }
 function visiblePages(key) { return state.config.pages.filter(page => page.visible && page[key]); }
@@ -295,8 +302,17 @@ function renderInquiriesAdmin() {
   const cards = state.inquiries.map(inquiry => `<article class="inquiry-card"><div class="admin-panel-header"><div><h3>${esc(inquiry.name)}</h3><div class="inquiry-meta"><a href="mailto:${esc(inquiry.email)}">${esc(inquiry.email)}</a>${inquiry.phone ? ` · ${esc(inquiry.phone)}` : ''}${inquiry.country ? ` · ${esc(inquiry.country)}` : ''}</div></div><span class="status-badge">${esc(inquiry.status)}</span></div><p class="inquiry-message">${esc(inquiry.message)}</p><div class="inquiry-meta">Received ${esc(inquiry.created_at)}</div><div class="inquiry-actions">${inquiry.status !== 'read' ? `<button class="button button-secondary button-small" type="button" data-action="inquiry-status" data-id="${esc(inquiry.id)}" data-status="read">Mark read</button>` : ''}${inquiry.status !== 'archived' ? `<button class="button button-secondary button-small" type="button" data-action="inquiry-status" data-id="${esc(inquiry.id)}" data-status="archived">Archive</button>` : ''}<button class="button button-danger button-small" type="button" data-action="inquiry-delete" data-id="${esc(inquiry.id)}">Delete</button></div></article>`).join('');
   return `<section class="admin-panel"><div class="admin-panel-header"><div><h2>Inquiry inbox</h2><p>Messages are stored on the server. Newest messages appear first.</p></div><button class="button button-secondary button-small" type="button" data-action="export-inquiries">Export CSV</button></div><div class="inquiry-list">${cards || '<p>No inquiries have been received.</p>'}</div></section>`;
 }
-function renderLogin(message = '') {
-  adminRoot.innerHTML = `<div class="admin-topbar"><div class="admin-topbar-inner"><a class="brand" href="#/">${brandMarkup()}</a><a href="#/">Back to site</a></div></div><div class="container"><div class="admin-gate"><h1>Site administration</h1><p>Enter the administrator password configured for this site.</p><form id="admin-login"><div class="form-field"><label for="admin-password">Password</label><input id="admin-password" type="password" required maxlength="200" autocomplete="current-password"></div><button class="button" type="submit">Sign in</button><div class="form-message error" id="admin-login-message" role="alert" ${message ? '' : 'hidden'}>${esc(message)}</div></div></form></div></div>`;
+function adminGate(content) {
+  return `<div class="admin-topbar"><div class="admin-topbar-inner"><a class="brand" href="#/">${brandMarkup()}</a><a href="#/">Back to site</a></div></div><div class="container"><div class="admin-gate">${content}</div></div>`;
+}
+function renderLogin(message = '', messageType = 'error') {
+  let recovery = `<div class="recovery-links"><button type="button" data-action="recovery-mode" data-mode="code">Use a recovery code</button><button type="button" data-action="recovery-mode" data-mode="email">Email a recovery link</button></div>`;
+  if (state.recoveryMode === 'code') recovery = `<form id="recovery-code-form"><h2>Use a recovery code</h2><p>Enter the one-time code and choose a new password.</p><div class="form-field"><label for="recovery-code">Recovery code</label><input id="recovery-code" name="recoveryCode" required maxlength="64" autocomplete="off"></div><div class="form-field"><label for="recovery-new-password">New password</label><input id="recovery-new-password" name="newPassword" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><button class="button" type="submit">Reset password</button><div class="form-message error" id="recovery-code-message" role="alert" hidden></div><button class="recovery-back" type="button" data-action="recovery-mode" data-mode="">Back to sign in</button></form>`;
+  else if (state.recoveryMode === 'email') recovery = `<form id="recovery-email-form"><h2>Email a recovery link</h2><p>If email recovery is configured, a single-use link will be sent to the recovery contact.</p><div class="form-field"><label for="recovery-email">Recovery email</label><input id="recovery-email" name="email" type="email" required maxlength="254" autocomplete="email"></div><button class="button" type="submit">Send recovery link</button><div class="form-message" id="recovery-email-message" role="status" hidden></div><div class="form-message error" id="recovery-email-error" role="alert" hidden></div><button class="recovery-back" type="button" data-action="recovery-mode" data-mode="">Back to sign in</button></form>`;
+  adminRoot.innerHTML = adminGate(`<h1>Site administration</h1><p>Enter the administrator password configured for this site.</p><form id="admin-login"><div class="form-field"><label for="admin-password">Password</label><input id="admin-password" type="password" required maxlength="200" autocomplete="current-password"></div><button class="button" type="submit">Sign in</button><div class="form-message ${messageType === 'success' ? '' : 'error'}" id="admin-login-message" role="alert" ${message ? '' : 'hidden'}>${esc(message)}</div></form>${recovery}`);
+}
+function renderRecoveryReset(token) {
+  adminRoot.innerHTML = adminGate(`<h1>Choose a new password</h1><p>This recovery link can be used once. Choose a password with at least 12 characters.</p><form id="token-recovery-form" data-token="${esc(token)}"><div class="form-field"><label for="token-new-password">New password</label><input id="token-new-password" name="newPassword" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><button class="button" type="submit">Reset password</button><div class="form-message error" id="token-recovery-message" role="alert" hidden></div></form>`);
 }
 function renderAdminShell() {
   const tabs = [{ key: 'site', label: 'Site settings' }, { key: 'home', label: 'Home' }, { key: 'properties', label: 'Properties' }, { key: 'about', label: 'About' }, { key: 'contact', label: 'Contact & map' }, { key: 'inquiries', label: 'Inquiries' }];
@@ -313,6 +329,9 @@ async function showAdmin() {
   siteRoot.hidden = true;
   adminRoot.hidden = false;
   document.body.classList.add('admin-mode');
+  const recoveryToken = recoveryTokenFromRoute(currentRoute());
+  if (recoveryToken) { state.recoveryMode = ''; renderRecoveryReset(recoveryToken); return; }
+  if (currentRoute().startsWith('/admin/recover/')) { renderLogin(); return; }
   if (!state.adminCsrf) {
     try {
       const session = await api('/api/admin/session');
@@ -325,7 +344,7 @@ async function showAdmin() {
       }
     } catch (error) { state.adminCsrf = ''; }
   }
-  if (currentRoute() !== '/admin') return;
+  if (!isAdminRoute(currentRoute())) return;
   if (!state.adminCsrf) { renderLogin(); return; }
   if (!state.adminDraft) {
     try { state.adminDraft = await api('/api/admin/config', { headers: { 'X-CSRF-Token': state.adminCsrf } }); }
@@ -335,7 +354,7 @@ async function showAdmin() {
       return;
     }
   }
-  if (currentRoute() !== '/admin') return;
+  if (!isAdminRoute(currentRoute())) return;
   renderAdminShell();
   if (state.adminTab === 'inquiries' && !state.inquiriesLoaded) loadInquiries();
 }
@@ -404,6 +423,9 @@ document.addEventListener('click', event => {
     const nav = document.getElementById('primary-nav');
     const open = nav?.classList.toggle('is-open');
     trigger.setAttribute('aria-expanded', String(Boolean(open)));
+  } else if (action === 'recovery-mode') {
+    state.recoveryMode = trigger.dataset.mode || '';
+    renderLogin();
   } else if (action === 'admin-tab') {
     state.adminTab = trigger.dataset.tab;
     renderAdminShell();
@@ -411,7 +433,7 @@ document.addEventListener('click', event => {
   } else if (action === 'save-config') saveAdminConfig();
   else if (action === 'admin-logout') {
     adminApi('/api/admin/logout', { method: 'POST' }).catch(() => {}).finally(() => {
-      state.adminCsrf = ''; state.adminDraft = null; state.inquiriesLoaded = false;
+      state.adminCsrf = ''; state.adminDraft = null; state.inquiriesLoaded = false; state.recoveryMode = '';
       sessionStorage.removeItem('site_admin_csrf'); renderLogin();
     });
   } else if (action === 'add-collection') {
@@ -485,7 +507,57 @@ document.addEventListener('change', event => {
   reader.readAsDataURL(file);
 });
 
+function recoveryComplete(message) {
+  state.recoveryMode = '';
+  state.adminCsrf = '';
+  state.adminDraft = null;
+  state.inquiriesLoaded = false;
+  sessionStorage.removeItem('site_admin_csrf');
+  if (currentRoute().startsWith('/admin/recover/')) history.replaceState(null, '', '#admin');
+  renderLogin(message, 'success');
+}
+async function submitPasswordRecovery(form, payload, messageElement) {
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  messageElement.hidden = true;
+  try {
+    await api('/api/admin/recover', { method: 'POST', body: JSON.stringify(payload) });
+    recoveryComplete('Password reset successfully. Sign in with your new password.');
+  } catch (error) {
+    messageElement.textContent = error.message;
+    messageElement.hidden = false;
+  } finally {
+    if (button.isConnected) button.disabled = false;
+  }
+}
+
 document.addEventListener('submit', event => {
+  if (event.target.id === 'recovery-code-form') {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    submitPasswordRecovery(event.target, { recoveryCode: data.get('recoveryCode'), newPassword: data.get('newPassword') }, document.getElementById('recovery-code-message'));
+    return;
+  }
+  if (event.target.id === 'token-recovery-form') {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    submitPasswordRecovery(event.target, { token: event.target.dataset.token, newPassword: data.get('newPassword') }, document.getElementById('token-recovery-message'));
+    return;
+  }
+  if (event.target.id === 'recovery-email-form') {
+    event.preventDefault();
+    const form = event.target;
+    const button = form.querySelector('button[type="submit"]');
+    const message = document.getElementById('recovery-email-message');
+    const errorMessage = document.getElementById('recovery-email-error');
+    const data = new FormData(form);
+    button.disabled = true; message.hidden = true; errorMessage.hidden = true;
+    api('/api/admin/recover-email', { method: 'POST', body: JSON.stringify({ email: data.get('email') }) })
+      .then(() => { message.textContent = 'If the address matches the recovery contact, a recovery link has been sent.'; message.hidden = false; })
+      .catch(error => { errorMessage.textContent = error.message; errorMessage.hidden = false; })
+      .finally(() => { button.disabled = false; });
+    return;
+  }
   if (event.target.id === 'admin-login') {
     event.preventDefault();
     const button = event.target.querySelector('button[type="submit"]');
@@ -493,6 +565,7 @@ document.addEventListener('submit', event => {
     button.disabled = true;
     api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('admin-password').value }) })
       .then(result => {
+        state.recoveryMode = '';
         state.adminCsrf = result.csrfToken;
         sessionStorage.setItem('site_admin_csrf', state.adminCsrf);
         state.adminDraft = null; state.inquiriesLoaded = false;
@@ -541,7 +614,7 @@ document.addEventListener('click', event => {
     main?.setAttribute('tabindex', '-1'); main?.focus();
   }
 });
-window.addEventListener('hashchange', () => { if (currentRoute() === '/admin') showAdmin(); else renderSite(currentRoute()); });
+window.addEventListener('hashchange', () => { if (isAdminRoute(currentRoute())) showAdmin(); else renderSite(currentRoute()); });
 
 async function init() {
   try { state.defaults = await (await fetch('/site-defaults.json', { cache: 'no-store' })).json(); }
@@ -550,6 +623,6 @@ async function init() {
   try { config = merge(state.defaults, await api('/api/config')); } catch (error) {}
   state.config = config;
   applyTheme();
-  if (currentRoute() === '/admin') showAdmin(); else renderSite(currentRoute());
+  if (isAdminRoute(currentRoute())) showAdmin(); else renderSite(currentRoute());
 }
 init();

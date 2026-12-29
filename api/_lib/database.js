@@ -18,6 +18,21 @@ const schemaStatements = [
     status TEXT NOT NULL DEFAULT 'new',
     created_at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS admin_account (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    password_hash TEXT,
+    recovery_email TEXT,
+    recovery_code_hash TEXT,
+    recovery_code_used_at TEXT,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS admin_recovery_tokens (
+    token_hash TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS admin_sessions (
     token_hash TEXT PRIMARY KEY,
     csrf_token TEXT NOT NULL,
@@ -43,7 +58,8 @@ const schemaStatements = [
   )`,
   `CREATE INDEX IF NOT EXISTS inquiries_created_at_idx ON inquiries (created_at)`,
   `CREATE INDEX IF NOT EXISTS admin_sessions_expires_idx ON admin_sessions (expires_at)`,
-  `CREATE INDEX IF NOT EXISTS idempotency_expires_idx ON idempotency_keys (expires_at)`
+  `CREATE INDEX IF NOT EXISTS idempotency_expires_idx ON idempotency_keys (expires_at)`,
+  `CREATE INDEX IF NOT EXISTS recovery_tokens_expires_idx ON admin_recovery_tokens (expires_at)`
 ];
 
 function sqliteParameters(sql, params) {
@@ -394,6 +410,87 @@ class PostgresDatabase {
     await this.pool.end();
   }
 }
+
+const accountMethods = {
+  async getAccount() {
+    const result = await this.query('SELECT * FROM admin_account WHERE id = $1', [1]);
+    return result.rows[0] || null;
+  },
+
+  async getRecoveryEmail() {
+    const account = await this.getAccount();
+    return account?.recovery_email || process.env.ADMIN_EMAIL || '';
+  },
+
+  async resetPasswordWithCode({ codeHash, newPasswordHash, expectedEnvHash }) {
+    return this.transaction(async query => {
+      const currentResult = await query('SELECT * FROM admin_account WHERE id = $1', [1]);
+      const current = currentResult.rows[0] || null;
+      if (current?.recovery_code_used_at) return { error: 'used' };
+      const expected = current?.recovery_code_hash || expectedEnvHash;
+      if (!expected || expected !== codeHash) return { error: 'invalid' };
+      const now = new Date().toISOString();
+      const email = current?.recovery_email || process.env.ADMIN_EMAIL || '';
+      // The conditional upsert makes the initial code single-use even under concurrency.
+      const result = await query(
+        `INSERT INTO admin_account
+          (id, password_hash, recovery_email, recovery_code_hash, recovery_code_used_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (id) DO UPDATE SET
+           password_hash = excluded.password_hash,
+           recovery_email = COALESCE(admin_account.recovery_email, excluded.recovery_email),
+           recovery_code_hash = excluded.recovery_code_hash,
+           recovery_code_used_at = excluded.recovery_code_used_at,
+           updated_at = excluded.updated_at
+         WHERE admin_account.recovery_code_used_at IS NULL
+           AND (admin_account.recovery_code_hash IS NULL OR admin_account.recovery_code_hash = excluded.recovery_code_hash)
+         RETURNING id`,
+        [1, newPasswordHash, email, codeHash, now, now]
+      );
+      if (!result.rows.length) return { error: 'invalid' };
+      await query('DELETE FROM admin_sessions');
+      return { ok: true };
+    });
+  },
+
+  async createRecoveryToken({ tokenHash, email, expiresAt }) {
+    await this.query(
+      'INSERT INTO admin_recovery_tokens (token_hash, email, expires_at, used_at, created_at) VALUES ($1, $2, $3, NULL, $4)',
+      [tokenHash, email, expiresAt, new Date().toISOString()]
+    );
+  },
+
+  async resetPasswordWithToken({ tokenHash, newPasswordHash }) {
+    return this.transaction(async query => {
+      const now = new Date().toISOString();
+      const result = await query(
+        `UPDATE admin_recovery_tokens SET used_at = $1
+         WHERE token_hash = $2 AND used_at IS NULL AND expires_at > $3
+         RETURNING email`,
+        [now, tokenHash, now]
+      );
+      if (!result.rows.length) return { error: 'invalid' };
+      const email = result.rows[0].email;
+      await query(
+        `INSERT INTO admin_account (id, password_hash, recovery_email, updated_at) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (id) DO UPDATE SET
+           password_hash = excluded.password_hash,
+           recovery_email = excluded.recovery_email,
+           updated_at = excluded.updated_at`,
+        [1, newPasswordHash, email, now]
+      );
+      await query('DELETE FROM admin_sessions');
+      return { ok: true };
+    });
+  },
+
+  async deleteRecoveryToken(tokenHash) {
+    await this.query('DELETE FROM admin_recovery_tokens WHERE token_hash = $1', [tokenHash]);
+  }
+};
+
+Object.assign(SqliteDatabase.prototype, accountMethods);
+Object.assign(PostgresDatabase.prototype, accountMethods);
 
 let databasePromise = null;
 

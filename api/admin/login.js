@@ -12,7 +12,8 @@ module.exports = async (req, res) => {
     const body = await readJson(req, 16 * 1024);
     const password = typeof body.password === 'string' ? body.password : '';
     if (!password || password.length > 200) throw new HttpError(400, 'Enter a valid password.', 'invalid_credentials');
-    const encoded = process.env.ADMIN_PASSWORD_HASH;
+    const account = await database.getAccount();
+    const encoded = account?.password_hash || process.env.ADMIN_PASSWORD_HASH;
     if (!encoded) throw new HttpError(503, 'Administrator access is not configured.', 'admin_not_configured');
 
     const ipLimit = Number(process.env.RATE_LIMIT_ADMIN_IP || 5);

@@ -8,6 +8,8 @@ const routes = {
   '/api/health': require('./api/health'),
   '/api/inquiries': require('./api/inquiries'),
   '/api/admin/login': require('./api/admin/login'),
+  '/api/admin/recover': require('./api/admin/recover'),
+  '/api/admin/recover-email': require('./api/admin/recover-email'),
   '/api/admin/logout': require('./api/admin/logout'),
   '/api/admin/session': require('./api/admin/session'),
   '/api/admin/config': require('./api/admin/config'),
