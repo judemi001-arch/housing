@@ -5,7 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const { defaults, sanitizeConfig, validatePageRoutes, publicConfig } = require('../api/_lib/config');
+const { defaults, sanitizeConfig, sanitizeSavedConfig, validatePageRoutes, publicConfigData, publicConfig } = require('../api/_lib/config');
 const { hashToken } = require('../api/_lib/security');
 const { isMediaKey, mediaKeyFromUrl, mediaUrl } = require('../api/_lib/media');
 const { findLegacyImage } = require('../api/_lib/legacy-media');
@@ -67,6 +67,20 @@ test('configuration preserves custom pages and safe uploaded media URLs', () => 
   assert.ok(!JSON.stringify(legacyPublic).includes('data:image'));
   const legacyHash = new URL(legacyPublic.images.hero, 'http://local').searchParams.get('hash');
   assert.deepEqual(findLegacyImage({ images: { hero: legacyData } }, legacyHash).buffer, png);
+
+  const largePng = Buffer.concat([png, Buffer.alloc(800000 - png.length)]);
+  const largeData = `data:image/png;base64,${largePng.toString('base64')}`;
+  const existing = clone(defaults);
+  existing.images.hero = largeData;
+  const restored = sanitizeSavedConfig(existing);
+  assert.equal(restored.images.hero, largeData);
+  const largePublic = publicConfig(restored);
+  assert.match(largePublic.images.hero, /^\/api\/legacy-image\?hash=[a-f0-9]{64}$/);
+  const largeHash = new URL(largePublic.images.hero, 'http://local').searchParams.get('hash');
+  assert.deepEqual(findLegacyImage(publicConfigData(restored), largeHash).buffer, largePng);
+  assert.throws(() => sanitizeConfig({ images: { hero: largeData } }), /too long/);
+  const mediumData = `data:image/png;base64,${Buffer.alloc(600000, 1).toString('base64')}`;
+  assert.equal(sanitizeConfig({ images: { hero: mediumData } }).images.hero, '');
 });
 
 test('media keys and image signatures reject unsafe or invalid input', () => {
@@ -180,6 +194,17 @@ test('authenticated CMS media routes use external S3-compatible storage', async 
   const revalidated = await fetch(base + '/api/config', { headers: { 'If-None-Match': etag } });
   assert.equal(revalidated.status, 304);
   await revalidated.arrayBuffer();
+
+  const database = await getDatabase();
+  const existing = await database.getConfig();
+  const legacyLargePng = Buffer.concat([png, Buffer.alloc(800000 - png.length)]);
+  existing.images.hero = `data:image/png;base64,${legacyLargePng.toString('base64')}`;
+  await database.saveConfig(existing);
+  const largePublicResponse = await request('/api/config');
+  assert.match(largePublicResponse.data.images.hero, /^\/api\/legacy-image\?hash=[a-f0-9]{64}$/);
+  const largeLegacyImage = await request(largePublicResponse.data.images.hero);
+  assert.equal(largeLegacyImage.response.status, 200);
+  assert.deepEqual(largeLegacyImage.body, legacyLargePng);
 
   const uploaded = await request('/api/admin/media', { method: 'POST', headers: authorization, body: JSON.stringify({ filename: '../../not-a-key.png', contentType: 'image/png', data: png.toString('base64') }) });
   assert.equal(uploaded.response.status, 201);
