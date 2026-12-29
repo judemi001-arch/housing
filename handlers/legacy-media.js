@@ -18,6 +18,18 @@ module.exports = async (req, res) => {
     if (!image) throw new HttpError(404, 'Image not found.', 'image_not_found');
     const detected = detectImage(image.buffer);
     if (!detected) throw new HttpError(404, 'Image not found.', 'image_not_found');
+    const diagnosticMode = process.env.VERCEL_ENV === 'preview' ? url.searchParams.get('mode') : null;
+    if (diagnosticMode === 'text') {
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/plain');
+      res.end(image.buffer.toString('base64'));
+      return;
+    }
+    if (diagnosticMode === 'empty') {
+      res.statusCode = 200;
+      res.end('ok');
+      return;
+    }
     res.statusCode = 200;
     securityHeaders(res);
     res.setHeader('Content-Type', detected.contentType);
