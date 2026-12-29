@@ -1,6 +1,8 @@
 const siteRoot = document.getElementById('site-root');
 const adminRoot = document.getElementById('admin-root');
 const toast = document.getElementById('toast');
+const ADMIN_IMAGE_MAX_MB = 3;
+const ADMIN_IMAGE_MAX_BYTES = ADMIN_IMAGE_MAX_MB * 1024 * 1024;
 
 const state = {
   config: null,
@@ -401,7 +403,7 @@ function renderAdminField(field, config, prefix = '', sectionId = '') {
   } else if (type === 'image') {
     const previewUrl = safeUrl(value || '');
     const preview = previewUrl ? `<img src="${esc(previewUrl)}" alt="Current image preview">` : '<span>No image selected</span>';
-    control = `<div class="admin-image-control"><input id="${id}" type="text" ${common}${maxLength} value="${esc(valueText)}"><div class="admin-image-actions"><label for="${id}-upload">Upload image</label><input id="${id}-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-upload data-upload-target="${id}" aria-describedby="${id}-upload-help"><small id="${id}-upload-help">JPEG, PNG, WebP, or GIF up to 1 MB. Uploads to external storage; save all changes to publish it.</small><div id="${id}-upload-status" class="admin-upload-status" role="status" hidden></div></div><div id="${id}-preview" class="admin-image-preview">${preview}</div></div>`;
+    control = `<div class="admin-image-control"><input id="${id}" type="text" ${common}${maxLength} value="${esc(valueText)}"><div class="admin-image-actions"><label for="${id}-upload">Upload image</label><input id="${id}-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-upload data-upload-target="${id}" aria-describedby="${id}-upload-help"><small id="${id}-upload-help">JPEG, PNG, WebP, or GIF up to ${ADMIN_IMAGE_MAX_MB} MB. Uploads to external storage; save all changes to publish it.</small><div id="${id}-upload-status" class="admin-upload-status" role="status" hidden></div></div><div id="${id}-preview" class="admin-image-preview">${preview}</div></div>`;
   } else {
     const inputType = ['number', 'color', 'datetime-local'].includes(type) ? type : 'text';
     control = `<input id="${id}" type="${inputType}" ${common}${maxLength}${min}${max}${step} value="${esc(valueText)}">`;
@@ -505,8 +507,8 @@ async function uploadAdminImage(input) {
   const file = input.files?.[0];
   if (!file) return;
   const status = document.getElementById(`${input.id.replace('-upload', '')}-upload-status`) || input.parentElement.querySelector('.admin-upload-status');
-  if (file.size > 1024 * 1024) {
-    if (status) { status.textContent = 'Choose an image no larger than 1 MB.'; status.hidden = false; }
+  if (file.size > ADMIN_IMAGE_MAX_BYTES) {
+    if (status) { status.textContent = `Choose an image no larger than ${ADMIN_IMAGE_MAX_MB} MB.`; status.hidden = false; }
     input.value = '';
     return;
   }

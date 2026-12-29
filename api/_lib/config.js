@@ -4,6 +4,7 @@ const { getDatabase } = require('./database');
 const { HttpError } = require('./http');
 const { safeExternalUrl, safeImageUrl, safeMapUrl } = require('./security');
 const { mediaKeyFromUrl, mediaUrl } = require('./media');
+const { MAX_IMAGE_BYTES } = require('./upload-limits');
 
 const defaults = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'site-defaults.json'), 'utf8'));
 const blockedKeys = new Set(['__proto__', 'prototype', 'constructor']);
@@ -106,7 +107,7 @@ function sanitizeConfig(input) {
     ctaLabel: cleanText(page?.ctaLabel || '', 120), ctaUrl: cleanUrl(page?.ctaUrl || '')
   }));
   config.admin = {
-    maxImageBytes: Math.min(1048576, Math.max(1024, Number(config.admin?.maxImageBytes) || 1048576)),
+    maxImageBytes: MAX_IMAGE_BYTES,
     maxConfigBytes: Math.min(4000000, Math.max(100000, Number(config.admin?.maxConfigBytes) || 3500000))
   };
   return config;

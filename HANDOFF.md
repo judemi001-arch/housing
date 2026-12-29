@@ -44,7 +44,7 @@ PostgreSQL is selected with `POSTGRES_URL` or `DATABASE_URL`. Local development 
 - `GET /api/admin/session` reports the current admin session and returns its CSRF token when signed in.
 - `POST /api/admin/logout` removes the admin session.
 - `GET /api/admin/config` reads saved settings; `PUT` validates and saves them.
-- `POST /api/admin/media` accepts an authenticated image upload up to 1 MB and returns an external-storage media URL.
+- `POST /api/admin/media` accepts an authenticated image upload up to 3 MB and returns an external-storage media URL.
 - `GET /api/media?key=...` proxies a validated uploaded image from S3-compatible storage.
 - `GET /api/admin/inquiries` reads the inbox. `PATCH` changes inquiry status. `DELETE` removes an inquiry.
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage client accounts.
@@ -54,7 +54,7 @@ PostgreSQL is selected with `POSTGRES_URL` or `DATABASE_URL`. Local development 
 
 Admin mutations require the session cookie, `X-CSRF-Token`, and a matching request origin when an Origin header is present. Session tokens are hashed before storage. Cookies use `HttpOnly`, same-site attributes, and `Secure` in production when appropriate. Trusted server-to-server clients can instead use `ADMIN_API_TOKEN_HASH` with a bearer token; only the token hash is stored, and no token is exposed to browser code.
 
-Image storage uses `S3_BUCKET`, `AWS_REGION`, optional `AWS_ENDPOINT_URL_S3`, and optional explicit AWS credentials. AWS IAM/default credential providers are preferred in production. Uploads are limited to JPEG, PNG, WebP, and GIF up to 1 MB, with signature checks and randomized `uploads/` keys. See `README.md` for configuration and secure server-only ChatGPT API integration instructions; no direct ChatGPT connector is included.
+Image storage uses `S3_BUCKET`, `AWS_REGION`, optional `AWS_ENDPOINT_URL_S3`, and optional explicit AWS credentials. AWS IAM/default credential providers are preferred in production. Uploads are limited to JPEG, PNG, WebP, and GIF up to 3 MB, with signature checks and randomized `uploads/` keys. The JSON request limit stays below Vercel's default 4.5 MB function body cap. See `README.md` for configuration and secure server-only ChatGPT API integration instructions; no direct ChatGPT connector is included.
 
 ## Security behavior
 

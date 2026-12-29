@@ -2,8 +2,8 @@ const { randomUUID } = require('node:crypto');
 const { S3Client, PutObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 const { HttpError } = require('./http');
 const { isMediaKey, mediaUrl } = require('./media');
+const { MAX_IMAGE_BYTES, MAX_IMAGE_LABEL } = require('./upload-limits');
 
-const MAX_IMAGE_BYTES = 1024 * 1024;
 const IMAGE_TYPES = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -53,7 +53,7 @@ async function uploadImage({ contentType = '', data = '' } = {}) {
   if (typeof data !== 'string' || !data) throw new HttpError(400, 'Choose an image to upload.', 'invalid_image');
   let buffer;
   try { buffer = Buffer.from(data, 'base64'); } catch (error) { throw new HttpError(400, 'The image data is not valid base64.', 'invalid_image'); }
-  if (!buffer.length || buffer.length > MAX_IMAGE_BYTES) throw new HttpError(400, 'Images must be between 1 byte and 1 MB.', 'invalid_image');
+  if (!buffer.length || buffer.length > MAX_IMAGE_BYTES) throw new HttpError(400, `Images must be between 1 byte and ${MAX_IMAGE_LABEL}.`, 'invalid_image');
   const detected = detectImage(buffer);
   if (!detected) throw new HttpError(400, 'Use a valid JPEG, PNG, WebP, or GIF image.', 'invalid_image');
   const normalizedType = String(contentType || '').toLowerCase() === 'image/jpg' ? 'image/jpeg' : String(contentType || '').toLowerCase();

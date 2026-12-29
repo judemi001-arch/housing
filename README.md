@@ -44,7 +44,7 @@ Every input has a visible label and a description of what it controls. **Save al
 
 ## External image storage
 
-Image uploads accept JPEG, PNG, WebP, and GIF files up to 1 MB. The server checks image signatures, generates randomized `uploads/` keys, and stores objects in the configured S3-compatible bucket. Public images are served through `GET /api/media?key=...`; the bucket does not need to be publicly exposed.
+Image uploads accept JPEG, PNG, WebP, and GIF files up to 3 MB. The server checks image signatures, generates randomized `uploads/` keys, and stores objects in the configured S3-compatible bucket. Public images are served through `GET /api/media?key=...`; the bucket does not need to be publicly exposed.
 
 Configure the storage environment on the server:
 

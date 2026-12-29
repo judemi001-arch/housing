@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { defaults, sanitizeConfig, validatePageRoutes } = require('../api/_lib/config');
 const { hashToken } = require('../api/_lib/security');
 const { isMediaKey, mediaKeyFromUrl, mediaUrl } = require('../api/_lib/media');
-const { detectImage, uploadImage } = require('../api/_lib/storage');
+const { MAX_IMAGE_BYTES, detectImage, uploadImage } = require('../api/_lib/storage');
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -76,7 +76,7 @@ test('image upload enforces the size limit before storage', async () => {
   const previous = process.env.S3_BUCKET;
   process.env.S3_BUCKET = 'test-bucket';
   try {
-    await assert.rejects(() => uploadImage({ contentType: 'image/png', data: Buffer.alloc(1024 * 1024 + 1).toString('base64') }), /1 MB/);
+    await assert.rejects(() => uploadImage({ contentType: 'image/png', data: Buffer.alloc(MAX_IMAGE_BYTES + 1).toString('base64') }), /3 MB/);
   } finally {
     if (previous === undefined) delete process.env.S3_BUCKET;
     else process.env.S3_BUCKET = previous;
@@ -171,7 +171,13 @@ test('authenticated CMS media routes use external S3-compatible storage', async 
   assert.equal(image.response.headers.get('content-type'), 'image/png');
   assert.deepEqual(image.body, png);
 
+  const largePng = Buffer.concat([png, Buffer.alloc(MAX_IMAGE_BYTES - png.length)]);
+  assert.equal(largePng.length, MAX_IMAGE_BYTES);
+  const largeUpload = await request('/api/admin/media', { method: 'POST', headers: authorization, body: JSON.stringify({ filename: 'large.png', contentType: 'image/png', data: largePng.toString('base64') }) });
+  assert.equal(largeUpload.response.status, 201);
+  assert.equal(objects.size, 2);
+
   const invalid = await request('/api/admin/media', { method: 'POST', headers: authorization, body: JSON.stringify({ contentType: 'image/png', data: Buffer.from('not an image').toString('base64') }) });
   assert.equal(invalid.response.status, 400);
-  assert.equal(objects.size, 1);
+  assert.equal(objects.size, 2);
 });
