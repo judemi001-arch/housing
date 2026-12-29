@@ -19,18 +19,37 @@ module.exports = async (req, res) => {
     const detected = detectImage(image.buffer);
     if (!detected) throw new HttpError(404, 'Image not found.', 'image_not_found');
     const diagnosticMode = process.env.VERCEL_ENV === 'preview' ? url.searchParams.get('mode') : null;
+    res.statusCode = 200;
     if (diagnosticMode === 'text') {
-      res.statusCode = 200;
       res.setHeader('Content-Type', 'text/plain');
       res.end(image.buffer.toString('base64'));
       return;
     }
-    if (diagnosticMode === 'empty') {
-      res.statusCode = 200;
-      res.end('ok');
+    if (diagnosticMode === 'buffer-text') {
+      res.setHeader('Content-Type', 'text/plain');
+      res.end(image.buffer);
       return;
     }
-    res.statusCode = 200;
+    if (diagnosticMode === 'binary-no-type') {
+      res.end(image.buffer);
+      return;
+    }
+    if (diagnosticMode === 'binary-octet') {
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.end(image.buffer);
+      return;
+    }
+    if (diagnosticMode === 'binary-jpeg') {
+      res.setHeader('Content-Type', detected.contentType);
+      res.end(image.buffer);
+      return;
+    }
+    if (diagnosticMode === 'stream') {
+      const { Readable } = require('node:stream');
+      res.setHeader('Content-Type', detected.contentType);
+      Readable.from([image.buffer]).pipe(res);
+      return;
+    }
     securityHeaders(res);
     res.setHeader('Content-Type', detected.contentType);
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
