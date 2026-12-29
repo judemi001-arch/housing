@@ -313,7 +313,13 @@ function renderAdminLogin(message = '') {
   adminRoot.innerHTML = adminGate(`<p class="eyebrow">Administration</p><h1>Admin sign in</h1><p>Enter the password you created for this site.</p><form id="admin-login-form"><div class="form-field"><label for="admin-password">Password</label><input id="admin-password" type="password" required maxlength="200" autocomplete="current-password"></div><button class="button button-dark" type="submit">Sign in</button><div class="${message ? 'form-success' : 'form-error'}" id="admin-message" role="status" ${message ? '' : 'hidden'}>${esc(message)}</div></form>`);
 }
 function renderAdminSetup(token = '') {
-  adminRoot.innerHTML = adminGate(`<p class="eyebrow">One-time setup</p><h1>Create your admin password</h1><p>Choose a password with at least 12 characters. This setup page and its temporary link will be used only once.</p><div class="admin-setup-note">After you save, this page will close and you can sign in with your new password.</div><form id="admin-setup-form" data-token="${esc(token)}"><div class="form-field"><label for="admin-new-password">New admin password</label><input id="admin-new-password" name="password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><div class="form-field"><label for="admin-confirm-password">Confirm password</label><input id="admin-confirm-password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><button class="button button-dark" type="submit">Create password</button><div class="form-error" id="admin-setup-error" role="alert" hidden></div></form>`);
+  const changing = Boolean(token);
+  const heading = changing ? 'Change your admin password' : 'Create your admin password';
+  const description = changing
+    ? 'Use this private, one-time link to choose a new password. You do not need your old password.'
+    : 'Choose a password with at least 12 characters. This setup page and its temporary link will be used only once.';
+  const buttonLabel = changing ? 'Change password' : 'Create password';
+  adminRoot.innerHTML = adminGate(`<p class="eyebrow">${changing ? 'Private password reset' : 'One-time setup'}</p><h1>${heading}</h1><p>${description}</p><div class="admin-setup-note">After you save, this page will close and you can sign in with your new password.</div><form id="admin-setup-form" data-token="${esc(token)}"><div class="form-field"><label for="admin-new-password">New admin password</label><input id="admin-new-password" name="password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><div class="form-field"><label for="admin-confirm-password">Confirm password</label><input id="admin-confirm-password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div><button class="button button-dark" type="submit">${buttonLabel}</button><div class="form-error" id="admin-setup-error" role="alert" hidden></div></form>`);
 }
 function renderAdminActive(message = '') {
   const brand = state.config.brand || {};
@@ -361,7 +367,7 @@ async function submitAdminSetup(form) {
   try {
     await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ token: form.dataset.token || '', password }) });
     state.adminSetupRequired = false;
-    state.adminMessage = 'Password created. Sign in with your new password.';
+    state.adminMessage = form.dataset.token ? 'Password changed. Sign in with your new password.' : 'Password created. Sign in with your new password.';
     history.replaceState(null, '', '#/admin');
     renderAdminLogin(state.adminMessage);
   } catch (err) { error.textContent = err.message; error.hidden = false; }

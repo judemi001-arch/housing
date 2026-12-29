@@ -118,13 +118,33 @@ test('admin setup is single-use and deletes its setup token', async () => {
   }
 });
 
+test('environment setup links stay single-use after a restart', async () => {
+  const database = new SqliteDatabase(':memory:');
+  try {
+    await database.init();
+    const tokenHash = 'environment-setup-token-hash';
+    await database.ensureSetupToken(tokenHash);
+    const initial = await database.setupAdminPassword({ newPasswordHash: 'old-password-hash', expectedEnvTokenHash: tokenHash });
+    assert.equal(initial.ok, true);
+    const active = await database.query('SELECT used_at FROM admin_setup_tokens WHERE token_hash = $1', [tokenHash]);
+    assert.equal(active.rows[0]?.used_at, null);
+    const changed = await database.setupAdminPassword({ tokenHash, newPasswordHash: 'new-password-hash', expectedEnvTokenHash: tokenHash });
+    assert.equal(changed.ok, true);
+    await database.ensureSetupToken(tokenHash);
+    const replay = await database.setupAdminPassword({ tokenHash, newPasswordHash: 'replay-hash', expectedEnvTokenHash: tokenHash });
+    assert.equal(replay.error, 'invalid');
+    const marker = await database.query('SELECT used_at FROM admin_setup_tokens WHERE token_hash = $1', [tokenHash]);
+    assert.ok(marker.rows[0]?.used_at);
+  } finally { await database.close(); }
+});
+
 test('HTTP APIs cover setup, content editing, inquiries, and the client portal', async t => {
-  const names = ['NODE_ENV', 'SQLITE_PATH', 'POSTGRES_URL', 'DATABASE_URL', 'ADMIN_PASSWORD_HASH', 'ADMIN_SETUP_TOKEN', 'ADMIN_RECOVERY_CODE_HASH', 'RATE_LIMIT_SECRET'];
+  const names = ['NODE_ENV', 'SQLITE_PATH', 'POSTGRES_URL', 'DATABASE_URL', 'ADMIN_PASSWORD_HASH', 'ADMIN_SETUP_TOKEN', 'ADMIN_SETUP_TOKEN_HASH', 'ADMIN_RECOVERY_CODE_HASH', 'RATE_LIMIT_SECRET'];
   const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
   process.env.NODE_ENV = 'test';
   process.env.SQLITE_PATH = ':memory:';
   process.env.RATE_LIMIT_SECRET = 'midloch-test-rate-secret';
-  for (const name of ['POSTGRES_URL', 'DATABASE_URL', 'ADMIN_PASSWORD_HASH', 'ADMIN_SETUP_TOKEN', 'ADMIN_RECOVERY_CODE_HASH']) delete process.env[name];
+  for (const name of ['POSTGRES_URL', 'DATABASE_URL', 'ADMIN_PASSWORD_HASH', 'ADMIN_SETUP_TOKEN', 'ADMIN_SETUP_TOKEN_HASH', 'ADMIN_RECOVERY_CODE_HASH']) delete process.env[name];
   const { createServer } = require('../server');
   const server = createServer();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

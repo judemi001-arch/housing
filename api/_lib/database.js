@@ -1,4 +1,5 @@
 const { randomUUID } = require('node:crypto');
+const { hashToken } = require('./security');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -455,6 +456,19 @@ const accountMethods = {
     );
   },
 
+  async ensureSetupToken(tokenHash) {
+    const now = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    await this.query(
+      `INSERT INTO admin_setup_tokens (id, token_hash, expires_at, used_at, created_at)
+       VALUES ($1, $2, $3, NULL, $4)
+       ON CONFLICT (id) DO UPDATE SET token_hash = excluded.token_hash,
+         expires_at = excluded.expires_at, used_at = NULL, created_at = excluded.created_at
+       WHERE admin_setup_tokens.token_hash <> excluded.token_hash`,
+      [1, tokenHash, expiresAt, now]
+    );
+  },
+
   async setupAdminPassword({ tokenHash = '', newPasswordHash, expectedEnvTokenHash = '' }) {
     return this.transaction(async query => {
       const now = new Date().toISOString();
@@ -463,15 +477,11 @@ const accountMethods = {
       const configured = Boolean(current?.password_hash || process.env.ADMIN_PASSWORD_HASH);
       let tokenValid = false;
       if (tokenHash) {
-        const expectedToken = expectedEnvTokenHash && expectedEnvTokenHash === tokenHash;
-        if (expectedToken) tokenValid = true;
-        else {
-          const tokenResult = await query(
-            'SELECT token_hash FROM admin_setup_tokens WHERE token_hash = $1 AND used_at IS NULL AND expires_at > $2',
-            [tokenHash, now]
-          );
-          tokenValid = tokenResult.rows.length > 0;
-        }
+        const tokenResult = await query(
+          'SELECT token_hash FROM admin_setup_tokens WHERE token_hash = $1 AND used_at IS NULL AND expires_at > $2',
+          [tokenHash, now]
+        );
+        tokenValid = tokenResult.rows.length > 0;
       }
       // With no administrator configured, the first visit performs the one-time
       // setup. Once configured, only a valid, unused setup token can replace it.
@@ -488,8 +498,30 @@ const accountMethods = {
         [1, newPasswordHash, now, tokenValid ? 1 : 0]
       );
       if (!result.rows.length) return { error: 'invalid' };
-      // The setup credential is deliberately deleted, not merely marked used.
-      await query('DELETE FROM admin_setup_tokens');
+      if (expectedEnvTokenHash) {
+        if (tokenValid && tokenHash === expectedEnvTokenHash) {
+          // Keep a used marker so a restart cannot reactivate this link.
+          await query(
+            'UPDATE admin_setup_tokens SET used_at = $1, expires_at = $1 WHERE token_hash = $2',
+            [now, tokenHash]
+          );
+        } else {
+          // First-time setup does not consume an unused environment link. If a
+          // different token was just used, rotate to the configured link instead.
+          const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+          await query(
+            `INSERT INTO admin_setup_tokens (id, token_hash, expires_at, used_at, created_at)
+             VALUES ($1, $2, $3, NULL, $4)
+             ON CONFLICT (id) DO UPDATE SET token_hash = excluded.token_hash,
+               expires_at = excluded.expires_at, used_at = NULL, created_at = excluded.created_at
+             WHERE admin_setup_tokens.token_hash <> excluded.token_hash`,
+            [1, expectedEnvTokenHash, expiresAt, now]
+          );
+        }
+        await query('DELETE FROM admin_setup_tokens WHERE token_hash <> $1', [expectedEnvTokenHash]);
+      } else {
+        await query('DELETE FROM admin_setup_tokens');
+      }
       await query('DELETE FROM admin_sessions');
       return { ok: true };
     });
@@ -582,6 +614,8 @@ async function getDatabase() {
         return null;
       }
       await database.init();
+      const setupTokenHash = process.env.ADMIN_SETUP_TOKEN_HASH || (process.env.ADMIN_SETUP_TOKEN ? hashToken(process.env.ADMIN_SETUP_TOKEN) : '');
+      if (setupTokenHash) await database.ensureSetupToken(setupTokenHash);
       return database;
     })().catch(error => {
       databasePromise = null;

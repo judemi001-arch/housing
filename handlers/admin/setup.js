@@ -16,9 +16,9 @@ module.exports = async (req, res) => {
     const result = await database.setupAdminPassword({
       tokenHash: token ? hashToken(token) : '',
       newPasswordHash: await hashPassword(password),
-      expectedEnvTokenHash: process.env.ADMIN_SETUP_TOKEN ? hashToken(process.env.ADMIN_SETUP_TOKEN) : ''
+      expectedEnvTokenHash: process.env.ADMIN_SETUP_TOKEN_HASH || (process.env.ADMIN_SETUP_TOKEN ? hashToken(process.env.ADMIN_SETUP_TOKEN) : '')
     });
-    if (result.error) throw new HttpError(400, 'This setup link is invalid or has already been used. Sign in with the existing admin password.', 'invalid_setup_token');
+    if (result.error) throw new HttpError(400, 'This setup link is invalid, expired, or already used. Request a new secure setup link.', 'invalid_setup_token');
     sendJson(res, 200, { ok: true, setupRequired: false });
   } catch (error) { handleError(res, error); }
 };
