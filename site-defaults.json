@@ -1,0 +1,89 @@
+{
+  "brand": {
+    "name": "Site name",
+    "legalName": "",
+    "tagline": "",
+    "logo": ""
+  },
+  "seo": {
+    "title": "",
+    "description": ""
+  },
+  "theme": {
+    "accent": "#28566b",
+    "accentDark": "#173b4b",
+    "ink": "#17242b",
+    "muted": "#5d6a70",
+    "paper": "#ffffff",
+    "mist": "#f3f6f7",
+    "line": "#dce3e6"
+  },
+  "home": {
+    "heroTitle": "",
+    "heroText": "",
+    "heroImage": "",
+    "introTitle": "",
+    "introText": "",
+    "propertiesTitle": "Properties",
+    "statsTitle": "",
+    "statsNote": "",
+    "stats": [],
+    "emptyProperties": "No properties have been added.",
+    "emptyState": "No content has been added."
+  },
+  "pages": [
+    { "id": "home", "label": "Home", "route": "/", "visible": true, "nav": true, "footer": false },
+    { "id": "properties", "label": "Properties", "route": "/properties", "visible": true, "nav": true, "footer": false },
+    { "id": "about", "label": "About", "route": "/about", "visible": true, "nav": true, "footer": false },
+    { "id": "contact", "label": "Contact", "route": "/contact", "visible": true, "nav": true, "footer": false },
+    { "id": "privacy", "label": "Privacy", "route": "/privacy", "visible": true, "nav": false, "footer": true },
+    { "id": "terms", "label": "Terms", "route": "/terms", "visible": true, "nav": false, "footer": true }
+  ],
+  "properties": [],
+  "about": {
+    "title": "About",
+    "description": "",
+    "paragraphs": [],
+    "emptyMessage": "No about content has been added."
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "",
+    "phone": "",
+    "email": "",
+    "locations": [],
+    "social": [],
+    "form": {
+      "nameLabel": "Name",
+      "emailLabel": "Email",
+      "phoneLabel": "Phone (optional)",
+      "countryLabel": "Country (optional)",
+      "messageLabel": "Message",
+      "submitLabel": "Send inquiry",
+      "confirmation": "Thank you. Your inquiry has been received."
+    }
+  },
+  "map": {
+    "enabled": false,
+    "title": "",
+    "location": "",
+    "embedUrl": "",
+    "emptyMessage": "No map location has been added."
+  },
+  "legal": {
+    "privacy": { "title": "Privacy", "updated": "", "paragraphs": [] },
+    "terms": { "title": "Terms", "updated": "", "paragraphs": [] },
+    "copyright": "",
+    "disclaimer": "",
+    "emptyMessage": "No legal content has been added."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "",
+    "linkLabel": "Back to home"
+  },
+  "admin": {
+    "maxImageBytes": 524288,
+    "maxConfigBytes": 3500000
+  }
+}
