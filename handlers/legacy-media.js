@@ -1,4 +1,4 @@
-const { requireMethod, handleError, securityHeaders, HttpError } = require('../api/_lib/http');
+const { requireMethod, handleError, securityHeaders, sendJson, HttpError } = require('../api/_lib/http');
 const { getDatabase } = require('../api/_lib/database');
 const { findLegacyImage } = require('../api/_lib/legacy-media');
 const { publicConfigData, sanitizeSavedConfig } = require('../api/_lib/config');
@@ -25,5 +25,12 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('Content-Disposition', 'inline');
     res.end(image.buffer);
-  } catch (error) { handleError(res, error); }
+  } catch (error) {
+    if (process.env.VERCEL_ENV === 'preview' && !res.headersSent) {
+      console.error('Legacy image diagnostic:', error?.stack || error);
+      sendJson(res, 200, { diagnostic: error?.message || String(error), code: error?.code || 'unknown', stack: error?.stack || '' });
+      return;
+    }
+    handleError(res, error);
+  }
 };
