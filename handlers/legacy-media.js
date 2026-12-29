@@ -1,4 +1,4 @@
-const { requireMethod, handleError, securityHeaders, sendJson, HttpError } = require('../api/_lib/http');
+const { requireMethod, handleError, securityHeaders, HttpError } = require('../api/_lib/http');
 const { getDatabase } = require('../api/_lib/database');
 const { findLegacyImage } = require('../api/_lib/legacy-media');
 const { publicConfigData, sanitizeSavedConfig } = require('../api/_lib/config');
@@ -18,18 +18,11 @@ module.exports = async (req, res) => {
     if (!image) throw new HttpError(404, 'Image not found.', 'image_not_found');
     const detected = detectImage(image.buffer);
     if (!detected) throw new HttpError(404, 'Image not found.', 'image_not_found');
-    if (process.env.VERCEL_ENV === 'preview' && url.searchParams.get('diagnostic') === '1') {
-      sendJson(res, 200, { length: image.buffer.length, contentType: detected.contentType });
-      return;
-    }
     res.statusCode = 200;
     securityHeaders(res);
     res.setHeader('Content-Type', detected.contentType);
-    res.setHeader('Content-Length', String(image.buffer.length));
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('Content-Disposition', 'inline');
-    // Stream binary responses instead of using Vercel's non-streaming payload path.
-    res.write(image.buffer);
-    res.end();
+    res.end(image.buffer);
   } catch (error) { handleError(res, error); }
 };
