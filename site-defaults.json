@@ -150,18 +150,22 @@
   ],
   "about": {
     "eyebrow": "About {{brand.name}}",
-    "title": "Value-driven real estate investing.",
-    "description": "A Chicago-based private equity real estate firm investing across the Midwest and beyond.",
+    "title": "About our company.",
+    "description": "Placeholder introduction to your company and investment approach. Replace this text in the admin.",
     "paragraphs": [
-      "{{brand.name}} Investment Partners makes and manages real estate investments in Chicago, the Midwest region, and across the U.S.",
-      "Our firm takes a value-add approach to real estate investing, often finding new value in real estate that others miss.",
-      "We partner with local experts nationwide and invest across commercial and multifamily property types."
-    ]
+      "Placeholder company story. Replace this paragraph with your approved company background.",
+      "Placeholder investment approach. Replace this paragraph with your approved strategy.",
+      "Placeholder team and partner information. Add approved profiles in the admin."
+    ],
+    "storyTitle": "Our story",
+    "approachTitle": "Our approach",
+    "approachText": "Placeholder approach text. Replace this text with your approved investment approach.",
+    "emptyMessage": "Company story paragraphs will appear here. Add them in the admin."
   },
   "contact": {
     "eyebrow": "Contact",
     "title": "Let’s talk about real estate.",
-    "description": "Contact {{brand.name}} to learn more about our approach and opportunities in the Midwest and other U.S. markets.",
+    "description": "Placeholder contact introduction. Replace this text with your approved contact details and inquiry instructions.",
     "phone": "+1 414 644 0353",
     "email": "investors@midloch.com",
     "locations": [
@@ -192,43 +196,54 @@
       "nameLabel": "Name",
       "emailLabel": "Email",
       "messageLabel": "How can we help?",
-      "submitLabel": "Send inquiry",
-      "confirmation": "Thank you. Your inquiry has been received."
-    }
+      "submitLabel": "Send placeholder inquiry",
+      "confirmation": "Placeholder confirmation. Replace this message after reviewing the inquiry workflow.",
+      "namePlaceholder": "Your name",
+      "emailPlaceholder": "you@example.com",
+      "messagePlaceholder": "Tell us how we can help.",
+      "requiredNote": "Please complete all required fields."
+    },
+    "detailsTitle": "Contact details",
+    "formTitle": "Send an inquiry",
+    "formDescription": "Placeholder form introduction. Replace this text with your inquiry instructions.",
+    "locationsTitle": "Office locations",
+    "socialTitle": "Social links",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "phoneEmpty": "Phone number placeholder — add it in the admin.",
+    "emailEmpty": "Email address placeholder — add it in the admin.",
+    "locationsEmpty": "Office locations will appear here. Add them in the admin.",
+    "socialEmpty": "Social links will appear here. Add them in the admin."
   },
   "legal": {
     "privacy": {
-      "title": "Privacy Policy",
-      "updated": "Effective as of: Sept 12, 2022",
+      "title": "Placeholder Privacy Policy",
+      "updated": "Placeholder effective date",
       "paragraphs": [
-        "{{brand.legalName}} (“{{brand.name}},” “Company,” or “We”) respects your privacy and is committed to protecting it through our compliance with this policy.",
-        "This policy describes the types of information we may collect from you or that you may provide when you visit the website and our practices for collecting, using, maintaining, protecting, and disclosing that information.",
-        "We collect information directly from you when you provide it to us and automatically as you navigate through the site. Information collected automatically may include usage details, IP addresses, and information collected through cookies and analytics providers.",
-        "We use information that we collect about you or that you provide to us to present our website and its contents, provide requested information or services, fulfill our obligations, and for any other purpose with your consent.",
-        "Our website is not intended for children under 16 years of age. If you believe we might have any information from or about a child under 16, please contact us at investors@midloch.com."
-      ]
+        "Placeholder privacy text. Replace this with reviewed legal language before publishing."
+      ],
+      "emptyMessage": "Placeholder legal content. Replace this text with reviewed legal language before publishing."
     },
     "terms": {
-      "title": "Terms of Use",
-      "updated": "Last Modified: September 12, 2022",
+      "title": "Placeholder Terms of Use",
+      "updated": "Placeholder revision date",
       "paragraphs": [
-        "These terms of use are entered into by and between you and {{brand.legalName}}. The following terms and conditions govern your access to and use of this website, including any content, functionality, and services offered on or through it.",
-        "Please read the Terms of Use carefully before you start to use the website. By using the website, you accept and agree to be bound by these Terms of Use and our Privacy Policy.",
-        "We may revise and update these Terms of Use from time to time in our sole discretion. All changes are effective immediately when we post them. Your continued use of the website following the posting of revised Terms of Use means that you accept and agree to the changes.",
-        "Certain pages of the website that relate to viewing actual investment opportunities or making investments are available only to certain qualified, registered and authorized users. Such portions of the website may not be available in all jurisdictions or to all users.",
-        "The website and information contained thereon is provided for informational and discussion purposes only and is not investment, legal, business, financial, or tax advice or an offer to sell or a solicitation of an offer to buy an interest in any opportunity."
-      ]
+        "Placeholder terms text. Replace this with reviewed legal language before publishing."
+      ],
+      "emptyMessage": "Placeholder legal content. Replace this text with reviewed legal language before publishing."
     },
     "disclosure": {
-      "title": "Disclaimer",
-      "updated": "Important information",
+      "title": "Placeholder Disclaimer",
+      "updated": "Important placeholder information",
       "paragraphs": [
-        "DISCLAIMER: This website is for informational and discussion purposes only and is not, and may not be relied on in any manner as, legal, business, financial, tax or investment advice or as an offer to sell or a solicitation of an offer to buy an interest in any fund or other opportunity sponsored by {{brand.legalName}}, or its affiliates (each, an “Opportunity”) or to participate in any investment strategy and may not be used or relied upon in connection with any offer or sale of securities. A private placement of interests in an Opportunity will only be made pursuant to a definitive confidential private placement memorandum, term sheet or similar offering document (as such may be amended and/or restated from time to time, a “Memorandum”), an Opportunity’s subscription documents, and a Opportunity’s limited liability company agreement or limited partnership agreement, as applicable, as it may be amended and/or restated from time to time, which will be furnished to qualified prospective investors on a confidential basis at their request and should be reviewed in connection with any consideration of an investment in an Opportunity. No assurance can be given that any Opportunity’s investment objectives will be achieved. This website does not contain all of the information and risk factors that would be important to an investor in making an investment decision and is not an offer to sell a security or the solicitation of an offer to buy a security. A discussion of material risks involved in an investment in an Opportunity is included in the Memorandum related to such Opportunity. By accessing this website and reviewing the information provided herein, you understand, acknowledge and agree that none of {{brand.legalName}}, its affiliates and/or their respective members of management, officers, managers, directors, agents and representatives shall have any liability for any misstatement or omission of information contained herein."
-      ]
+        "Placeholder disclaimer. Review legal, financial, and investment language before publishing."
+      ],
+      "emptyMessage": "Placeholder legal content. Replace this text with reviewed legal language before publishing."
     },
     "copyright": "© 2025 {{brand.legalName}}.",
     "disclaimer": "DISCLAIMER: This website is for informational and discussion purposes only and is not investment, legal, business, financial, tax or investment advice or an offer to sell or a solicitation of an offer to buy an interest in any opportunity. Please read the full disclaimer.",
-    "poweredBy": "Powered by MadeDaily® Secure & Compliant™"
+    "poweredBy": "Powered by MadeDaily® Secure & Compliant™",
+    "emptyMessage": "Placeholder legal content. Add reviewed legal text in the admin."
   },
   "pages": [
     {
@@ -249,9 +264,9 @@
       "visible": true,
       "nav": true,
       "footer": true,
-      "eyebrow": "Configurable plans",
-      "title": "Explore investment plans.",
-      "description": "Review configurable plan terms and illustrative ranges."
+      "eyebrow": "Investment offerings",
+      "title": "Explore investment opportunities.",
+      "description": "Placeholder introduction to your investment plans. Replace this text with approved information about your approach and opportunities."
     },
     {
       "id": "dashboard",
@@ -272,8 +287,8 @@
       "nav": true,
       "footer": true,
       "eyebrow": "Portfolio",
-      "title": "Value-driven real estate investments to diversify and grow your portfolio",
-      "description": "Explore selected {{brand.name}} investment properties across multifamily, retail, industrial, and other property types."
+      "title": "Explore our investment properties.",
+      "description": "Placeholder portfolio introduction. Replace this text with your approved property and investment overview."
     },
     {
       "id": "about",
@@ -283,8 +298,8 @@
       "nav": true,
       "footer": true,
       "eyebrow": "About {{brand.name}}",
-      "title": "Value-driven real estate investing.",
-      "description": "A Chicago-based private equity real estate firm investing across the Midwest and beyond."
+      "title": "About our company.",
+      "description": "Placeholder introduction to your company and investment approach. Replace this text in the admin."
     },
     {
       "id": "contact",
@@ -295,7 +310,7 @@
       "footer": true,
       "eyebrow": "Contact",
       "title": "Let’s talk about real estate.",
-      "description": "Contact {{brand.name}} to learn more about our approach and opportunities."
+      "description": "Placeholder contact introduction. Replace this text with your approved contact details and inquiry instructions."
     },
     {
       "id": "investors",
@@ -306,7 +321,7 @@
       "footer": true,
       "eyebrow": "Investors",
       "title": "Investor resources.",
-      "description": "Configurable investor information and approved comments."
+      "description": "Placeholder investor resources introduction. Replace this text with approved information for your investors."
     },
     {
       "id": "faq",
@@ -317,7 +332,7 @@
       "footer": true,
       "eyebrow": "FAQ",
       "title": "Frequently asked questions.",
-      "description": "Configurable answers about the firm."
+      "description": "Placeholder FAQ introduction. Replace this text with your approved frequently asked questions introduction."
     },
     {
       "id": "privacy",
@@ -361,57 +376,68 @@
   "offerings": [
     {
       "id": "core-residential",
-      "name": "Core Residential Income",
-      "location": "Midwest",
-      "type": "Multifamily",
-      "irrLow": 8,
-      "irrHigh": 10,
+      "name": "Sample Income Plan",
+      "location": "Placeholder market",
+      "type": "Sample property type",
+      "irr": "Illustrative placeholder",
+      "irrLow": "",
+      "irrHigh": "",
       "years": 5,
       "minimum": 25000,
-      "description": "Illustrative income plan for configurable client-side demonstrations.",
-      "startDate": "2026-01-01T09:00",
-      "endDate": "2031-01-01T09:00",
+      "description": "Placeholder plan description. Replace this sample with approved terms and a clear investment rationale.",
+      "startDate": "",
+      "endDate": "",
       "url": ""
     },
     {
       "id": "value-add-multifamily",
-      "name": "Value-Add Multifamily",
-      "location": "Midwest",
-      "type": "Multifamily",
-      "irrLow": 12,
-      "irrHigh": 15,
+      "name": "Sample Value-Add Plan",
+      "location": "Placeholder market",
+      "type": "Sample property type",
+      "irr": "Illustrative placeholder",
+      "irrLow": "",
+      "irrHigh": "",
       "years": 5,
       "minimum": 50000,
-      "description": "Illustrative value-add plan for configurable client-side demonstrations.",
-      "startDate": "2026-01-01T09:00",
-      "endDate": "2031-01-01T09:00",
+      "description": "Placeholder plan description. Replace this sample with approved terms and a clear investment rationale.",
+      "startDate": "",
+      "endDate": "",
       "url": ""
     },
     {
       "id": "development-partnerships",
-      "name": "Development Partnerships",
-      "location": "United States",
-      "type": "Development",
-      "irrLow": 15,
-      "irrHigh": 18,
+      "name": "Sample Development Plan",
+      "location": "Placeholder market",
+      "type": "Sample development type",
+      "irr": "Illustrative placeholder",
+      "irrLow": "",
+      "irrHigh": "",
       "years": 5,
       "minimum": 100000,
-      "description": "Illustrative development plan for configurable client-side demonstrations.",
-      "startDate": "2026-01-01T09:00",
-      "endDate": "2031-01-01T09:00",
+      "description": "Placeholder plan description. Replace this sample with approved terms and a clear investment rationale.",
+      "startDate": "",
+      "endDate": "",
       "url": ""
     }
   ],
   "offeringsIntro": {
-    "eyebrow": "Configurable plans",
-    "title": "Explore investment plans.",
-    "description": "Edit these plans and their terms in the admin. All figures are illustrative until approved.",
-    "returnLabel": "Target yearly return",
+    "eyebrow": "Investment offerings",
+    "title": "Explore investment opportunities.",
+    "description": "Placeholder introduction to your investment plans. Replace this text with approved information about your approach and opportunities.",
+    "returnLabel": "Illustrative return",
     "holdLabel": "Target hold",
-    "minimumLabel": "Minimum",
-    "learnMoreLabel": "Learn more"
+    "planWindowLabel": "Plan window",
+    "startLabel": "Starts",
+    "endLabel": "Ends",
+    "minimumLabel": "Minimum investment",
+    "learnMoreLabel": "Learn more",
+    "emptyMessage": "Investment plans will appear here. Add your first plan in the admin.",
+    "requestLabel": "Request this plan",
+    "dashboardLabel": "View in dashboard",
+    "registerLabel": "Create an account",
+    "yearsSuffix": "years"
   },
-  "offeringsDisclaimer": "HYPOTHETICAL ILLUSTRATION ONLY — not a forecast; you can lose money. Offering documents and eligibility requirements govern any actual opportunity.",
+  "offeringsDisclaimer": "PLACEHOLDER — hypothetical illustration only; not a forecast. Replace and review before publishing.",
   "calculator": {
     "eyebrow": "Dashboard",
     "title": "Investment calculator",
@@ -454,40 +480,89 @@
   },
   "investors": {
     "eyebrow": "Investors",
-    "title": "Investor resources",
-    "description": "We are trusted by over 1,000 investors who seek to diversify their portfolios with alternative investments.",
-    "items": [],
-    "caveat": "Add only approved, consented investor comments and photography."
+    "title": "Investor resources.",
+    "description": "Placeholder investor resources introduction. Replace this text with approved information for your investors.",
+    "items": [
+      {
+        "name": "Investor name placeholder",
+        "role": "Investor profile placeholder",
+        "quote": "Replace this placeholder with an approved investor comment.",
+        "image": ""
+      }
+    ],
+    "caveat": "Placeholder note: replace with your approved investor publishing policy.",
+    "resourcesTitle": "Investor resources",
+    "resourcesText": "Placeholder resource introduction. Replace this text with your approved investor resources and next steps.",
+    "emptyMessage": "Investor comments will appear here. Add approved comments in the admin.",
+    "dashboardCta": "Open my dashboard",
+    "registerCta": "Create an account"
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Frequently asked questions",
-    "description": "Configurable answers about the firm and its investment approach.",
+    "title": "Frequently asked questions.",
+    "description": "Placeholder FAQ introduction. Replace this text with your approved frequently asked questions introduction.",
     "items": [
       {
         "question": "What does {{brand.name}} invest in?",
-        "answer": "{{brand.name}} invests in commercial and multifamily real estate across Chicago, the Midwest, and the United States."
+        "answer": "Placeholder answer. Replace this text with your approved investment focus."
       },
       {
         "question": "Where is {{brand.name}} based?",
-        "answer": "{{brand.name}}’s headquarters is in Chicago, and its CEO resides here."
+        "answer": "Placeholder answer. Replace this text with your office location."
       },
       {
         "question": "How can I contact {{brand.name}}?",
-        "answer": "Use the Contact page or call +1 414 644 0353."
+        "answer": "Placeholder answer. Replace this text with your approved contact details."
+      },
+      {
+        "question": "How do I request an investment?",
+        "answer": "Placeholder answer. Replace this text with your investment request instructions."
       }
-    ]
+    ],
+    "emptyMessage": "Questions and answers will appear here. Add them in the admin.",
+    "contactTitle": "Still have a question?",
+    "contactText": "Placeholder contact invitation. Replace this text with your approved contact instructions.",
+    "contactCta": "Contact us"
   },
   "team": {
-    "eyebrow": "Team",
-    "title": "Our team",
-    "description": "Add approved team profiles in the admin.",
-    "items": []
+    "eyebrow": "Team placeholder",
+    "title": "Placeholder team",
+    "description": "Placeholder team introduction. Add approved profiles only.",
+    "items": [
+      {
+        "name": "Team member name placeholder",
+        "role": "Role or title placeholder",
+        "bio": "Replace this placeholder biography with an approved profile.",
+        "image": ""
+      }
+    ],
+    "emptyMessage": "Team profiles will appear here. Add an approved profile in the admin."
   },
   "partners": {
-    "eyebrow": "Partners",
-    "title": "Our partners",
-    "description": "Add approved partner names and logos in the admin.",
-    "items": []
+    "eyebrow": "Partners placeholder",
+    "title": "Placeholder partners",
+    "description": "Placeholder partners introduction. Add approved partners only.",
+    "items": [
+      {
+        "name": "Partner name placeholder",
+        "url": "",
+        "logo": ""
+      }
+    ],
+    "emptyMessage": "Partner profiles will appear here. Add an approved partner in the admin."
+  },
+  "portfolio": {
+    "eyebrow": "Portfolio",
+    "title": "Explore our investment properties.",
+    "description": "Placeholder portfolio introduction. Replace this text with your approved property and investment overview.",
+    "propertiesTitle": "Featured properties",
+    "emptyMessage": "Property listings will appear here. Add your first property in the admin.",
+    "detailTitle": "Property overview",
+    "detailText": "Placeholder property details. Replace this text with approved property information.",
+    "listingCta": "View original listing",
+    "contactCta": "Ask about this property",
+    "ctaTitle": "Interested in a property?",
+    "ctaText": "Placeholder call to action. Replace this text with your approved invitation to contact the team.",
+    "ctaLabel": "Contact us"
   }
 }

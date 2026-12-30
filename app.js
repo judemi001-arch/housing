@@ -36,6 +36,340 @@ const FALLBACK_CONFIG = {
   legal: { privacy: { paragraphs: [] }, terms: { paragraphs: [] }, disclosure: { paragraphs: [] }, copyright: '', disclaimer: '' },
   notFound: { title: 'Page not found', text: '', linkLabel: 'Back to home' }, investors: { items: [] }, faq: { items: [] }, team: { items: [] }, partners: { items: [] }
 };
+// Keep the offline fallback useful when both configuration requests fail.
+Object.assign(FALLBACK_CONFIG, {
+  "about": {
+    "eyebrow": "About {{brand.name}}",
+    "title": "About our company.",
+    "description": "Placeholder introduction to your company and investment approach. Replace this text in the admin.",
+    "paragraphs": [
+      "Placeholder company story. Replace this paragraph with your approved company background.",
+      "Placeholder investment approach. Replace this paragraph with your approved strategy.",
+      "Placeholder team and partner information. Add approved profiles in the admin."
+    ],
+    "storyTitle": "Our story",
+    "approachTitle": "Our approach",
+    "approachText": "Placeholder approach text. Replace this text with your approved investment approach.",
+    "emptyMessage": "Company story paragraphs will appear here. Add them in the admin."
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Let’s talk about real estate.",
+    "description": "Placeholder contact introduction. Replace this text with your approved contact details and inquiry instructions.",
+    "phone": "+1 414 644 0353",
+    "email": "investors@midloch.com",
+    "locations": [
+      {
+        "label": "CHICAGO",
+        "url": "https://midloch.com/contact"
+      },
+      {
+        "label": "MILWAUKEE",
+        "url": "https://midloch.com/contact"
+      },
+      {
+        "label": "MINNEAPOLIS",
+        "url": "https://midloch.com/contact"
+      }
+    ],
+    "social": [
+      {
+        "label": "Youtube",
+        "url": "https://www.youtube.com/channel/UCiumyglsZgw3Gb5zcW2Vggw"
+      },
+      {
+        "label": "Linkedin",
+        "url": "https://www.linkedin.com/company/midloch-investment-partners/"
+      }
+    ],
+    "form": {
+      "nameLabel": "Name",
+      "emailLabel": "Email",
+      "messageLabel": "How can we help?",
+      "submitLabel": "Send placeholder inquiry",
+      "confirmation": "Placeholder confirmation. Replace this message after reviewing the inquiry workflow.",
+      "namePlaceholder": "Your name",
+      "emailPlaceholder": "you@example.com",
+      "messagePlaceholder": "Tell us how we can help.",
+      "requiredNote": "Please complete all required fields."
+    },
+    "detailsTitle": "Contact details",
+    "formTitle": "Send an inquiry",
+    "formDescription": "Placeholder form introduction. Replace this text with your inquiry instructions.",
+    "locationsTitle": "Office locations",
+    "socialTitle": "Social links",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "phoneEmpty": "Phone number placeholder — add it in the admin.",
+    "emailEmpty": "Email address placeholder — add it in the admin.",
+    "locationsEmpty": "Office locations will appear here. Add them in the admin.",
+    "socialEmpty": "Social links will appear here. Add them in the admin."
+  },
+  "legal": {
+    "privacy": {
+      "title": "Placeholder Privacy Policy",
+      "updated": "Placeholder effective date",
+      "paragraphs": [
+        "Placeholder privacy text. Replace this with reviewed legal language before publishing."
+      ],
+      "emptyMessage": "Placeholder legal content. Replace this text with reviewed legal language before publishing."
+    },
+    "terms": {
+      "title": "Placeholder Terms of Use",
+      "updated": "Placeholder revision date",
+      "paragraphs": [
+        "Placeholder terms text. Replace this with reviewed legal language before publishing."
+      ],
+      "emptyMessage": "Placeholder legal content. Replace this text with reviewed legal language before publishing."
+    },
+    "disclosure": {
+      "title": "Placeholder Disclaimer",
+      "updated": "Important placeholder information",
+      "paragraphs": [
+        "Placeholder disclaimer. Review legal, financial, and investment language before publishing."
+      ],
+      "emptyMessage": "Placeholder legal content. Replace this text with reviewed legal language before publishing."
+    },
+    "copyright": "© 2025 {{brand.legalName}}.",
+    "disclaimer": "DISCLAIMER: This website is for informational and discussion purposes only and is not investment, legal, business, financial, tax or investment advice or an offer to sell or a solicitation of an offer to buy an interest in any opportunity. Please read the full disclaimer.",
+    "poweredBy": "Powered by MadeDaily® Secure & Compliant™",
+    "emptyMessage": "Placeholder legal content. Add reviewed legal text in the admin."
+  },
+  "pages": [
+    {
+      "id": "home",
+      "label": "Home",
+      "route": "/",
+      "visible": true,
+      "nav": true,
+      "footer": false,
+      "eyebrow": "",
+      "title": "",
+      "description": ""
+    },
+    {
+      "id": "offerings",
+      "label": "Offerings",
+      "route": "/offerings",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Investment offerings",
+      "title": "Explore investment opportunities.",
+      "description": "Placeholder introduction to your investment plans. Replace this text with approved information about your approach and opportunities."
+    },
+    {
+      "id": "dashboard",
+      "label": "Dashboard",
+      "route": "/dashboard",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Dashboard",
+      "title": "Portfolio dashboard.",
+      "description": "Explore portfolio statistics and illustrative planning tools."
+    },
+    {
+      "id": "portfolio",
+      "label": "Portfolio",
+      "route": "/portfolio",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Portfolio",
+      "title": "Explore our investment properties.",
+      "description": "Placeholder portfolio introduction. Replace this text with your approved property and investment overview."
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "route": "/about",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "About {{brand.name}}",
+      "title": "About our company.",
+      "description": "Placeholder introduction to your company and investment approach. Replace this text in the admin."
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "route": "/contact",
+      "visible": true,
+      "nav": true,
+      "footer": true,
+      "eyebrow": "Contact",
+      "title": "Let’s talk about real estate.",
+      "description": "Placeholder contact introduction. Replace this text with your approved contact details and inquiry instructions."
+    },
+    {
+      "id": "investors",
+      "label": "Investors",
+      "route": "/investors",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Investors",
+      "title": "Investor resources.",
+      "description": "Placeholder investor resources introduction. Replace this text with approved information for your investors."
+    },
+    {
+      "id": "faq",
+      "label": "FAQ",
+      "route": "/faq",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions.",
+      "description": "Placeholder FAQ introduction. Replace this text with your approved frequently asked questions introduction."
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy Policy",
+      "route": "/privacy",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Privacy & Terms",
+      "title": "Privacy Policy",
+      "description": ""
+    },
+    {
+      "id": "terms",
+      "label": "Terms of Use",
+      "route": "/terms",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Privacy & Terms",
+      "title": "Terms of Use",
+      "description": ""
+    },
+    {
+      "id": "disclosure",
+      "label": "Disclaimer",
+      "route": "/disclosure",
+      "visible": true,
+      "nav": false,
+      "footer": true,
+      "eyebrow": "Important information",
+      "title": "Disclaimer",
+      "description": ""
+    }
+  ],
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you requested could not be found.",
+    "linkLabel": "Back to home"
+  },
+  "offeringsIntro": {
+    "eyebrow": "Investment offerings",
+    "title": "Explore investment opportunities.",
+    "description": "Placeholder introduction to your investment plans. Replace this text with approved information about your approach and opportunities.",
+    "returnLabel": "Illustrative return",
+    "holdLabel": "Target hold",
+    "planWindowLabel": "Plan window",
+    "startLabel": "Starts",
+    "endLabel": "Ends",
+    "minimumLabel": "Minimum investment",
+    "learnMoreLabel": "Learn more",
+    "emptyMessage": "Investment plans will appear here. Add your first plan in the admin.",
+    "requestLabel": "Request this plan",
+    "dashboardLabel": "View in dashboard",
+    "registerLabel": "Create an account",
+    "yearsSuffix": "years"
+  },
+  "offeringsDisclaimer": "PLACEHOLDER — hypothetical illustration only; not a forecast. Replace and review before publishing.",
+  "investors": {
+    "eyebrow": "Investors",
+    "title": "Investor resources.",
+    "description": "Placeholder investor resources introduction. Replace this text with approved information for your investors.",
+    "items": [
+      {
+        "name": "Investor name placeholder",
+        "role": "Investor profile placeholder",
+        "quote": "Replace this placeholder with an approved investor comment.",
+        "image": ""
+      }
+    ],
+    "caveat": "Placeholder note: replace with your approved investor publishing policy.",
+    "resourcesTitle": "Investor resources",
+    "resourcesText": "Placeholder resource introduction. Replace this text with your approved investor resources and next steps.",
+    "emptyMessage": "Investor comments will appear here. Add approved comments in the admin.",
+    "dashboardCta": "Open my dashboard",
+    "registerCta": "Create an account"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions.",
+    "description": "Placeholder FAQ introduction. Replace this text with your approved frequently asked questions introduction.",
+    "items": [
+      {
+        "question": "What does {{brand.name}} invest in?",
+        "answer": "Placeholder answer. Replace this text with your approved investment focus."
+      },
+      {
+        "question": "Where is {{brand.name}} based?",
+        "answer": "Placeholder answer. Replace this text with your office location."
+      },
+      {
+        "question": "How can I contact {{brand.name}}?",
+        "answer": "Placeholder answer. Replace this text with your approved contact details."
+      },
+      {
+        "question": "How do I request an investment?",
+        "answer": "Placeholder answer. Replace this text with your investment request instructions."
+      }
+    ],
+    "emptyMessage": "Questions and answers will appear here. Add them in the admin.",
+    "contactTitle": "Still have a question?",
+    "contactText": "Placeholder contact invitation. Replace this text with your approved contact instructions.",
+    "contactCta": "Contact us"
+  },
+  "team": {
+    "eyebrow": "Team placeholder",
+    "title": "Placeholder team",
+    "description": "Placeholder team introduction. Add approved profiles only.",
+    "items": [
+      {
+        "name": "Team member name placeholder",
+        "role": "Role or title placeholder",
+        "bio": "Replace this placeholder biography with an approved profile.",
+        "image": ""
+      }
+    ],
+    "emptyMessage": "Team profiles will appear here. Add an approved profile in the admin."
+  },
+  "partners": {
+    "eyebrow": "Partners placeholder",
+    "title": "Placeholder partners",
+    "description": "Placeholder partners introduction. Add approved partners only.",
+    "items": [
+      {
+        "name": "Partner name placeholder",
+        "url": "",
+        "logo": ""
+      }
+    ],
+    "emptyMessage": "Partner profiles will appear here. Add an approved partner in the admin."
+  },
+  "portfolio": {
+    "eyebrow": "Portfolio",
+    "title": "Explore our investment properties.",
+    "description": "Placeholder portfolio introduction. Replace this text with your approved property and investment overview.",
+    "propertiesTitle": "Featured properties",
+    "emptyMessage": "Property listings will appear here. Add your first property in the admin.",
+    "detailTitle": "Property overview",
+    "detailText": "Placeholder property details. Replace this text with approved property information.",
+    "listingCta": "View original listing",
+    "contactCta": "Ask about this property",
+    "ctaTitle": "Interested in a property?",
+    "ctaText": "Placeholder call to action. Replace this text with your approved invitation to contact the team.",
+    "ctaLabel": "Contact us"
+  }
+});
+
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character])); }
@@ -190,35 +524,69 @@ function renderApproach() {
 }
 function renderHome() { return renderHero() + renderIntro() + renderStats() + renderValues() + renderProperties() + renderApproach(); }
 function innerHero(page = {}) {
-  return `<section class="inner-hero"><div class="container">${page.eyebrow ? `<p class="eyebrow">${text(page.eyebrow)}</p>` : ''}<h1>${text(page.title || page.label)}</h1>${page.description ? `<p>${text(page.description)}</p>` : ''}</div></section>`;
+  return `<section class="inner-hero"><div class="container">${page.eyebrow ? `<p class="eyebrow">${text(page.eyebrow)}</p>` : ''}<h1>${text(page.title || page.label || 'Placeholder page heading. Replace this text in the admin.')}</h1>${page.description ? `<p>${text(page.description)}</p>` : ''}</div></section>`;
+}
+function pageContent(id, data = {}) {
+  const page = pageById(id) || {};
+  return {
+    ...page,
+    ...data,
+    eyebrow: data.eyebrow || page.eyebrow || '',
+    title: data.title || page.title || page.label || '',
+    description: data.description || page.description || ''
+  };
+}
+function paragraphsMarkup(items, emptyMessage = '') {
+  const message = emptyMessage || 'Placeholder content. Add text in the admin.';
+  const values = Array.isArray(items) && items.length ? items : [message];
+  return values.map(item => `<p>${text(item)}</p>`).join('');
+}
+function pageCta(title, body, label, route = contactRoute()) {
+  if (!title && !body && !label) return '';
+  return `<section class="inner-content page-cta"><div class="container page-cta-inner"><div><h2>${text(title)}</h2><p>${text(body)}</p></div>${label ? `<a class="button button-dark" href="#${esc(route)}">${text(label)} <span aria-hidden="true">→</span></a>` : ''}</div></section>`;
 }
 function renderPortfolio() {
-  const page = pageById('portfolio') || { label: 'Portfolio', title: 'Our portfolio' };
+  const data = state.config.portfolio || {};
+  const page = pageContent('portfolio', data);
   const properties = state.config.properties || [];
-  return innerHero(page) + `<section class="inner-content portfolio-page"><div class="container">${properties.length ? propertyGrid(properties) : `<p>${text(state.config.home.emptyProperties)}</p>`}</div></section>`;
+  const cards = properties.length ? propertyGrid(properties) : `<p class="empty-state">${text(data.emptyMessage || state.config.home.emptyProperties)}</p>`;
+  return innerHero(page) + `<section class="inner-content portfolio-page"><div class="container"><div class="page-section-heading"><h2>${text(data.propertiesTitle)}</h2></div>${cards}</div></section>` + pageCta(data.ctaTitle, data.ctaText, data.ctaLabel);
 }
 function renderAbout() {
-  const page = pageById('about') || { label: 'About' };
-  const about = state.config.about || {};
-  return innerHero({ ...page, eyebrow: about.eyebrow || page.eyebrow, title: about.title || page.title, description: about.description || page.description }) + `<section class="inner-content"><div class="container legal-page">${(about.paragraphs || []).map(paragraph => `<p>${text(paragraph)}</p>`).join('')}</div></section>` + renderTeamAndPartners();
+  const data = state.config.about || {};
+  const page = pageContent('about', data);
+  return innerHero(page) + `<section class="inner-content about-story"><div class="container legal-page"><h2>${text(data.storyTitle)}</h2>${paragraphsMarkup(data.paragraphs, data.emptyMessage)}</div></section><section class="inner-content partners-section about-approach"><div class="container"><h2>${text(data.approachTitle)}</h2><p>${text(data.approachText)}</p></div></section>` + renderTeamAndPartners();
 }
 function renderContact() {
-  const page = pageById('contact') || { label: 'Contact' };
-  const contact = state.config.contact;
+  const page = pageById('contact') || {};
+  const contact = state.config.contact || {};
   const form = contact.form || {};
-  const locations = (contact.locations || []).map(location => `<a href="${esc(safeUrl(location.url))}">${text(location.label)}</a>`).join('');
-  const social = (contact.social || []).map(link => `<a href="${esc(safeUrl(link.url))}" rel="noopener noreferrer">${text(link.label)}</a>`).join('');
-  return innerHero({ ...page, eyebrow: contact.eyebrow || page.eyebrow, title: contact.title || page.title, description: contact.description || page.description }) + `<section class="inner-content"><div class="container contact-layout"><div class="contact-card"><h2>${text(state.config.brand.tagline)}</h2><p>${text(contact.description)}</p>${contact.phone ? `<a href="tel:${esc(String(contact.phone).replace(/[^+\d]/g, ''))}">${esc(contact.phone)}</a>` : ''}${contact.email ? `<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>` : ''}${locations}${social}</div><form class="contact-form" id="contact-form"><div class="form-grid"><div class="form-field"><label for="contact-name">${text(form.nameLabel || 'Name')}</label><input id="contact-name" name="name" required maxlength="120" autocomplete="name"></div><div class="form-field"><label for="contact-email">${text(form.emailLabel || 'Email')}</label><input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email"></div><div class="form-field form-field-full"><label for="contact-message">${text(form.messageLabel || 'How can we help?')}</label><textarea id="contact-message" name="message" required minlength="5" maxlength="5000"></textarea></div></div><input type="hidden" name="formStartedAt" value="${Date.now()}"><input type="hidden" name="idempotencyKey" value="${Date.now()}-${Math.random().toString(36).slice(2)}"><button class="button button-dark" type="submit">${text(form.submitLabel || 'Send inquiry')}</button><div class="confirmation" id="contact-confirmation" role="status" hidden></div><div class="form-error" id="contact-error" role="alert" hidden></div></form></div></section>`;
+  const hero = pageContent('contact', contact);
+  const phone = contact.phone ? `<a href="tel:${esc(String(contact.phone).replace(/[^+\d]/g, ''))}">${text(contact.phone)}</a>` : `<p class="contact-empty">${text(contact.phoneEmpty)}</p>`;
+  const email = contact.email ? `<a href="mailto:${esc(contact.email)}">${text(contact.email)}</a>` : `<p class="contact-empty">${text(contact.emailEmpty)}</p>`;
+  const locations = (contact.locations || []).map(location => {
+    const url = safeUrl(location.url);
+    const label = text(location.label);
+    return url ? `<a href="${esc(url)}">${label}</a>` : `<span>${label}</span>`;
+  }).join('') || `<p class="contact-empty">${text(contact.locationsEmpty)}</p>`;
+  const social = (contact.social || []).map(link => {
+    const url = safeUrl(link.url);
+    const label = text(link.label);
+    return url ? `<a href="${esc(url)}" rel="noopener noreferrer">${label}</a>` : `<span>${label}</span>`;
+  }).join('') || `<p class="contact-empty">${text(contact.socialEmpty)}</p>`;
+  return innerHero(hero) + `<section class="inner-content"><div class="container contact-layout"><div class="contact-card"><h2>${text(contact.detailsTitle)}</h2><p>${text(contact.description)}</p><div class="contact-detail"><span class="contact-label">${text(contact.phoneLabel)}</span>${phone}</div><div class="contact-detail"><span class="contact-label">${text(contact.emailLabel)}</span>${email}</div><div class="contact-links"><h3>${text(contact.locationsTitle)}</h3>${locations}</div><div class="contact-links"><h3>${text(contact.socialTitle)}</h3>${social}</div></div><form class="contact-form" id="contact-form"><h2>${text(contact.formTitle)}</h2><p>${text(contact.formDescription)}</p><div class="form-grid"><div class="form-field"><label for="contact-name">${text(form.nameLabel || 'Name')}</label><input id="contact-name" name="name" required maxlength="120" autocomplete="name" placeholder="${text(form.namePlaceholder)}"></div><div class="form-field"><label for="contact-email">${text(form.emailLabel || 'Email')}</label><input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="${text(form.emailPlaceholder)}"></div><div class="form-field form-field-full"><label for="contact-message">${text(form.messageLabel || 'How can we help?')}</label><textarea id="contact-message" name="message" required minlength="5" maxlength="5000" placeholder="${text(form.messagePlaceholder)}"></textarea></div></div><p class="form-note">${text(form.requiredNote)}</p><input type="hidden" name="formStartedAt" value="${Date.now()}"><input type="hidden" name="idempotencyKey" value="${Date.now()}-${Math.random().toString(36).slice(2)}"><button class="button button-dark" type="submit">${text(form.submitLabel || 'Send inquiry')}</button><div class="confirmation" id="contact-confirmation" role="status" hidden></div><div class="form-error" id="contact-error" role="alert" hidden></div></form></div></section>`;
 }
 function renderLegal(id) {
   const page = pageById(id) || { label: id };
-  const legal = state.config.legal[id] || { paragraphs: [] };
-  return innerHero({ ...page, title: legal.title || page.title }) + `<section class="inner-content"><div class="container legal-page">${legal.updated ? `<p class="updated">${text(legal.updated)}</p>` : ''}${(legal.paragraphs || []).map(paragraph => `<p>${text(paragraph)}</p>`).join('')}</div></section>`;
+  const legalRoot = state.config.legal || {};
+  const legal = legalRoot[id] || {};
+  const hero = pageContent(id, { ...legal, title: legal.title || page.title });
+  return innerHero(hero) + `<section class="inner-content"><div class="container legal-page">${legal.updated ? `<p class="updated">${text(legal.updated)}</p>` : ''}${paragraphsMarkup(legal.paragraphs, legal.emptyMessage || legalRoot.emptyMessage)}</div></section>`;
 }
 function renderCustomPage(page) {
   const ctaUrl = safeUrl(page.ctaUrl);
   const cta = page.ctaLabel && ctaUrl ? `<a class="button button-dark" href="${esc(ctaUrl)}"${ctaUrl.startsWith('#') ? '' : ' rel="noopener noreferrer"'}>${text(page.ctaLabel)} <span aria-hidden="true">→</span></a>` : '';
-  return innerHero(page) + `<section class="inner-content"><div class="container legal-page">${(page.paragraphs || []).map(paragraph => `<p>${text(paragraph)}</p>`).join('')}${cta}</div></section>`;
+  return innerHero(page) + `<section class="inner-content"><div class="container legal-page">${paragraphsMarkup(page.paragraphs, page.emptyMessage)}${cta}</div></section>`;
 }
 function renderPropertyDetail(route) {
   const base = routeFor('portfolio', '/portfolio').replace(/\/$/, '');
@@ -226,8 +594,11 @@ function renderPropertyDetail(route) {
   try { id = decodeURIComponent(id); } catch (error) {}
   const property = (state.config.properties || []).find(item => item.id === id);
   if (!property) return renderNotFound();
-  const external = property.url ? `<a class="button" href="${esc(safeUrl(property.url))}" rel="noopener noreferrer">${text(property.urlLabel || 'View original listing')} <span aria-hidden="true">↗</span></a>` : '';
-  return `<section class="inner-hero"><div class="container"><p class="eyebrow">${text(property.type)}</p><h1>${text(property.name)}</h1><p>${text(property.location)}</p></div></section><section class="inner-content"><div class="container property-detail">${imageTag(property.image, property.name, 'detail-image')}<div class="detail-copy"><div class="detail-location">${text(property.location)}</div><h2>${text(property.name)}</h2><p>${text(property.description)}</p><ul class="detail-list">${(property.details || property.features || []).map(detail => `<li>${text(detail)}</li>`).join('')}</ul><div class="detail-actions">${external}<a class="button button-dark" href="#${esc(contactRoute())}">${text(state.config.home.approachCta)}</a></div></div></div></section>`;
+  const data = state.config.portfolio || {};
+  const externalUrl = safeUrl(property.url);
+  const external = externalUrl ? `<a class="button" href="${esc(externalUrl)}" rel="noopener noreferrer">${text(property.urlLabel || data.listingCta)} <span aria-hidden="true">↗</span></a>` : '';
+  const details = property.details || property.features || [];
+  return `<section class="inner-hero"><div class="container"><p class="eyebrow">${text(property.type)}</p><h1>${text(property.name)}</h1><p>${text(property.location)}</p></div></section><section class="inner-content"><div class="container property-detail">${imageTag(property.image, property.name, 'detail-image')}<div class="detail-copy"><div class="detail-location">${text(property.location)}</div><h2>${text(data.detailTitle)}</h2><p>${text(property.description || data.detailText)}</p>${details.length ? `<ul class="detail-list">${details.map(detail => `<li>${text(detail)}</li>`).join('')}</ul>` : ''}<div class="detail-actions">${external}<a class="button button-dark" href="#${esc(contactRoute())}">${text(data.contactCta || state.config.home.approachCta)}</a></div></div></div></section>`;
 }
 function renderNotFound() {
   return `<section class="not-found"><div class="container"><h1>${text(state.config.notFound.title)}</h1><p>${text(state.config.notFound.text)}</p><a class="button button-dark" href="#${esc(homeRoute())}">${text(state.config.notFound.linkLabel)}</a></div></section>`;
@@ -242,38 +613,42 @@ function offeringIrrLabel(offering) {
   return offering.irr || '';
 }
 function renderOfferings() {
-  const page = pageById('offerings') || { label: 'Offerings', title: 'Investment offerings' };
-  const intro = state.config.offeringsIntro || {};
+  const data = state.config.offeringsIntro || {};
+  const page = pageContent('offerings', data);
   const cards = (state.config.offerings || []).map(offering => {
     const detailsUrl = safeUrl(offering.url);
     const href = detailsUrl || (state.user ? portalHash() : '#/register');
-    const label = detailsUrl ? (intro.learnMoreLabel || 'Learn more') : (state.user ? 'View in dashboard' : 'Create an account');
+    const label = detailsUrl ? data.learnMoreLabel : (state.user ? data.dashboardLabel : data.registerLabel);
     const external = detailsUrl && !detailsUrl.startsWith('#') ? ' rel="noopener noreferrer"' : '';
-    const planWindow = offering.startDate || offering.endDate ? `<div class="plan-window"><span>${text(intro.planWindowLabel || 'Plan window')}</span><strong>${text(intro.startLabel || 'Starts')}: ${text(offering.startDate || '—')}<br>${text(intro.endLabel || 'Ends')}: ${text(offering.endDate || '—')}</strong></div>` : '';
-    return `<article class="plan-card"><div class="plan-card-top"><span class="property-type">${text(offering.type)}<strong>${text(offering.location)}</strong></span><span class="plan-irr">${intro.returnLabel ? `<span class="plan-irr-label">${text(intro.returnLabel)}</span>` : ''}<span class="plan-irr-value">${text(offeringIrrLabel(offering))}</span></span></div><h2>${text(offering.name)}</h2><p>${text(offering.description)}</p><div class="plan-meta"><span>${text(intro.holdLabel || 'Target hold')}<strong>${esc(offering.years)} years</strong></span><span>${text(intro.minimumLabel || 'Minimum')}<strong>${esc(formatCurrency(offering.minimum))}</strong></span></div>${planWindow}<a class="text-link" href="${esc(href)}"${external}>${text(label)} <span aria-hidden="true">→</span></a></article>`;
+    const planWindow = offering.startDate || offering.endDate ? `<div class="plan-window"><span>${text(data.planWindowLabel)}</span><strong>${text(data.startLabel)}: ${text(offering.startDate || '—')}<br>${text(data.endLabel)}: ${text(offering.endDate || '—')}</strong></div>` : '';
+    return `<article class="plan-card"><div class="plan-card-top"><span class="property-type">${text(offering.type)}<strong>${text(offering.location)}</strong></span><span class="plan-irr">${data.returnLabel ? `<span class="plan-irr-label">${text(data.returnLabel)}</span>` : ''}<span class="plan-irr-value">${text(offeringIrrLabel(offering))}</span></span></div><h2>${text(offering.name)}</h2><p>${text(offering.description)}</p><div class="plan-meta"><span>${text(data.holdLabel)}<strong>${esc(offering.years)} ${text(data.yearsSuffix)}</strong></span><span>${text(data.minimumLabel)}<strong>${esc(formatCurrency(offering.minimum))}</strong></span></div>${planWindow}<a class="text-link" href="${esc(href)}"${external}>${text(label || data.requestLabel)} <span aria-hidden="true">→</span></a></article>`;
   }).join('');
-  const hero = { ...page, eyebrow: intro.eyebrow || page.eyebrow, title: intro.title || page.title, description: '' };
-  return innerHero(hero) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(intro.description)}</p><div class="plan-grid">${cards || '<p>No offerings have been published yet.</p>'}</div><p class="grid-disclaimer">${text(state.config.offeringsDisclaimer)}</p></div></section>`;
+  return innerHero(page) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(data.description)}</p><div class="plan-grid">${cards || `<p class="empty-state">${text(data.emptyMessage)}</p>`}</div><p class="grid-disclaimer">${text(state.config.offeringsDisclaimer)}</p></div></section>`;
 }
 function renderInvestors() {
-  const page = pageById('investors') || { label: 'Investors' };
   const data = state.config.investors || {};
+  const page = pageContent('investors', data);
   const cards = (data.items || []).map(item => `<article class="testimonial-card">${item.image ? imageTag(item.image, item.name, 'investor-photo') : ''}<h3>${text(item.name)}</h3><p class="testimonial-role">${text(item.role)}</p><blockquote>${text(item.quote)}</blockquote></article>`).join('');
-  const hero = { ...page, eyebrow: data.eyebrow || page.eyebrow, title: data.title || page.title };
-  return innerHero(hero) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(data.description)}</p>${cards ? `<div class="testimonial-grid">${cards}</div>` : `<a class="button button-dark" href="${state.user ? portalHash() : '#/register'}">${state.user ? 'Open my dashboard' : 'Create an account'}</a>`}<p class="publishing-caveat">${text(data.caveat)}</p></div></section>`;
+  const ctaLabel = state.user ? data.dashboardCta : data.registerCta;
+  const cta = `<a class="button button-dark" href="${state.user ? portalHash() : '#/register'}">${text(ctaLabel)}</a>`;
+  return innerHero(page) + `<section class="inner-content"><div class="container"><p class="investor-intro">${text(data.description)}</p><div class="resource-panel"><h2>${text(data.resourcesTitle)}</h2><p>${text(data.resourcesText)}</p></div>${cards ? `<div class="testimonial-grid">${cards}</div>` : `<p class="empty-state">${text(data.emptyMessage)}</p>`}<div class="dashboard-actions resource-action">${cta}</div><p class="publishing-caveat">${text(data.caveat)}</p></div></section>`;
 }
 function renderFaq() {
-  const page = pageById('faq') || { label: 'FAQ' };
   const data = state.config.faq || {};
+  const page = pageContent('faq', data);
   const items = (data.items || []).map((item, index) => `<div class="faq-item"><button class="faq-question" type="button" data-action="toggle-faq" aria-expanded="false" aria-controls="faq-answer-${index}">${text(item.question)}<span aria-hidden="true">+</span></button><div class="faq-answer" id="faq-answer-${index}" hidden><p>${text(item.answer)}</p></div></div>`).join('');
-  const hero = { ...page, eyebrow: data.eyebrow || page.eyebrow, title: data.title || page.title };
-  return innerHero(hero) + `<section class="inner-content"><div class="container legal-page"><p>${text(data.description)}</p>${items}</div></section>`;
+  return innerHero(page) + `<section class="inner-content"><div class="container legal-page"><p>${text(data.description)}</p>${items || `<p class="empty-state">${text(data.emptyMessage)}</p>`}<div class="faq-contact"><h2>${text(data.contactTitle)}</h2><p>${text(data.contactText)}</p><a class="button button-dark" href="#${esc(contactRoute())}">${text(data.contactCta)}</a></div></div></section>`;
 }
 function renderTeamAndPartners() {
-  const team = state.config.team || {}; const partners = state.config.partners || {};
+  const team = state.config.team || {};
+  const partners = state.config.partners || {};
   const teamCards = (team.items || []).map(item => `<article class="team-card">${item.image ? imageTag(item.image, item.name, 'team-photo') : ''}<h3>${text(item.name)}</h3><p>${text(item.role)}</p><p>${text(item.bio)}</p></article>`).join('');
-  const partnerCards = (partners.items || []).map(item => `<a class="partner-card" href="${esc(safeUrl(item.url))}" rel="noopener noreferrer">${item.logo ? imageTag(item.logo, item.name, 'partner-logo') : `<strong>${text(item.name)}</strong>`}</a>`).join('');
-  return `${teamCards ? `<section class="inner-content partners-section"><div class="container"><p class="eyebrow">${text(team.eyebrow)}</p><h2>${text(team.title)}</h2><p>${text(team.description)}</p><div class="team-grid">${teamCards}</div></div></section>` : ''}${partnerCards ? `<section class="inner-content"><div class="container"><p class="eyebrow">${text(partners.eyebrow)}</p><h2>${text(partners.title)}</h2><p>${text(partners.description)}</p><div class="partner-grid">${partnerCards}</div></div></section>` : ''}`;
+  const partnerCards = (partners.items || []).map(item => {
+    const url = safeUrl(item.url);
+    const content = item.logo ? imageTag(item.logo, item.name, 'partner-logo') : `<strong>${text(item.name)}</strong>`;
+    return url ? `<a class="partner-card" href="${esc(url)}" rel="noopener noreferrer">${content}</a>` : `<div class="partner-card">${content}</div>`;
+  }).join('');
+  return `<section class="inner-content partners-section"><div class="container"><p class="eyebrow">${text(team.eyebrow)}</p><h2>${text(team.title)}</h2><p>${text(team.description)}</p>${teamCards ? `<div class="team-grid">${teamCards}</div>` : `<p class="empty-state">${text(team.emptyMessage)}</p>`}</div></section><section class="inner-content"><div class="container"><p class="eyebrow">${text(partners.eyebrow)}</p><h2>${text(partners.title)}</h2><p>${text(partners.description)}</p>${partnerCards ? `<div class="partner-grid">${partnerCards}</div>` : `<p class="empty-state">${text(partners.emptyMessage)}</p>`}</div></section>`;
 }
 function renderAuth(mode = 'login', message = '') {
   const register = mode === 'register';
@@ -377,6 +752,7 @@ function renderAdminSetup(token = '') {
   const buttonLabel = changing ? 'Change password' : 'Create password';
   adminRoot.innerHTML = adminGate(`<p class="eyebrow">${changing ? 'Private password reset' : 'One-time setup'}</p><h1>${heading}</h1><p>${description}</p><div class="admin-setup-note">After you save, this page will close and you can sign in with your new password.</div><form id="admin-setup-form" data-token="${esc(token)}"><div class="form-field"><label for="admin-new-password">New admin password</label><input id="admin-new-password" name="password" type="password" required minlength="12" maxlength="200" autocomplete="new-password" aria-describedby="admin-new-password-help"><small id="admin-new-password-help">Choose at least 12 characters for the content manager password.</small></div><div class="form-field"><label for="admin-confirm-password">Confirm password</label><input id="admin-confirm-password" type="password" required minlength="12" maxlength="200" autocomplete="new-password" aria-describedby="admin-confirm-password-help"><small id="admin-confirm-password-help">Re-enter the new password to confirm it.</small></div><button class="button button-dark" type="submit">${buttonLabel}</button><div class="form-error" id="admin-setup-error" role="alert" hidden></div></form>`);
 }
+const BUILT_IN_PAGE_IDS = new Set(['home', 'offerings', 'dashboard', 'portfolio', 'about', 'contact', 'investors', 'faq', 'privacy', 'terms', 'disclosure']);
 function adminSections() { return Array.isArray(window.MIDLOCH_ADMIN_SECTIONS) ? window.MIDLOCH_ADMIN_SECTIONS : []; }
 function adminFieldId(path) { return `admin-field-${String(path).replace(/[^a-zA-Z0-9_-]/g, '-')}`; }
 function renderAdminField(field, config, prefix = '', sectionId = '') {
@@ -403,7 +779,7 @@ function renderAdminField(field, config, prefix = '', sectionId = '') {
   } else if (type === 'image') {
     const previewUrl = safeUrl(value || '');
     const preview = previewUrl ? `<img src="${esc(previewUrl)}" alt="Current image preview">` : '<span>No image selected</span>';
-    control = `<div class="admin-image-control"><input id="${id}" type="text" ${common}${maxLength} value="${esc(valueText)}"><div class="admin-image-actions"><label for="${id}-upload">Upload image</label><input id="${id}-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-upload data-upload-target="${id}" aria-describedby="${id}-upload-help"><small id="${id}-upload-help">JPEG, PNG, WebP, or GIF up to ${ADMIN_IMAGE_MAX_MB} MB. Uploads to external storage; save all changes to publish it.</small><div id="${id}-upload-status" class="admin-upload-status" role="status" hidden></div></div><div id="${id}-preview" class="admin-image-preview">${preview}</div></div>`;
+    control = `<div class="admin-image-control"><input id="${id}" type="text" ${common}${maxLength} value="${esc(valueText)}"><div class="admin-image-actions"><label for="${id}-upload">Upload image</label><input id="${id}-upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-image-upload data-upload-target="${id}" aria-describedby="${id}-upload-help"><small id="${id}-upload-help">JPEG, PNG, WebP, or GIF up to ${ADMIN_IMAGE_MAX_MB} MB. Saved in the site database; save all changes to publish it.</small><div id="${id}-upload-status" class="admin-upload-status" role="status" hidden></div></div><div id="${id}-preview" class="admin-image-preview">${preview}</div></div>`;
   } else {
     const inputType = ['number', 'color', 'datetime-local'].includes(type) ? type : 'text';
     control = `<input id="${id}" type="${inputType}" ${common}${maxLength}${min}${max}${step} value="${esc(valueText)}">`;
@@ -414,7 +790,11 @@ function renderAdminField(field, config, prefix = '', sectionId = '') {
 function renderAdminCollection(item, config, sectionId) {
   const values = getPath(config, item.path);
   const entries = Array.isArray(values) ? values : [];
-  const cards = entries.map((entry, index) => `<div class="collection-card"><div class="collection-card-header"><h4>${esc(item.title)} ${index + 1}</h4><button type="button" class="admin-small-button" data-action="admin-remove-item" data-collection="${esc(item.path)}" data-index="${index}">Remove</button></div><div class="admin-form-grid">${(item.fields || []).map(field => renderAdminField(field, config, `${item.path}.${index}`, sectionId)).join('')}</div></div>`).join('');
+  const cards = entries.map((entry, index) => {
+    const builtInPage = item.path === 'pages' && BUILT_IN_PAGE_IDS.has(String(entry?.id));
+    const fields = (item.fields || []).filter(field => !field.customOnly || !builtInPage);
+    return `<div class="collection-card"><div class="collection-card-header"><h4>${esc(item.title)} ${index + 1}</h4><button type="button" class="admin-small-button" data-action="admin-remove-item" data-collection="${esc(item.path)}" data-index="${index}">Remove</button></div><div class="admin-form-grid">${fields.map(field => renderAdminField(field, config, `${item.path}.${index}`, sectionId)).join('')}</div></div>`;
+  }).join('');
   return `<section class="admin-panel admin-collection"><div class="admin-panel-header"><div><h3>${esc(item.title)}</h3><p>${esc(item.description)}</p></div><button type="button" class="admin-small-button" data-action="admin-add-item" data-collection="${esc(item.path)}">${esc(item.addLabel || 'Add item')}</button></div>${cards || '<p class="admin-help">No items yet. Use the add button to create the first one.</p>'}</section>`;
 }
 function renderAdminActive(message = '', isError = false) {

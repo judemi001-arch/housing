@@ -44,6 +44,74 @@ test('CMS schema covers every requested area and labels every input', () => {
   assert.ok(fieldCount >= 100, `expected a full CMS schema, found ${fieldCount} fields`);
 });
 
+test('placeholder page copy has labeled admin controls and collection defaults', () => {
+  const sections = loadSchema();
+  const fields = sections.flatMap(section => section.fields || []);
+  const paths = new Set(fields.map(field => field.path));
+  for (const path of [
+    'portfolio.title', 'portfolio.detailText', 'portfolio.emptyMessage',
+    'about.storyTitle', 'about.approachText', 'team.emptyMessage', 'partners.emptyMessage',
+    'offeringsIntro.emptyMessage', 'contact.formDescription', 'contact.form.requiredNote',
+    'investors.resourcesText', 'investors.emptyMessage', 'faq.contactText', 'faq.emptyMessage',
+    'legal.emptyMessage', 'legal.privacy.emptyMessage', 'legal.terms.emptyMessage',
+    'legal.disclosure.emptyMessage'
+  ]) assert.ok(paths.has(path), `missing admin field ${path}`);
+  const collections = sections.flatMap(section => section.collections || []);
+  const pages = collections.find(collection => collection.path === 'pages');
+  assert.ok(pages.fields.some(field => field.path === 'emptyMessage'));
+  assert.equal(pages.fields.find(field => field.path === 'title').customOnly, true);
+  assert.notEqual(pages.fields.find(field => field.path === 'label').customOnly, true);
+  assert.match(pages.itemDefaults.paragraphs[0], /Placeholder/);
+  for (const path of ['properties', 'offerings', 'team.items', 'partners.items', 'investors.items', 'faq.items']) {
+    const collection = collections.find(item => item.path === path);
+    assert.ok(collection, `missing collection ${path}`);
+    assert.ok(Object.keys(collection.itemDefaults).length > 0, `${path} needs placeholder defaults`);
+  }
+});
+
+test('saved page content migrates without discarding new empty states', () => {
+  const pages = clone(defaults.pages);
+  pages.find(page => page.id === 'portfolio').title = 'Saved portfolio title';
+  pages.find(page => page.id === 'about').title = 'Saved about title';
+  const config = sanitizeConfig({
+    pages,
+    team: { items: [] },
+    partners: { items: [{ name: 'Partner without a link', url: '' }] },
+    legal: { privacy: { paragraphs: [], emptyMessage: 'Saved legal empty state' } }
+  });
+  assert.equal(config.portfolio.title, 'Saved portfolio title');
+  assert.equal(config.about.title, 'Saved about title');
+  assert.ok(config.portfolio.emptyMessage);
+  assert.ok(config.about.emptyMessage);
+  assert.equal(config.team.items.length, 0);
+  assert.ok(config.team.emptyMessage);
+  assert.equal(config.partners.items[0].name, 'Partner without a link');
+  assert.equal(config.legal.privacy.emptyMessage, 'Saved legal empty state');
+  assert.deepEqual(config.legal.privacy.paragraphs, []);
+
+  const custom = sanitizeConfig({ pages: [...clone(defaults.pages), { id: 'guide', label: 'Guide', route: '/guide', paragraphs: [] }] });
+  assert.equal(custom.pages.at(-1).emptyMessage, 'Placeholder custom page content. Add paragraphs in the admin.');
+});
+
+test('invalid legacy section shapes fall back to usable content', () => {
+  assert.doesNotThrow(() => sanitizeConfig([]));
+  const config = sanitizeConfig({
+    about: 'old section', portfolio: 'old section', legal: { privacy: 'old section' },
+    team: { items: 'old collection' }, properties: { old: true }, offerings: { old: true }
+  });
+  assert.equal(typeof config.about, 'object');
+  assert.ok(config.about.title);
+  assert.ok(config.about.paragraphs.length > 0);
+  assert.equal(typeof config.portfolio, 'object');
+  assert.ok(config.portfolio.emptyMessage);
+  assert.equal(typeof config.legal.privacy, 'object');
+  assert.ok(config.legal.privacy.paragraphs.length > 0);
+  assert.ok(Array.isArray(config.team.items));
+  assert.ok(config.team.emptyMessage);
+  assert.ok(Array.isArray(config.properties));
+  assert.ok(Array.isArray(config.offerings));
+});
+
 test('configuration preserves custom pages and safe uploaded media URLs', () => {
   const input = clone(defaults);
   const key = 'uploads/123e4567-e89b-42d3-a456-426614174000.png';

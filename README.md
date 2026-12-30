@@ -40,7 +40,7 @@ Every input has a visible label and a description of what it controls. **Save al
 
 ### Placeholder content
 
-`placeholder-defaults.json` is a separate, clearly marked draft of new Midloch placeholder content. It is **not** loaded automatically and does not modify `site-defaults.json` or saved database content. After explicit approval, it can be reviewed and intentionally promoted to the default content source or imported through the admin. Do not treat its sample properties, figures, contact details, or legal text as approved production copy.
+The active `site-defaults.json` includes clearly marked placeholder copy for the audited non-home pages. Edit those fields in **Content manager** and review the text before publishing. `placeholder-defaults.json` remains a separate draft and is **not** loaded automatically or applied as a saved-database migration. Do not treat sample properties, figures, contact details, or legal text as approved production copy.
 
 ## Database image storage
 

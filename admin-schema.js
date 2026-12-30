@@ -214,4 +214,127 @@
       field('dashboard.chartNote', 'Dashboard activity note', 'textarea', 'The explanation shown below the account activity heading.', { max: 1000 })
     ])
   ];
+
+  // Public page copy is kept in the same schema so every visible placeholder
+  // can be edited without touching the browser renderer.
+  const sections = window.MIDLOCH_ADMIN_SECTIONS;
+  const byId = id => sections.find(item => item.id === id);
+  const addFields = (id, fields) => { byId(id).fields.push(...fields); };
+  const findCollection = path => sections.flatMap(item => item.collections || []).find(item => item.path === path);
+  const setCollectionDefaults = (path, values) => {
+    const item = findCollection(path);
+    if (item) item.itemDefaults = { ...item.itemDefaults, ...values };
+  };
+
+  addFields('offerings', [
+    field('offeringsIntro.emptyMessage', 'Empty plans message', 'textarea', 'The message shown when no offering plans have been published.', { max: 1000 }),
+    field('offeringsIntro.requestLabel', 'Request-plan fallback label', 'text', 'Fallback label for a plan call to action.', { max: 120 }),
+    field('offeringsIntro.dashboardLabel', 'Signed-in plan label', 'text', 'The label for a plan link when a client is signed in.', { max: 120 }),
+    field('offeringsIntro.registerLabel', 'Signed-out plan label', 'text', 'The label for a plan link when a visitor is signed out.', { max: 120 }),
+    field('offeringsIntro.yearsSuffix', 'Holding-period suffix', 'text', 'The word shown after the target holding period, such as years.', { max: 40 })
+  ]);
+
+  addFields('portfolio', [
+    field('portfolio.eyebrow', 'Portfolio eyebrow', 'text', 'The small label above the portfolio page heading.', { max: 160 }),
+    field('portfolio.title', 'Portfolio page heading', 'text', 'The main heading for the portfolio page.', { required: true, max: 240 }),
+    field('portfolio.description', 'Portfolio introduction', 'textarea', 'The introductory text shown on the portfolio page.', { max: 2000 }),
+    field('portfolio.propertiesTitle', 'Portfolio properties heading', 'text', 'The heading above the property cards.', { max: 240 }),
+    field('portfolio.emptyMessage', 'Empty portfolio message', 'textarea', 'The message shown when no properties have been published.', { max: 1000 }),
+    field('portfolio.detailTitle', 'Property detail heading', 'text', 'The heading above the property description on a detail page.', { max: 240 }),
+    field('portfolio.detailText', 'Property detail fallback text', 'textarea', 'Fallback text shown when a property has no description.', { max: 2000 }),
+    field('portfolio.listingCta', 'Original listing label', 'text', 'The default label for an original listing link.', { max: 120 }),
+    field('portfolio.contactCta', 'Property contact label', 'text', 'The label for the contact link on a property detail page.', { max: 120 }),
+    field('portfolio.ctaTitle', 'Portfolio closing heading', 'text', 'The heading in the closing call-to-action section.', { max: 240 }),
+    field('portfolio.ctaText', 'Portfolio closing text', 'textarea', 'The text in the closing call-to-action section.', { max: 2000 }),
+    field('portfolio.ctaLabel', 'Portfolio closing button label', 'text', 'The label for the closing call-to-action button.', { max: 120 })
+  ]);
+
+  addFields('about', [
+    field('about.storyTitle', 'Company story heading', 'text', 'The heading above the company story paragraphs.', { max: 240 }),
+    field('about.approachTitle', 'Approach heading', 'text', 'The heading above the investment approach text.', { max: 240 }),
+    field('about.approachText', 'Approach text', 'textarea', 'The text describing the company investment approach.', { max: 2000 }),
+    field('about.emptyMessage', 'Empty company story message', 'textarea', 'The message shown when no company story paragraphs have been added.', { max: 1000 }),
+    field('team.emptyMessage', 'Empty team message', 'textarea', 'The message shown when no team profiles have been added.', { max: 1000 }),
+    field('partners.emptyMessage', 'Empty partners message', 'textarea', 'The message shown when no partners have been added.', { max: 1000 })
+  ]);
+
+  addFields('contact', [
+    field('contact.detailsTitle', 'Contact details heading', 'text', 'The heading above the contact details card.', { max: 240 }),
+    field('contact.formTitle', 'Inquiry form heading', 'text', 'The heading above the inquiry form.', { max: 240 }),
+    field('contact.formDescription', 'Inquiry form introduction', 'textarea', 'The introductory text shown above the inquiry form.', { max: 2000 }),
+    field('contact.locationsTitle', 'Office locations heading', 'text', 'The heading above the office location links.', { max: 240 }),
+    field('contact.socialTitle', 'Social links heading', 'text', 'The heading above the social links.', { max: 240 }),
+    field('contact.phoneLabel', 'Phone label', 'text', 'The label shown before the phone number.', { max: 120 }),
+    field('contact.emailLabel', 'Email label', 'text', 'The label shown before the email address.', { max: 120 }),
+    field('contact.phoneEmpty', 'Empty phone message', 'textarea', 'The message shown when no phone number has been added.', { max: 1000 }),
+    field('contact.emailEmpty', 'Empty email message', 'textarea', 'The message shown when no email address has been added.', { max: 1000 }),
+    field('contact.locationsEmpty', 'Empty locations message', 'textarea', 'The message shown when no office locations have been added.', { max: 1000 }),
+    field('contact.socialEmpty', 'Empty social message', 'textarea', 'The message shown when no social links have been added.', { max: 1000 }),
+    field('contact.form.namePlaceholder', 'Name input placeholder', 'text', 'Placeholder text inside the name input.', { max: 200 }),
+    field('contact.form.emailPlaceholder', 'Email input placeholder', 'text', 'Placeholder text inside the email input.', { max: 200 }),
+    field('contact.form.messagePlaceholder', 'Message input placeholder', 'text', 'Placeholder text inside the message input.', { max: 500 }),
+    field('contact.form.requiredNote', 'Required fields note', 'textarea', 'The note shown below the inquiry form fields.', { max: 1000 })
+  ]);
+
+  addFields('resources', [
+    field('investors.resourcesTitle', 'Investor resources heading', 'text', 'The heading above the investor resources panel.', { max: 240 }),
+    field('investors.resourcesText', 'Investor resources text', 'textarea', 'The explanatory text in the investor resources panel.', { max: 2000 }),
+    field('investors.emptyMessage', 'Empty investor comments message', 'textarea', 'The message shown when no investor comments have been added.', { max: 1000 }),
+    field('investors.dashboardCta', 'Signed-in investor button label', 'text', 'The label for the dashboard button for signed-in investors.', { max: 120 }),
+    field('investors.registerCta', 'Signed-out investor button label', 'text', 'The label for the account creation button for signed-out visitors.', { max: 120 }),
+    field('faq.emptyMessage', 'Empty FAQ message', 'textarea', 'The message shown when no questions have been added.', { max: 1000 }),
+    field('faq.contactTitle', 'FAQ contact heading', 'text', 'The heading above the contact call to action.', { max: 240 }),
+    field('faq.contactText', 'FAQ contact text', 'textarea', 'The text above the FAQ contact button.', { max: 2000 }),
+    field('faq.contactCta', 'FAQ contact button label', 'text', 'The label for the FAQ contact button.', { max: 120 })
+  ]);
+
+  addFields('pages', [
+    field('legal.emptyMessage', 'Default legal empty message', 'textarea', 'The fallback message when a legal page has no paragraphs and no page-specific message.', { max: 1000 })
+  ]);
+  for (const id of ['privacy', 'terms', 'disclosure']) {
+    addFields('pages', [field(`legal.${id}.emptyMessage`, `${id === 'privacy' ? 'Privacy Policy' : id === 'terms' ? 'Terms of Use' : 'Disclaimer'} empty message`, 'textarea', 'The message shown when this legal page has no paragraphs.', { max: 1000 })]);
+  }
+
+  const pagesCollection = findCollection('pages');
+  if (pagesCollection) {
+    pagesCollection.fields.push(field('emptyMessage', 'Empty page message', 'textarea', 'The message shown when a custom page has no paragraphs.', { max: 1000 }));
+    const customPageFields = new Set(['eyebrow', 'title', 'description', 'paragraphs', 'ctaLabel', 'ctaUrl', 'emptyMessage']);
+    for (const field of pagesCollection.fields) {
+      if (customPageFields.has(field.path)) field.customOnly = true;
+    }
+  }
+
+  setCollectionDefaults('properties', {
+    id: '', name: 'Property name placeholder', location: 'City, State', type: 'Property type', image: '',
+    description: 'Placeholder property description. Replace this text with approved property information.',
+    details: ['Year built: Placeholder', 'Property size: Placeholder'], url: '', urlLabel: 'View original listing'
+  });
+  setCollectionDefaults('offerings', {
+    id: '', name: 'Sample plan name', location: 'Placeholder market', type: 'Sample plan type',
+    description: 'Placeholder plan description. Replace this sample with approved terms.',
+    irr: 'Illustrative placeholder', irrLow: '', irrHigh: '', years: 5, minimum: 25000,
+    startDate: '', endDate: '', url: ''
+  });
+  setCollectionDefaults('team.items', {
+    name: 'Team member name placeholder', role: 'Role or title placeholder',
+    bio: 'Replace this placeholder biography with an approved profile.', image: ''
+  });
+  setCollectionDefaults('partners.items', { name: 'Partner name placeholder', url: '', logo: '' });
+  setCollectionDefaults('investors.items', {
+    name: 'Investor name placeholder', role: 'Investor profile placeholder',
+    quote: 'Replace this placeholder with an approved investor comment.', image: ''
+  });
+  setCollectionDefaults('faq.items', {
+    question: 'Placeholder question?', answer: 'Placeholder answer. Replace this sample question and answer.'
+  });
+  setCollectionDefaults('contact.locations', { label: 'Office location placeholder', url: 'https://example.com/contact' });
+  setCollectionDefaults('contact.social', { label: 'Social link placeholder', url: 'https://example.com' });
+  setCollectionDefaults('pages', {
+    id: '', label: 'Custom page', route: '/custom', visible: true, nav: false, footer: true,
+    eyebrow: 'Custom page', title: 'Custom page title placeholder',
+    description: 'Placeholder custom page introduction. Replace this text in the admin.',
+    paragraphs: ['Placeholder custom page paragraph. Replace this text in the admin.'],
+    emptyMessage: 'Placeholder custom page content. Add paragraphs in the admin.',
+    ctaLabel: 'Learn more', ctaUrl: ''
+  });
 })();

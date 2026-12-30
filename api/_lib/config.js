@@ -58,10 +58,60 @@ function cleanUrl(value) {
   return safeExternalUrl(url);
 }
 
+function restoreObjectShape(value, template) {
+  if (!isObject(template)) return value;
+  if (!isObject(value)) return clone(template);
+  for (const [key, child] of Object.entries(template)) {
+    if (!isObject(child)) continue;
+    if (!isObject(value[key])) value[key] = clone(child);
+    else restoreObjectShape(value[key], child);
+  }
+  return value;
+}
+
+function migrateLegacyPageContent(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || !Array.isArray(input.pages)) return input;
+  const sections = {
+    portfolio: 'portfolio',
+    about: 'about',
+    contact: 'contact',
+    offerings: 'offeringsIntro',
+    investors: 'investors',
+    faq: 'faq'
+  };
+  const source = clone(input);
+  let changed = false;
+  for (const [pageId, section] of Object.entries(sections)) {
+    if (isObject(source[section])) continue;
+    const page = source.pages.find(item => item?.id === pageId);
+    if (!page) continue;
+    const migrated = {};
+    for (const key of ['eyebrow', 'title', 'description']) {
+      if (typeof page[key] === 'string' && page[key].trim()) migrated[key] = page[key];
+    }
+    if (section === 'about' && Array.isArray(page.paragraphs)) migrated.paragraphs = page.paragraphs;
+    source[section] = migrated;
+    changed = true;
+  }
+  if (!isObject(source.legal)) source.legal = {};
+  for (const pageId of ['privacy', 'terms', 'disclosure']) {
+    if (isObject(source.legal[pageId])) continue;
+    const page = source.pages.find(item => item?.id === pageId);
+    if (!page) continue;
+    const migrated = {};
+    if (typeof page.title === 'string' && page.title.trim()) migrated.title = page.title;
+    if (Array.isArray(page.paragraphs)) migrated.paragraphs = page.paragraphs;
+    source.legal[pageId] = migrated;
+    changed = true;
+  }
+  return changed ? source : input;
+}
+
 function sanitizeConfig(input, options = {}) {
   const legacyImages = options.legacyImages instanceof Set ? options.legacyImages : new Set();
   const maxStringLength = legacyImages.size ? 5000000 : 1000000;
-  const config = merge(defaults, input && typeof input === 'object' ? input : {}, 0, maxStringLength);
+  const source = isObject(input) ? input : {};
+  const config = merge(defaults, migrateLegacyPageContent(source), 0, maxStringLength);
   function walk(value, key = '') {
     if (typeof value === 'string') {
       const longText = ['description', 'paragraphs', 'bullets', 'details', 'features'].includes(key);
@@ -82,6 +132,23 @@ function sanitizeConfig(input, options = {}) {
     return value;
   }
   walk(config);
+  for (const [key, template] of Object.entries(defaults)) {
+    if (isObject(template)) config[key] = restoreObjectShape(config[key], template);
+  }
+  for (const key of ['properties', 'offerings']) {
+    if (!Array.isArray(config[key])) config[key] = [];
+  }
+  const arrayPaths = [
+    'about.paragraphs', 'team.items', 'partners.items', 'investors.items', 'faq.items',
+    'contact.locations', 'contact.social', 'legal.privacy.paragraphs',
+    'legal.terms.paragraphs', 'legal.disclosure.paragraphs'
+  ];
+  for (const path of arrayPaths) {
+    const keys = path.split('.');
+    const parent = keys.slice(0, -1).reduce((value, key) => value?.[key], config);
+    const key = keys.at(-1);
+    if (parent && !Array.isArray(parent[key])) parent[key] = [];
+  }
   if (!isObject(config.brand)) config.brand = clone(defaults.brand);
   if (!isObject(config.seo)) config.seo = clone(defaults.seo);
   if (!isObject(config.home)) config.home = clone(defaults.home);
@@ -100,16 +167,22 @@ function sanitizeConfig(input, options = {}) {
   }
   if (Array.isArray(config.contact?.social)) config.contact.social = config.contact.social.filter(item => item?.label && item?.url);
   if (Array.isArray(config.contact?.locations)) config.contact.locations = config.contact.locations.filter(item => item?.label && item?.url);
-  if (Array.isArray(config.partners?.items)) config.partners.items = config.partners.items.filter(item => item?.name && item?.url);
+  if (Array.isArray(config.partners?.items)) config.partners.items = config.partners.items.filter(item => item?.name);
   if (!Array.isArray(config.pages)) config.pages = clone(defaults.pages);
-  config.pages = config.pages.map((page, index) => ({
-    id: cleanText(page?.id || `page-${index + 1}`, 80), label: cleanText(page?.label || 'Page', 100),
-    route: cleanRoute(page?.route, defaults.pages[index]?.route || '/'),
-    visible: page?.visible !== false, nav: Boolean(page?.nav), footer: Boolean(page?.footer),
-    eyebrow: cleanText(page?.eyebrow || '', 200), title: cleanText(page?.title || '', 240),
-    description: cleanText(page?.description || '', 1000), paragraphs: cleanStringArray(page?.paragraphs),
-    ctaLabel: cleanText(page?.ctaLabel || '', 120), ctaUrl: cleanUrl(page?.ctaUrl || '')
-  }));
+  const builtInPageIds = new Set(['home', 'offerings', 'dashboard', 'portfolio', 'about', 'contact', 'investors', 'faq', 'privacy', 'terms', 'disclosure']);
+  config.pages = config.pages.map((page, index) => {
+    const id = cleanText(page?.id || `page-${index + 1}`, 80);
+    const defaultEmptyMessage = builtInPageIds.has(id) ? '' : 'Placeholder custom page content. Add paragraphs in the admin.';
+    return {
+      id, label: cleanText(page?.label || 'Page', 100),
+      route: cleanRoute(page?.route, defaults.pages[index]?.route || '/'),
+      visible: page?.visible !== false, nav: Boolean(page?.nav), footer: Boolean(page?.footer),
+      eyebrow: cleanText(page?.eyebrow || '', 200), title: cleanText(page?.title || '', 240),
+      description: cleanText(page?.description || '', 1000), paragraphs: cleanStringArray(page?.paragraphs),
+      emptyMessage: cleanText(page?.emptyMessage || defaultEmptyMessage, 1000),
+      ctaLabel: cleanText(page?.ctaLabel || '', 120), ctaUrl: cleanUrl(page?.ctaUrl || '')
+    };
+  });
   config.admin = {
     maxImageBytes: MAX_IMAGE_BYTES,
     maxConfigBytes: Math.min(4000000, Math.max(100000, Number(config.admin?.maxConfigBytes) || 3500000))

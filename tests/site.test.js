@@ -217,13 +217,24 @@ test('HTTP APIs cover setup, content editing, inquiries, and the client portal',
   });
 
   await t.test('admin content edits are returned by the public configuration', async () => {
-    const saved = await request('/api/admin/config', { method: 'PUT', headers: { Cookie: adminCookie, 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, body: JSON.stringify({ config: { brand: { name: 'Midloch Test' }, home: { heroTitle: 'Edited Chicago hero', heroImage: 'assets/hub13.jpg' } } }) });
+    const saved = await request('/api/admin/config', { method: 'PUT', headers: { Cookie: adminCookie, 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' }, body: JSON.stringify({ config: {
+      brand: { name: 'Midloch Test' },
+      home: { heroTitle: 'Edited Chicago hero', heroImage: 'assets/hub13.jpg' },
+      portfolio: { emptyMessage: 'Saved portfolio empty state' },
+      legal: { privacy: { emptyMessage: 'Saved privacy empty state' } },
+      partners: { items: [{ name: 'Partner without a link', url: '' }] }
+    } }) });
     assert.equal(saved.response.status, 200);
     assert.equal(saved.data.config.home.heroTitle, 'Edited Chicago hero');
     assert.equal(saved.data.config.home.heroImage, 'assets/hub13.jpg');
+    assert.equal(saved.data.config.portfolio.emptyMessage, 'Saved portfolio empty state');
+    assert.equal(saved.data.config.legal.privacy.emptyMessage, 'Saved privacy empty state');
+    assert.equal(saved.data.config.partners.items[0].name, 'Partner without a link');
     const publicConfig = await request('/api/config');
     assert.equal(publicConfig.data.brand.name, 'Midloch Test');
     assert.equal(publicConfig.data.home.heroTitle, 'Edited Chicago hero');
+    assert.equal(publicConfig.data.portfolio.emptyMessage, 'Saved portfolio empty state');
+    assert.equal(publicConfig.data.legal.privacy.emptyMessage, 'Saved privacy empty state');
   });
 
   await t.test('inquiries remain idempotent and private', async () => {
