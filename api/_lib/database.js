@@ -3,7 +3,9 @@ const { hashToken } = require('./security');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const schemaStatements = [
+function schemaFor(dialect) {
+  const binaryType = dialect === 'postgres' ? 'BYTEA' : 'BLOB';
+  return [
   `CREATE TABLE IF NOT EXISTS site_config (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     config TEXT NOT NULL,
@@ -79,12 +81,23 @@ const schemaStatements = [
     created_at TEXT NOT NULL,
     PRIMARY KEY (scope, key)
   )`,
+  `CREATE TABLE IF NOT EXISTS media_objects (
+    key TEXT PRIMARY KEY,
+    content_type TEXT NOT NULL,
+    data ${binaryType} NOT NULL,
+    size INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
   `CREATE INDEX IF NOT EXISTS inquiries_created_at_idx ON inquiries (created_at)`,
   `CREATE INDEX IF NOT EXISTS admin_sessions_expires_idx ON admin_sessions (expires_at)`,
   `CREATE INDEX IF NOT EXISTS idempotency_expires_idx ON idempotency_keys (expires_at)`,
   `CREATE INDEX IF NOT EXISTS user_sessions_expires_idx ON user_sessions (expires_at)`,
   `CREATE INDEX IF NOT EXISTS investments_user_idx ON investments (user_id, created_at)`
-];
+  ];
+}
+
+const schemaStatements = schemaFor('postgres');
+const sqliteSchemaStatements = schemaFor('sqlite');
 
 function sqliteParameters(sql, params) {
   const ordered = [];
@@ -143,7 +156,7 @@ class SqliteDatabase {
   }
 
   async init() {
-    this.db.exec(schemaStatements.join(';\n'));
+    this.db.exec(sqliteSchemaStatements.join(';\n'));
   }
 
   async getConfig() {
@@ -435,6 +448,27 @@ class PostgresDatabase {
   }
 }
 
+const mediaMethods = {
+  async saveMedia({ key, contentType, data }) {
+    await this.query(
+      `INSERT INTO media_objects (key, content_type, data, size, created_at)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [key, contentType, data, data.length, new Date().toISOString()]
+    );
+  },
+
+  async getMedia(key) {
+    const result = await this.query(
+      'SELECT key, content_type, data, size FROM media_objects WHERE key = $1',
+      [key]
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+    const data = Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data);
+    return { key: row.key, contentType: row.content_type, data, size: Number(row.size) || data.length };
+  }
+};
+
 const accountMethods = {
   async getAccount() {
     const result = await this.query('SELECT * FROM admin_account WHERE id = $1', [1]);
@@ -593,6 +627,8 @@ const accountMethods = {
   }
 };
 
+Object.assign(SqliteDatabase.prototype, mediaMethods);
+Object.assign(PostgresDatabase.prototype, mediaMethods);
 Object.assign(SqliteDatabase.prototype, accountMethods);
 Object.assign(PostgresDatabase.prototype, accountMethods);
 
@@ -625,4 +661,4 @@ async function getDatabase() {
   return databasePromise;
 }
 
-module.exports = { getDatabase, SqliteDatabase, PostgresDatabase, schemaStatements };
+module.exports = { getDatabase, SqliteDatabase, PostgresDatabase, schemaStatements, sqliteSchemaStatements };

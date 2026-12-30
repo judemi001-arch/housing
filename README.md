@@ -36,24 +36,17 @@ After signing in, **Content manager** provides a sectioned editor for:
 - Home, investment offerings, properties/portfolio, about, team, partners, contact, investor resources, FAQ, legal pages, navigation, custom pages, and client-portal text;
 - Repeatable collections with add/remove controls for properties, offerings, cards, team profiles, partners, comments, FAQs, locations, social links, and pages.
 
-Every input has a visible label and a description of what it controls. **Save all changes** validates the whole form, including fields on hidden sections, and saves the complete configuration. Custom page routes are validated for uniqueness and reserved account/admin routes. Uploaded images use external S3-compatible storage; they are not written into Git or the repository.
+Every input has a visible label and a description of what it controls. **Save all changes** validates the whole form, including fields on hidden sections, and saves the complete configuration. Custom page routes are validated for uniqueness and reserved account/admin routes. Uploaded images use the site database’s `media_objects` table; they are not written into Git or the repository.
 
 ### Placeholder content
 
 `placeholder-defaults.json` is a separate, clearly marked draft of new Midloch placeholder content. It is **not** loaded automatically and does not modify `site-defaults.json` or saved database content. After explicit approval, it can be reviewed and intentionally promoted to the default content source or imported through the admin. Do not treat its sample properties, figures, contact details, or legal text as approved production copy.
 
-## External image storage
+## Database image storage
 
-Image uploads accept JPEG, PNG, WebP, and GIF files up to 3 MB. The server checks image signatures, generates randomized `uploads/` keys, and stores objects in the configured S3-compatible bucket. Public images are served through `GET /api/media?key=...`; the bucket does not need to be publicly exposed. Existing saved inline images are served through `/api/legacy-image?hash=...` so the public configuration stays small; new uploads still use external storage. Public configuration responses support ETag revalidation.
+Image uploads accept JPEG, PNG, WebP, and GIF files up to 3 MB. The server checks image signatures, generates randomized `uploads/` keys, and stores the binary object in the `media_objects` table in the same database as the rest of the site (PostgreSQL in production and SQLite locally). No separate bucket or S3 credentials are required. Public images are served through `GET /api/media?key=...`; the database does not need to be publicly exposed. Existing saved inline images are served through `/api/legacy-image?hash=...` so the public configuration stays small. Public configuration responses support ETag revalidation.
 
-Configure the storage environment on the server:
-
-- `S3_BUCKET` (or `AWS_S3_BUCKET` / `STORAGE_BUCKET`)
-- `AWS_REGION`
-- `AWS_ENDPOINT_URL_S3` for a custom S3-compatible endpoint
-- `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` for local or explicitly configured credentials
-
-For AWS production, prefer an IAM role or the AWS SDK default credential provider chain instead of committing credentials. Keep uploaded files out of Git. Uploads require an authenticated admin session and CSRF token in the browser; server-to-server clients can use the optional bearer-token flow below.
+The `media_objects` table is created idempotently during database initialization. Uploaded images remain in the database rather than in Git. Uploads require an authenticated admin session and CSRF token in the browser; server-to-server clients can use the optional bearer-token flow below.
 
 ### Server-to-server admin API
 
@@ -101,7 +94,7 @@ No ChatGPT API route or credential is configured by this CMS change.
 npm test
 ```
 
-The automated suite uses the local SQLite adapter and covers Midloch defaults, the labeled CMS schema, configuration sanitization and route validation, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, bearer authentication, S3-compatible image upload/proxy behavior, registration, sessions, profiles, investments, dashboards, and logout.
+The automated suite uses the local SQLite adapter and covers Midloch defaults, the labeled CMS schema, configuration sanitization and route validation, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, bearer authentication, database-backed image upload/proxy behavior, registration, sessions, profiles, investments, dashboards, and logout.
 
 Separate real-browser checks cover desktop and mobile rendering at 320, 375, 768, and 1440 pixels, mobile navigation, the complete account flow, admin setup/content editing, and the absence of horizontal overflow or browser errors.
 

@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const http = require('node:http');
 const path = require('node:path');
 const vm = require('node:vm');
 
@@ -95,57 +94,17 @@ test('media keys and image signatures reject unsafe or invalid input', () => {
 });
 
 test('image upload enforces the size limit before storage', async () => {
-  const previous = process.env.S3_BUCKET;
-  process.env.S3_BUCKET = 'test-bucket';
-  try {
-    await assert.rejects(() => uploadImage({ contentType: 'image/png', data: Buffer.alloc(MAX_IMAGE_BYTES + 1).toString('base64') }), /3 MB/);
-  } finally {
-    if (previous === undefined) delete process.env.S3_BUCKET;
-    else process.env.S3_BUCKET = previous;
-  }
+  await assert.rejects(() => uploadImage({ contentType: 'image/png', data: Buffer.alloc(MAX_IMAGE_BYTES + 1).toString('base64') }), /3 MB/);
 });
 
-test('authenticated CMS media routes use external S3-compatible storage', async t => {
-  const names = ['NODE_ENV', 'SQLITE_PATH', 'POSTGRES_URL', 'DATABASE_URL', 'ADMIN_API_TOKEN_HASH', 'RATE_LIMIT_SECRET', 'S3_BUCKET', 'AWS_S3_BUCKET', 'STORAGE_BUCKET', 'AWS_ENDPOINT_URL_S3', 'S3_ENDPOINT', 'AWS_REGION', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'ALLOWED_ORIGINS'];
+test('authenticated CMS media routes use database storage', async t => {
+  const names = ['NODE_ENV', 'SQLITE_PATH', 'POSTGRES_URL', 'DATABASE_URL', 'ADMIN_API_TOKEN_HASH', 'RATE_LIMIT_SECRET', 'ALLOWED_ORIGINS'];
   const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
-  const objects = new Map();
-  const storage = http.createServer((req, res) => {
-    const chunks = [];
-    req.on('data', chunk => chunks.push(chunk));
-    req.on('end', () => {
-      const url = new URL(req.url, 'http://storage.local');
-      const key = decodeURIComponent(url.pathname);
-      if (req.method === 'PUT') {
-        objects.set(key, { body: Buffer.concat(chunks), contentType: req.headers['content-type'] || 'application/octet-stream' });
-        res.statusCode = 200;
-        res.setHeader('ETag', '"test-etag"');
-        res.end();
-        return;
-      }
-      if (req.method === 'GET' && objects.has(key)) {
-        const object = objects.get(key);
-        res.statusCode = 200;
-        res.setHeader('Content-Type', object.contentType);
-        res.setHeader('Content-Length', object.body.length);
-        res.end(object.body);
-        return;
-      }
-      res.statusCode = 404;
-      res.end();
-    });
-  });
-  await new Promise(resolve => storage.listen(0, '127.0.0.1', resolve));
-  const storageUrl = `http://127.0.0.1:${storage.address().port}`;
   process.env.NODE_ENV = 'test';
   process.env.SQLITE_PATH = ':memory:';
   process.env.RATE_LIMIT_SECRET = 'cms-test-secret';
   process.env.ADMIN_API_TOKEN_HASH = hashToken('cms-test-api-token');
-  process.env.S3_BUCKET = 'test-bucket';
-  process.env.AWS_ENDPOINT_URL_S3 = storageUrl;
-  process.env.AWS_REGION = 'us-east-1';
-  process.env.AWS_ACCESS_KEY_ID = 'test-access-key';
-  process.env.AWS_SECRET_ACCESS_KEY = 'test-secret-key';
-  for (const name of ['POSTGRES_URL', 'DATABASE_URL', 'ALLOWED_ORIGINS', 'AWS_S3_BUCKET', 'STORAGE_BUCKET', 'S3_ENDPOINT']) delete process.env[name];
+  for (const name of ['POSTGRES_URL', 'DATABASE_URL', 'ALLOWED_ORIGINS']) delete process.env[name];
 
   const { createServer } = require('../server');
   const { getDatabase } = require('../api/_lib/database');
@@ -162,7 +121,6 @@ test('authenticated CMS media routes use external S3-compatible storage', async 
   const authorization = { Authorization: 'Bearer cms-test-api-token', 'Content-Type': 'application/json' };
   t.after(async () => {
     await new Promise(resolve => app.close(resolve));
-    await new Promise(resolve => storage.close(resolve));
     const database = await getDatabase();
     if (database) await database.close();
     for (const name of names) {
@@ -196,6 +154,7 @@ test('authenticated CMS media routes use external S3-compatible storage', async 
   await revalidated.arrayBuffer();
 
   const database = await getDatabase();
+  const mediaCount = async () => Number((await database.query('SELECT COUNT(*) AS count FROM media_objects')).rows[0].count);
   const existing = await database.getConfig();
   const legacyLargePng = Buffer.concat([png, Buffer.alloc(800000 - png.length)]);
   existing.images.hero = `data:image/png;base64,${legacyLargePng.toString('base64')}`;
@@ -210,7 +169,10 @@ test('authenticated CMS media routes use external S3-compatible storage', async 
   assert.equal(uploaded.response.status, 201);
   assert.match(uploaded.data.key, /^uploads\/.+\.png$/);
   assert.ok(!uploaded.data.key.includes('..'));
-  assert.equal(objects.size, 1);
+  assert.equal(await mediaCount(), 1);
+  const stored = await database.getMedia(uploaded.data.key);
+  assert.equal(stored.contentType, 'image/png');
+  assert.deepEqual(stored.data, png);
 
   const image = await request(uploaded.data.url);
   assert.equal(image.response.status, 200);
@@ -221,9 +183,12 @@ test('authenticated CMS media routes use external S3-compatible storage', async 
   assert.equal(largePng.length, MAX_IMAGE_BYTES);
   const largeUpload = await request('/api/admin/media', { method: 'POST', headers: authorization, body: JSON.stringify({ filename: 'large.png', contentType: 'image/png', data: largePng.toString('base64') }) });
   assert.equal(largeUpload.response.status, 201);
-  assert.equal(objects.size, 2);
+  assert.equal(await mediaCount(), 2);
+  const storedLarge = await database.getMedia(largeUpload.data.key);
+  assert.equal(storedLarge.size, MAX_IMAGE_BYTES);
+  assert.deepEqual(storedLarge.data, largePng);
 
   const invalid = await request('/api/admin/media', { method: 'POST', headers: authorization, body: JSON.stringify({ contentType: 'image/png', data: Buffer.from('not an image').toString('base64') }) });
   assert.equal(invalid.response.status, 400);
-  assert.equal(objects.size, 2);
+  assert.equal(await mediaCount(), 2);
 });

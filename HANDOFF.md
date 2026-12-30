@@ -4,24 +4,25 @@
 
 - The rebuild is implemented on `arena/649bc793-housing`.
 - The old recovery-code/email-recovery routes and UI have been removed.
-- Local automated tests and real-browser probes cover the public site, full sectioned admin content editor, custom pages, client account flow, and S3-compatible image upload/proxy flow.
+- Local automated tests cover the public site, full sectioned admin content editor, custom pages, client account flow, and database-backed image upload/proxy flow; real-browser probes cover the public site, admin editor, custom pages, and client account flow.
 - Hosted production behavior is not verified by this source change. Vercel Deployment Protection was left unchanged; a protected hosted URL can still show a Vercel login page.
 
 ## Architecture
 
 - `index.html`, `styles.css`, `admin-schema.js`, and `app.js` are a dependency-free browser application. Hash routes keep navigation working on static hosting. `admin-schema.js` defines the labeled section and repeatable-collection editor; custom pages and edited routes are rendered by the public router.
 - `site-defaults.json` remains the existing Midloch content source. The browser loads `/api/config` first and falls back to this file when the API is unavailable. `placeholder-defaults.json` is a separate unapproved draft and is not loaded automatically.
-- `assets/` contains the local Midloch hero, property, brand, and icon assets. New uploads use external S3-compatible storage and randomized keys, not repository files.
+- `assets/` contains the local Midloch hero, property, brand, and icon assets. New uploads use database storage and randomized keys, not repository files.
 - `api/index.js` is the single Vercel serverless function. It dispatches to the route modules in `handlers/`; `vercel.json` rewrites `/api/(.*)` to that function with the original path. This keeps the deployment within the Hobby plan's 12-function limit.
-- `api/_lib/` contains shared database, authentication, configuration, security, HTTP, media-key, and S3 storage helpers. `server.js` uses the same dispatcher locally and serves public static files and assets.
-- `api/_lib/database.js` supports PostgreSQL in production and SQLite for local development and tests. Both adapters use parameterized queries and transactional workflows where required.
-- Runtime npm dependencies are `pg` and `@aws-sdk/client-s3`. There is no front-end build step.
+- `api/_lib/` contains shared database, authentication, configuration, security, HTTP, media-key, and database media-storage helpers. `server.js` uses the same dispatcher locally and serves public static files and assets.
+- `api/_lib/database.js` supports PostgreSQL in production and SQLite for local development and tests. Both adapters use parameterized queries and transactional workflows where required. The `media_objects` table stores uploaded image bytes.
+- Runtime npm dependency is `pg`. There is no front-end build step.
 
 ## Database
 
 The schema creates these tables on first use:
 
 - `site_config`: one saved JSON configuration document
+- `media_objects`: randomized uploaded image keys, content types, binary data, and sizes
 - `inquiries`: server-side contact messages and inbox status
 - `admin_account`: the administrator password hash
 - `admin_setup_tokens`: temporary single-use setup credentials
@@ -44,8 +45,8 @@ PostgreSQL is selected with `POSTGRES_URL` or `DATABASE_URL`. Local development 
 - `GET /api/admin/session` reports the current admin session and returns its CSRF token when signed in.
 - `POST /api/admin/logout` removes the admin session.
 - `GET /api/admin/config` reads saved settings; `PUT` validates and saves them.
-- `POST /api/admin/media` accepts an authenticated image upload up to 3 MB and returns an external-storage media URL.
-- `GET /api/media?key=...` proxies a validated uploaded image from S3-compatible storage.
+- `POST /api/admin/media` accepts an authenticated image upload up to 3 MB, stores it in `media_objects`, and returns a media URL.
+- `GET /api/media?key=...` serves a validated uploaded image from database storage.
 - `GET /api/admin/inquiries` reads the inbox. `PATCH` changes inquiry status. `DELETE` removes an inquiry.
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage client accounts.
 - `GET|PATCH /api/profile` reads or updates the authenticated profile.
@@ -54,7 +55,7 @@ PostgreSQL is selected with `POSTGRES_URL` or `DATABASE_URL`. Local development 
 
 Admin mutations require the session cookie, `X-CSRF-Token`, and a matching request origin when an Origin header is present. Session tokens are hashed before storage. Cookies use `HttpOnly`, same-site attributes, and `Secure` in production when appropriate. Trusted server-to-server clients can instead use `ADMIN_API_TOKEN_HASH` with a bearer token; only the token hash is stored, and no token is exposed to browser code.
 
-Image storage uses `S3_BUCKET`, `AWS_REGION`, optional `AWS_ENDPOINT_URL_S3`, and optional explicit AWS credentials. AWS IAM/default credential providers are preferred in production. Uploads are limited to JPEG, PNG, WebP, and GIF up to 3 MB, with signature checks and randomized `uploads/` keys. The JSON request limit stays below Vercel's default 4.5 MB function body cap. See `README.md` for configuration and secure server-only ChatGPT API integration instructions; no direct ChatGPT connector is included.
+Image storage uses the configured site database through the `media_objects` table; no external bucket or S3 credentials are required. Uploads are limited to JPEG, PNG, WebP, and GIF up to 3 MB, with signature checks and randomized `uploads/` keys. The JSON request limit stays below Vercel's default 4.5 MB function body cap. See `README.md` for configuration and secure server-only ChatGPT API integration instructions; no direct ChatGPT connector is included.
 
 ## Security behavior
 
@@ -77,7 +78,7 @@ The authenticated admin content form supports the full sectioned CMS: brand/them
 
 ## Verification
 
-Run `npm test` for the automated suite. The current 19 tests cover Midloch defaults, the labeled CMS schema, configuration sanitization and route validation, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, bearer authentication, media validation, S3-compatible upload/proxy behavior, registration, sessions, profiles, investments, dashboards, and logout.
+Run `npm test` for the automated suite. The current 20 tests cover Midloch defaults, the labeled CMS schema, configuration sanitization and route validation, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, bearer authentication, media validation, database-backed upload/proxy behavior, registration, sessions, profiles, investments, dashboards, and logout.
 
 Real-browser probes passed:
 
@@ -85,13 +86,15 @@ Real-browser probes passed:
 - mobile navigation and no preloader element;
 - registration, investment submission, profile editing, logout, and same-hash login;
 - first-run admin password setup, setup replay rejection, admin login, full sectioned content editing, custom-page creation/navigation, live content updates, and restored-session logout;
-- browser image upload through a local S3-compatible test service, saved media URL, and public image proxy loading;
 - desktop and mobile admin layout at 375 pixels without horizontal overflow or browser errors.
+
+The automated integration suite also covers authenticated database image upload, the 3 MiB binary round-trip, saved media URLs, and public media proxy loading.
 
 On a deployed preview, additionally verify:
 
 - `/api/health` reports the intended PostgreSQL adapter;
-- persistent PostgreSQL storage works for inquiries, users, sessions, and investments;
+- persistent PostgreSQL storage works for inquiries, users, sessions, investments, and `media_objects`;
+- authenticated image upload and public media retrieval use the database-backed flow;
 - admin setup/login, CSRF rejection, content save, inbox access, and logout;
 - public hero/property images and all hash routes at phone widths;
 - contact submission and duplicate retry against persistent storage.

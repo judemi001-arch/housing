@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
-const { S3Client, PutObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
+const { Readable } = require('node:stream');
+const { getDatabase } = require('./database');
 const { HttpError } = require('./http');
 const { isMediaKey, mediaUrl } = require('./media');
 const { MAX_IMAGE_BYTES, MAX_IMAGE_LABEL } = require('./upload-limits');
@@ -19,34 +20,15 @@ function detectImage(buffer) {
   return null;
 }
 
-function storageSettings() {
-  const bucket = process.env.S3_BUCKET || process.env.AWS_S3_BUCKET || process.env.STORAGE_BUCKET || '';
-  if (!bucket) throw new HttpError(503, 'Image storage is not configured. Set S3_BUCKET and the S3 credentials.', 'storage_unavailable');
-  const endpoint = process.env.AWS_ENDPOINT_URL_S3 || process.env.S3_ENDPOINT || '';
-  if (endpoint) {
-    try {
-      const parsed = new URL(endpoint);
-      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Unsupported protocol');
-    } catch (error) { throw new HttpError(503, 'The S3 endpoint is not configured correctly.', 'storage_unavailable'); }
+async function mediaDatabase() {
+  try {
+    const database = await getDatabase();
+    if (!database) throw new HttpError(503, 'Site storage is not configured.', 'storage_unavailable');
+    return database;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(503, 'Site storage is temporarily unavailable.', 'storage_unavailable');
   }
-  const accessKeyId = process.env.AWS_ACCESS_KEY_ID || '';
-  const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY || '';
-  if (Boolean(accessKeyId) !== Boolean(secretAccessKey)) throw new HttpError(503, 'Both S3 access key and secret key are required.', 'storage_unavailable');
-  return {
-    bucket,
-    endpoint: endpoint || undefined,
-    region: process.env.AWS_REGION || 'us-east-1',
-    credentials: accessKeyId ? { accessKeyId, secretAccessKey } : undefined
-  };
-}
-
-function clientFor(settings) {
-  return new S3Client({
-    region: settings.region,
-    endpoint: settings.endpoint,
-    forcePathStyle: Boolean(settings.endpoint),
-    ...(settings.credentials ? { credentials: settings.credentials } : {})
-  });
 }
 
 async function uploadImage({ contentType = '', data = '' } = {}) {
@@ -58,34 +40,28 @@ async function uploadImage({ contentType = '', data = '' } = {}) {
   if (!detected) throw new HttpError(400, 'Use a valid JPEG, PNG, WebP, or GIF image.', 'invalid_image');
   const normalizedType = String(contentType || '').toLowerCase() === 'image/jpg' ? 'image/jpeg' : String(contentType || '').toLowerCase();
   if (normalizedType && normalizedType !== detected.contentType) throw new HttpError(400, 'The file type does not match the image data.', 'invalid_image');
-  const settings = storageSettings();
+  const database = await mediaDatabase();
   const key = `uploads/${Date.now()}-${randomUUID()}.${detected.extension}`;
   try {
-    await clientFor(settings).send(new PutObjectCommand({
-      Bucket: settings.bucket,
-      Key: key,
-      Body: buffer,
-      ContentType: detected.contentType,
-      CacheControl: 'public, max-age=31536000, immutable'
-    }));
+    await database.saveMedia({ key, contentType: detected.contentType, data: buffer });
   } catch (error) {
-    throw new HttpError(502, 'The image could not be saved to external storage.', 'storage_unavailable');
+    throw new HttpError(502, 'The image could not be saved to database storage.', 'storage_unavailable');
   }
   return { key, url: mediaUrl(key), contentType: detected.contentType, size: buffer.length };
 }
 
 async function readImage(key) {
   if (!isMediaKey(key)) throw new HttpError(400, 'The image key is invalid.', 'invalid_image');
-  const settings = storageSettings();
-  try {
-    const object = await clientFor(settings).send(new GetObjectCommand({ Bucket: settings.bucket, Key: key }));
-    if (!object.Body) throw new HttpError(404, 'Image not found.', 'image_not_found');
-    return object;
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    if (error.name === 'NoSuchKey' || error.$metadata?.httpStatusCode === 404) throw new HttpError(404, 'Image not found.', 'image_not_found');
-    throw new HttpError(502, 'Image storage is temporarily unavailable.', 'storage_unavailable');
-  }
+  const database = await mediaDatabase();
+  let object;
+  try { object = await database.getMedia(key); }
+  catch (error) { throw new HttpError(502, 'Image storage is temporarily unavailable.', 'storage_unavailable'); }
+  if (!object) throw new HttpError(404, 'Image not found.', 'image_not_found');
+  return {
+    ContentType: object.contentType,
+    ContentLength: object.size,
+    Body: Readable.from([object.data])
+  };
 }
 
 function contentTypeForKey(key) {
@@ -93,4 +69,4 @@ function contentTypeForKey(key) {
   return Object.entries(IMAGE_TYPES).find(([, value]) => value === extension)?.[0] || 'application/octet-stream';
 }
 
-module.exports = { MAX_IMAGE_BYTES, IMAGE_TYPES, detectImage, uploadImage, readImage, contentTypeForKey, storageSettings };
+module.exports = { MAX_IMAGE_BYTES, IMAGE_TYPES, detectImage, uploadImage, readImage, contentTypeForKey };
