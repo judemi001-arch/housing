@@ -70,7 +70,7 @@ Image storage uses the configured site database through the `media_objects` tabl
 
 ## Content rules
 
-The Midloch reference content, property images, offerings, and legal text are configurable through `site-defaults.json` and the admin configuration API. Review business claims, legal language, and offering terms before using them for a live client publication. Offering figures are labeled as illustrative and are not forecasts or guarantees.
+The Midloch reference content, property images, offerings, and legal text are configurable through `site-defaults.json` and the admin configuration API. The active defaults include clearly marked placeholder copy for the audited non-home pages; edit it in the admin and review it before publication. Review business claims, legal language, and offering terms before using them for a live client publication. Offering figures are labeled as illustrative and are not forecasts or guarantees.
 
 The authenticated admin content form supports the full sectioned CMS: brand/theme/SEO, home, offerings, properties, about/team/partners, contact, resources/FAQ, pages/legal/navigation, and client-portal text. Repeatable collections support add/remove operations, and every input has a label and description. The configuration API preserves safe nested fields, custom pages, string arrays, and uploaded media URLs while validating routes and unsafe URLs.
 
@@ -78,7 +78,7 @@ The authenticated admin content form supports the full sectioned CMS: brand/them
 
 ## Verification
 
-Run `npm test` for the automated suite. The current 20 tests cover Midloch defaults, the labeled CMS schema, configuration sanitization and route validation, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, bearer authentication, media validation, database-backed upload/proxy behavior, registration, sessions, profiles, investments, dashboards, and logout.
+Run `npm test` for the automated suite. The current 23 tests cover Midloch defaults, the labeled CMS schema, placeholder admin fields, saved-config migration and empty states, configuration sanitization and route validation, password hashing, inquiry storage/idempotency, rate limits, single-use admin setup, admin content updates, bearer authentication, media validation, database-backed upload/proxy behavior, registration, sessions, profiles, investments, dashboards, and logout.
 
 Real-browser probes passed:
 

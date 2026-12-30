@@ -537,3 +537,30 @@
   .admin-gate-cms { margin: 20px auto; }
   .admin-save-actions { align-items: flex-start; flex-direction: column; }
 }
+
+/* Audited public page content and empty states */
+.page-section-heading { margin-bottom: 28px; }
+.page-section-heading h2 { margin-bottom: 0; }
+.page-cta { background: var(--mist); }
+.page-cta-inner { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.page-cta-inner h2 { margin-bottom: 8px; }
+.page-cta-inner p { max-width: 760px; margin-bottom: 0; }
+.page-cta-inner .button { flex: 0 0 auto; }
+.about-approach { background: var(--mist); }
+.contact-detail { margin: 18px 0; }
+.contact-label { display: block; margin-bottom: 5px; color: var(--gold-light); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.contact-card .contact-empty { margin: 0; color: rgba(255,255,255,.76); }
+.contact-links { margin-top: 24px; }
+.contact-links h3 { color: var(--white); font-size: 16px; }
+.contact-links span { color: rgba(255,255,255,.76); }
+.form-note { margin: 4px 0 18px; color: var(--muted); font-size: 12px; }
+.resource-panel { margin: 26px 0; padding: 24px; border: 1px solid var(--line); background: var(--mist); }
+.resource-panel h2 { margin-bottom: 8px; }
+.resource-panel p { margin-bottom: 0; }
+.faq-contact { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); }
+.faq-contact h2 { margin-bottom: 8px; }
+.empty-state { padding: 22px; border: 1px dashed var(--line); background: var(--paper); }
+@media (max-width: 700px) {
+  .page-cta-inner { align-items: flex-start; flex-direction: column; }
+  .resource-panel { padding: 20px; }
+}
